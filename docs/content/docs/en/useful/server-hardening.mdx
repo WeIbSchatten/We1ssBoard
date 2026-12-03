@@ -1,0 +1,139 @@
+---
+title: Server hardening
+description: Key-only SSH, stale firewall ports, fail2ban for SSH on Ubuntu 24.04 and updates — for the bridge and every node.
+icon: ShieldCheck
+---
+
+This page is about the server itself. Panel protection (2FA, secret path, login limiter) is covered
+in [Security](/docs/operations/security). Go through the steps on every server: the bridge and all
+nodes.
+
+## 1. Key-only SSH
+
+The most important step. A root password can be guessed forever — fail2ban only slows the guessing.
+A key cannot be guessed.
+
+<Steps>
+<Step>
+### Create a key (once)
+
+<Tabs items={['Windows (PowerShell)', 'Linux / macOS']}>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+ssh-keygen -t ed25519 -f $HOME\.ssh\server_admin
+```
+
+</Tab>
+<Tab value="Linux / macOS">
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/server_admin
+```
+
+</Tab>
+</Tabs>
+
+Set a passphrase if you like. Guard the key like a password: whoever gets it gets into every server.
+</Step>
+<Step>
+### Put the public key on the server
+
+<Tabs items={['Windows (PowerShell)', 'Linux / macOS']}>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+Get-Content $HOME\.ssh\server_admin.pub | ssh root@server.example.com "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+</Tab>
+<Tab value="Linux / macOS">
+
+```bash
+ssh-copy-id -i ~/.ssh/server_admin.pub root@server.example.com
+```
+
+</Tab>
+</Tabs>
+</Step>
+<Step>
+### Test key login in a new window
+
+```bash
+ssh -i ~/.ssh/server_admin root@server.example.com
+```
+
+The server must let you in without a password. Keep the old session open.
+</Step>
+<Step>
+### Turn off password login
+
+```bash
+cat > /etc/ssh/sshd_config.d/00-hardening.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+MaxAuthTries 4
+LoginGraceTime 30
+EOF
+sshd -t && systemctl reload ssh
+```
+
+The name starts with `00`: OpenSSH uses the first match, and this file has to be read before
+`50-cloud-init.conf`, which turns passwords back on in many images. Test login again in a new
+window before closing the old one.
+</Step>
+</Steps>
+
+<Callout type="warn">
+  If the key is lost, the only way in is the hoster's web console (VNC). Keep a copy of the key
+  somewhere safe.
+</Callout>
+
+## 2. Drop stale ports from the firewall
+
+Over time `ufw` collects allow rules for ports nothing listens on any more. While empty they are
+harmless, but anything that ever starts on such a port is exposed at once. Compare the rules with
+what is actually listening:
+
+```bash
+ufw status
+ss -tulnp | awk 'NR>1{split($5,a,":"); print $1, a[length(a)], $7}' | sort -u -k2,2n
+```
+
+A port listed in `ufw status` but missing from `ss` (with the same tcp/udp protocol) can be closed:
+`ufw delete allow 1935/tcp`. Leave SSH, the panel port, the subscription port, inbound ports
+(including disabled inbounds you plan to turn back on) and `80/tcp` if certificates renew through
+it. Per-port `deny` rules do nothing under a deny-by-default incoming policy and can go too. The
+[generator](/docs/operations/security#firewall) helps build a rule set.
+
+## 3. fail2ban for SSH on Ubuntu 24.04
+
+On Ubuntu 24.04 the SSH service is `ssh.service` and its log often lives only in the systemd journal.
+Check that fail2ban sees login attempts:
+
+```bash
+fail2ban-client status sshd
+journalctl -u ssh --since "-24 hours" --no-pager | grep -cE "Failed password|Invalid user|authentication failure"
+```
+
+If the SSH journal shows failed logins while fail2ban's `Total failed` stays at zero (and fail2ban
+has been running longer than those entries), set the source explicitly:
+
+```bash
+printf '[DEFAULT]\nbackend = systemd\n\n[sshd]\nenabled = true\njournalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd\n' > /etc/fail2ban/jail.local
+systemctl restart fail2ban && fail2ban-client status sshd
+```
+
+Counters start from zero after a restart. This is the SSH jail; the VPN client IP limit (`3x-ipl`)
+is set up separately, see [Security](/docs/operations/security#fail2ban--ip-limits).
+
+## 4. Updates
+
+```bash
+apt-get update && apt-get upgrade -y
+apt-get install -y unattended-upgrades && dpkg-reconfigure -plow unattended-upgrades
+```
+
+The second command turns on automatic security updates. If the kernel was updated, reboot the
+server at a quiet time.

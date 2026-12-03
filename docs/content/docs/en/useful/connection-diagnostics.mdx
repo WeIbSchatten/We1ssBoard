@@ -1,0 +1,88 @@
+---
+title: Connection diagnostics
+description: A client cannot fetch the subscription or connect, an "SSL error", lag through a home router — finding the cause from the log and a packet capture.
+icon: Stethoscope
+---
+
+## A client cannot fetch the subscription or reports an "SSL error"
+
+Client messages such as "An SSL error has occurred", `ERR_SSL_PROTOCOL_ERROR` or "connection is not
+secure" often have nothing to do with the certificate. Work through it step by step.
+
+### 1. The certificate
+
+From any computer:
+
+```bash
+openssl s_client -connect sub.example.com:2096 -servername sub.example.com -brief </dev/null
+```
+
+`Verification: OK` means the certificate and chain are fine. The Let's Encrypt generation Y chain
+(`YE2 → Root YE → ISRG Root X2 → ISRG Root X1`) validates on every current system.
+
+### 2. The server log
+
+```bash
+journalctl -u we1ssboard --since "-3 hours" --no-pager | grep "TLS handshake error" > /tmp/tls.txt
+grep -oE "i/o timeout|unknown certificate|bad certificate|unsupported versions|connection reset by peer|EOF$" /tmp/tls.txt | sort | uniq -c
+grep -oE "from [0-9]+\.[0-9]+\." /tmp/tls.txt | sort | uniq -c | sort -rn | head
+```
+
+The first summary shows which errors, the second which networks (first two octets of the address).
+
+| Error | Meaning |
+| --- | --- |
+| `read tcp ...: i/o timeout` | The connection opened but the client's data never arrived. Something on the way — the client's carrier — cuts it. |
+| `remote error: tls: unknown certificate` | The client got the certificate and rejected it itself: the device clock, an antivirus or filter that intercepts HTTPS, a profile on the device. |
+| `client offered only unsupported versions`, bursts of `EOF` from one address | A scanner, unrelated to clients. |
+
+### 3. Capture traffic while the client retries
+
+Run on the server and ask the client to try again:
+
+```bash
+timeout 300 tcpdump -nn -tttt -i any "tcp port 2096 and (tcp[tcpflags] & (tcp-syn|tcp-fin|tcp-rst) != 0 or len > 60)"
+```
+
+If the client sends `SYN`, then the first TLS ClientHello packet (about 1400 bytes) and nothing
+else, and the server closes the connection 5 seconds later, the client's network filters it: the
+flow is cut after the packet carrying the server name (SNI). The server cannot fix that; check
+whether the same device gets through on another provider. If **every** port of the server is cut
+the same way, the client's provider blocks the address itself — only a different server address
+helps.
+
+### `Connection refused ... 127.0.0.1` in Hiddify
+
+`Error connecting: ... Connection refused, address = 127.0.0.1, port = NNNNN` means Hiddify updates
+the subscription through its own local proxy and that proxy is not running (the VPN is off or the
+core crashed). The request never reaches the server. Connect first, then update the profile, or
+restart the app.
+
+## Lag and jumping ping through a home router
+
+If the VPN runs on an OpenWrt router (sing-box, Xray) and ping in games and Discord jumps whenever
+someone at home downloads heavily, check the router itself:
+
+```bash
+awk '/^Udp:/{getline; print "RcvbufErrors", $6; exit}' /proc/net/snmp
+sysctl net.core.rmem_max
+top -bn1 | head -5
+```
+
+If `RcvbufErrors` climbs fast during a download, the router drops QUIC tunnel packets (Hysteria2,
+TUIC). The default buffer is 208 KB — raise the maximum:
+
+```bash
+printf 'net.core.rmem_max = 8388608\nnet.core.wmem_max = 8388608\n' > /etc/sysctl.d/99-udp-buffers.conf
+sysctl -p /etc/sysctl.d/99-udp-buffers.conf
+```
+
+Only new sockets get the new size — restart the VPN service on the router. If the CPU sits at
+90–100% during the download, the router has hit its limit: the buffer smooths bursts but cannot
+remove lag at full link load. What helps then is a separate connection for games and Discord (a
+separate server in the routing rules has its own socket and queue) or a more powerful router.
+
+<Callout type="info">
+  Do not save test files to the router's `/tmp`: it is RAM, and a large file can exhaust it. Write
+  speed tests to `/dev/null`.
+</Callout>
