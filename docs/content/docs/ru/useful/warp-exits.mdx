@@ -1,0 +1,204 @@
+---
+title: WARP на выходных узлах
+description: Пул туннелей Cloudflare WARP (warp-pool) на зарубежных узлах — скрыть адрес дата-центра от сайтов, не задев панель и каскад.
+icon: Cloud
+---
+
+Сайты видят адрес вашего выходного узла — адрес дата-центра. Из-за этого бывают капчи и
+отказы «сервис недоступен в вашем регионе». Если пустить трафик узла через Cloudflare WARP,
+сайты увидят адрес Cloudflare. Один WARP-исходящий — единая точка отказа, поэтому здесь
+используется [warp-pool](https://github.com/xatang/warp-pool): он держит пять независимых
+туннелей `wpool1–wpool5`, проверяет их и сам чинит упавшие, а Xray выбирает живой через балансировщик.
+
+<Mermaid
+  chart={`
+flowchart LR
+  C["Клиент"] --> B["Мост"] --> N["Узел: Xray"]
+  N -->|"warp-bal (leastPing)"| W["wpool1..5 → Cloudflare WARP"] --> I["Интернет"]
+  N -->|"свои домены, Twitch, EA"| D["direct (IP узла)"]
+`}
+/>
+
+<Callout type="warn">
+  **На мост WARP не ставьте.** Российский трафик моста должен выходить с российского адреса;
+  Cloudflare обслуживает Россию из зарубежных точек, и сайты «только для РФ» через WARP могут
+  перестать открываться. Кроме того, ТСПУ обрывает WireGuard до Cloudflare.
+</Callout>
+
+## 0. Проверьте дорогу до WARP
+
+У некоторых хостингов стык с Cloudflare плохой: обычные адреса Cloudflare отвечают быстро, а
+подсети WARP — с задержкой 150–250 мс и потерями. Тогда WARP только испортит связь. Проверьте
+до установки:
+
+```bash
+for ip in 162.159.192.1 162.159.195.1 188.114.96.1 188.114.98.1 188.114.99.200; do printf "%-16s " $ip; ping -c 20 -i 0.2 -W 1 -q $ip | grep -oE "[0-9]+% packet loss|= [0-9.]+/[0-9.]+" | tr '\n' ' '; echo; done
+ping -c 20 -i 0.2 -q 1.1.1.1 | tail -1
+```
+
+Нормально — единицы миллисекунд и 0% потерь, как до `1.1.1.1`. Если до подсетей WARP сотни
+миллисекунд, посмотрите, где появляется задержка: `mtr -rwzc 15 188.114.98.1`. Если она
+возникает на первом же узле Cloudflare, исправить это может только хостинг — на таком сервере
+WARP не используйте.
+
+## 1. warp-pool без Docker
+
+Для движка `wg` (ядерный WireGuard, лучший вариант для зарубежных серверов) warp-pool нужны
+только `python3`, `wg`, `ip` и `curl`, поэтому его удобно запускать обычной службой systemd —
+без Docker, который ещё и дописывает свои правила iptables.
+
+<Callout type="info">
+  Закрепите warp-pool на коммите, который вы прочитали, и проверьте контрольную сумму —
+  скрипт работает от root и меняет маршрутизацию. Ниже — коммит `495a470` и сумма его
+  `warp_pool.py`.
+</Callout>
+
+```bash
+apt-get update && apt-get install -y wireguard-tools git
+modprobe wireguard && echo wireguard > /etc/modules-load.d/wireguard.conf
+
+git clone https://github.com/xatang/warp-pool.git /opt/warp-pool
+cd /opt/warp-pool && git checkout 495a470fe6c6a7ab143b085cf885bf6b17db10ee
+echo "1f35d30eb67064fa8c9b470e505c74cb38b58c1be4d70ca63d7ea9f4dc3293e7  warp_pool.py" | sha256sum -c
+
+mkdir -p /var/lib/warp-pool && chmod 700 /var/lib/warp-pool
+cat > /etc/warp-pool.env <<'EOF'
+HOST_NAME=exit1
+WARP_TUNNELS=5
+ENGINE=wg
+ENDPOINTS=auto
+REG_DIRECT=1
+REG_VIA_TUNNEL=1
+ENABLE_IPV6=0
+MTU=1280
+DATA_DIR=/var/lib/warp-pool
+RUN_DIR=/run/warp-pool
+LOG_LEVEL=INFO
+EOF
+chmod 600 /etc/warp-pool.env
+
+cat > /etc/systemd/system/warp-pool.service <<'EOF'
+[Unit]
+Description=warp-pool: self-healing Cloudflare WARP tunnels
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/warp-pool.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/warp-pool/warp_pool.py run
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable --now warp-pool
+journalctl -u warp-pool -f
+```
+
+Ждите `account_created` для каждого туннеля и строку `[status] 5/5`. Задержка в первой строке
+статуса (до нескольких секунд) — время самого первого соединения, это нормально. `ENABLE_IPV6=0`
+— если у сервера нет IPv6. Ключи аккаунтов лежат в `/var/lib/warp-pool/state.json`: не копируйте
+их между серверами и никому не пересылайте.
+
+warp-pool меняет только свои интерфейсы `wpoolN`, таблицы маршрутов 5101–5105 и правила
+`ip rule` вида «уходит через `wpoolN` → своя таблица». Основная таблица маршрутов не трогается,
+поэтому, пока в Xray нет правил с `wpool`, клиенты этого не замечают. Нужен `rp_filter = 2`
+(на Ubuntu 24.04 он такой по умолчанию): `sysctl net.ipv4.conf.all.rp_filter`.
+
+**Проверка туннелей и скорости:**
+
+```bash
+for i in 1 2 3 4 5; do echo -n "wpool$i: "; curl --interface wpool$i -sS -m 8 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(warp|colo)=' | tr '\n' ' '; echo; done
+for i in 1 2 3 4 5; do echo -n "wpool$i: "; curl --interface wpool$i -s -o /dev/null -m 10 -w "http %{http_code} %{speed_download}\n" https://hel1-speed.hetzner.com/100MB.bin | awk '{printf "%s %s %d Mbit/s\n", $1, $2, $3*8/1000000}'; done
+```
+
+У каждого туннеля — `warp=on`, `http 200` и сотни Мбит/с. Для замера скорости не используйте
+`speed.cloudflare.com`: на повторные запросы с адресов WARP он отвечает `429` (слишком много
+запросов), и исправный туннель выглядит как сломанный.
+
+## 2. Xray на узле
+
+Шаблон Xray узла редактируется в его панели (**Конфигурации Xray** → **Шаблон конфигурации
+Xray**) или из главной панели: **Узлы** → узел → шаблон Xray. После сохранения Xray узла
+перезапустится, и его клиенты потеряют связь на несколько секунд — делайте это в спокойное время.
+Скопируйте текущий шаблон себе: это откат.
+
+В `outbounds` добавьте пять исходящих. `finalRules` повторяет защиту исходящего `direct` от
+обращений к внутренним адресам — иначе её можно обойти через туннель:
+
+```json
+{
+  "tag": "wpool1",
+  "protocol": "freedom",
+  "settings": {
+    "finalRules": [{ "action": "block", "ip": ["geoip:private"] }, { "action": "allow" }]
+  },
+  "streamSettings": { "sockopt": { "domainStrategy": "UseIPv4", "interface": "wpool1" } }
+}
+```
+
+(так же для `wpool2`–`wpool5`). `domainStrategy` должен лежать в `streamSettings.sockopt`, а не в
+`settings`: блоки, которые warp-pool печатает в журнал, используют старую раскладку.
+
+На верхний уровень шаблона и в `routing` добавьте наблюдатель и балансировщик:
+
+```json
+"observatory": {
+  "subjectSelector": ["wpool"],
+  "probeURL": "https://www.gstatic.com/generate_204",
+  "probeInterval": "15s",
+  "enableConcurrency": true
+},
+"routing": {
+  "balancers": [
+    { "tag": "warp-bal", "selector": ["wpool"], "strategy": { "type": "leastPing" }, "fallbackTag": "direct" }
+  ]
+}
+```
+
+`fallbackTag: "direct"` — если лягут все туннели, клиенты останутся с интернетом, просто с
+адресом узла.
+
+В **конец** `routing.rules`, после правил `api`, `geoip:private` и `bittorrent`, добавьте:
+
+```json
+{ "type": "field", "domain": ["domain:example.com"], "outboundTag": "direct" },
+{
+  "type": "field",
+  "domain": [
+    "domain:twitch.tv", "domain:ttvnw.net", "domain:jtvnw.net", "domain:twitchcdn.net",
+    "domain:twitchsvc.net", "domain:live-video.net", "domain:ext-twitch.tv",
+    "domain:ea.com", "domain:origin.com", "domain:respawn.com", "domain:tnt-ea.com",
+    "domain:easyanticheat.net", "domain:eac-cdn.com", "domain:autodesk.com"
+  ],
+  "outboundTag": "direct"
+},
+{ "type": "field", "network": "tcp,udp", "balancerTag": "warp-bal" }
+```
+
+- Первое правило — **ваш собственный домен** (замените `example.com`): панели, подписки и узлы
+  должны открываться с узла напрямую. Без него, например, панель узла перестаёт открываться через
+  VPN, который выходит через этот же узел.
+- Второе — сервисы, которые плохо переносят адреса Cloudflare.
+- Последнее забирает весь остальной трафик в WARP.
+
+Используйте списки доменов, а не категории `geosite:`: если категории нет в geo-файле узла, Xray
+не запустится.
+
+**Проверка:** с устройства, подключённого через узел, откройте
+`https://www.cloudflare.com/cdn-cgi/trace` — должно быть `warp=on`, а `ip=` — не адрес узла.
+
+## Откат
+
+- Xray: вставьте сохранённый шаблон обратно.
+- warp-pool:
+
+  ```bash
+  systemctl disable --now warp-pool
+  set -a; . /etc/warp-pool.env; set +a; python3 /opt/warp-pool/warp_pool.py down
+  ```
+
+  Интерфейсы и правила удалятся, аккаунты в `state.json` останутся; вернуть —
+  `systemctl enable --now warp-pool`.
