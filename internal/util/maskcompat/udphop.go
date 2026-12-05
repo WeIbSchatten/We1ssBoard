@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// UpgradeLegacyUDPHop moves the quicParams.udpHop xray-core 26.9.9 ignores into an intervalRemote
+// UpgradeLegacyUDPHop moves the quicParams.udpHop xray-core 26.9.9 ignores into a both-sides
 // "udphop" mask, rewriting only finalmask's own keys: a merged finalmask shares quicParams and udp.
 func UpgradeLegacyUDPHop(finalmask any) bool {
 	fm, _ := finalmask.(map[string]any)
@@ -28,7 +28,7 @@ func UpgradeLegacyUDPHop(finalmask any) bool {
 	if isEmptyHopValue(ports) || hasUDPHopMask(fm) {
 		return true
 	}
-	settings := map[string]any{"mode": "intervalRemote", "remotePorts": ports}
+	settings := map[string]any{"mode": hopBothSides, "remotePorts": ports}
 	if interval := hop["interval"]; !isEmptyHopValue(interval) {
 		settings["interval"] = interval
 	}
@@ -36,6 +36,64 @@ func UpgradeLegacyUDPHop(finalmask any) bool {
 	fm["udp"] = append(slices.Clip(masks), map[string]any{"type": "udphop", "settings": settings})
 	return true
 }
+
+// FixRemoteOnlyUDPHop gives a remote-only interval hop a new local port per hop too, as the legacy
+// hop it replaced did: a server REDIRECTing the range sees two flows with one reply tuple otherwise.
+func FixRemoteOnlyUDPHop(finalmask any) bool {
+	fm, _ := finalmask.(map[string]any)
+	masks, _ := fm["udp"].([]any)
+	changed := false
+	for _, entry := range masks {
+		if !isUDPHopMask(entry) {
+			continue
+		}
+		settings, _ := entry.(map[string]any)["settings"].(map[string]any)
+		if mode, _ := settings["mode"].(string); strings.EqualFold(strings.TrimSpace(mode), "intervalRemote") {
+			settings["mode"] = hopBothSides
+			changed = true
+		}
+	}
+	return changed
+}
+
+// DowngradeUDPHop turns the last udphop mask back into quicParams.udpHop for a core older than
+// 26.9.9, which refuses the mask and hops on the legacy key with a new socket each time.
+func DowngradeUDPHop(finalmask any) bool {
+	fm, _ := finalmask.(map[string]any)
+	masks, _ := fm["udp"].([]any)
+	if !slices.ContainsFunc(masks, isUDPHopMask) {
+		return false
+	}
+	var last map[string]any
+	for _, entry := range masks {
+		if isUDPHopMask(entry) {
+			last, _ = entry.(map[string]any)["settings"].(map[string]any)
+		}
+	}
+	if kept := slices.DeleteFunc(slices.Clone(masks), isUDPHopMask); len(kept) == 0 {
+		delete(fm, "udp")
+	} else {
+		fm["udp"] = kept
+	}
+	ports := last["remotePorts"]
+	if isEmptyHopValue(ports) {
+		return true
+	}
+	hop := map[string]any{"ports": ports}
+	if interval := last["interval"]; !isEmptyHopValue(interval) {
+		hop["interval"] = interval
+	}
+	quicParams, _ := fm["quicParams"].(map[string]any)
+	quicParams = maps.Clone(quicParams)
+	if quicParams == nil {
+		quicParams = map[string]any{}
+	}
+	quicParams["udpHop"] = hop
+	fm["quicParams"] = quicParams
+	return true
+}
+
+const hopBothSides = "intervalLocal,intervalRemote"
 
 // NormalizeUDPHop keeps the last udphop mask alone at the end of udp: the core reverses the list
 // and refuses ("incorrect index") a mask that dials its own socket anywhere but the socket end.

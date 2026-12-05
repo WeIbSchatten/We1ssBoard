@@ -9,6 +9,12 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
+## [Unreleased]
+
+### Fixed
+- Port hopping (the `udphop` UDP mask) on Hysteria2 outbounds hopped only the server port and kept the local one, so a server that redirects the hop range to one port dropped the connection after the first hop. New masks, masks converted from the old port-hopping setting and masks from `mport` links now hop both ports, as the old setting did, and masks the panel saved with only the server port are fixed once on update.
+- A panel on an Xray core older than 26.9.9 (for example a pinned version) no longer stops Xray when an outbound uses the `udphop` mask: the panel hands such a core the old port-hopping setting it understands instead.
+
 ## [1.11.0] - 2026-11-14
 
 ### Added

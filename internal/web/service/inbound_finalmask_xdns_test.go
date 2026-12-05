@@ -119,8 +119,9 @@ func TestGetXrayConfig_UpgradesTemplateOutboundXdnsMask(t *testing.T) {
 func TestGetXrayConfig_HealsTemplateOutboundUDPHop(t *testing.T) {
 	const hop = `{"settings":{"interval":"5-10","mode":"intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}`
 	const salamander = `{"settings":{"password":"s3cr3t"},"type":"salamander"}`
+	const legacyHop = `{"settings":{"interval":"5-10","mode":"intervalLocal,intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}`
 	tests := []struct{ name, finalmask, want string }{
-		{"legacy quicParams.udpHop", `{"quicParams":{"udpHop":{"ports":"20000-30000","interval":"5-10"}}}`, `{"udp":[` + hop + `]}`},
+		{"legacy quicParams.udpHop", `{"quicParams":{"udpHop":{"ports":"20000-30000","interval":"5-10"}}}`, `{"udp":[` + legacyHop + `]}`},
 		{"udphop listed first", `{"udp":[` + hop + `,` + salamander + `]}`, `{"udp":[` + salamander + `,` + hop + `]}`},
 	}
 	for _, tc := range tests {

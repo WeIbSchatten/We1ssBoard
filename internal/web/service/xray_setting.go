@@ -23,6 +23,7 @@ type XraySettingService struct {
 const (
 	unencryptedOutboundProhibitedError = "without TLS or other encryption is prohibited unless the server address is a private IP or domain"
 	unencryptedOutboundMinimumVersion  = "26.7.11"
+	udpHopMaskMinimumVersion           = "26.9.9"
 )
 
 func (s *XraySettingService) SaveXraySetting(newXraySettings string) error {

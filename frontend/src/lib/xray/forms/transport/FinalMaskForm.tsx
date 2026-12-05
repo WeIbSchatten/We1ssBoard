@@ -19,7 +19,7 @@ import type { NamePath } from 'antd/es/form/interface';
 import { RandomUtil } from '@/utils';
 import { activateOnKey } from '@/utils/a11y';
 import { OutboundProtocols, UTLS_FINGERPRINT } from '@/schemas/primitives';
-import { upgradeLegacyUdpHop } from '@/lib/xray/udphop-mask';
+import { UDP_HOP_BOTH_SIDES, upgradeLegacyUdpHop } from '@/lib/xray/udphop-mask';
 import { upgradeLegacyXdnsMasks, XDNS_LEGACY_EDNS0 } from '@/lib/xray/xdns-mask';
 
 const UTLS_FINGERPRINT_OPTIONS = Object.values(UTLS_FINGERPRINT).map((value) => ({
@@ -220,7 +220,7 @@ function defaultUdpMaskSettings(type: string): Record<string, unknown> {
     case 'sudoku':
       return defaultSudokuSettings();
     case 'udphop':
-      return { mode: 'intervalRemote', interval: '5-10', remotePorts: '' };
+      return { mode: UDP_HOP_BOTH_SIDES, interval: '25-35', remotePorts: '' };
     default:
       return {};
   }

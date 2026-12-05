@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 
 import { FinalMaskField } from '@/lib/xray/forms/fields';
 
-import { listSelectOptions, renderWithProviders } from './test-utils';
+import { chooseSelectOption, listSelectOptions, renderWithProviders } from './test-utils';
 
 describe('FinalMaskForm item types', () => {
   // Only the noise mask parses tag expressions; header-custom items go through the
@@ -65,5 +65,29 @@ describe('FinalMaskForm salamander password', () => {
 
     fireEvent.change(input, { target: { value: 'a€' } });
     await waitFor(() => expect(screen.queryByText(/at least 4 bytes/)).toBeNull());
+  });
+});
+
+describe('FinalMaskForm UDP hop defaults', () => {
+  // A remote-only hop keeps the local port, so a server that REDIRECTs the hop range sees the
+  // old and new flows share one reply tuple and drops the new one: the cascade dies on hop one.
+  it('starts a new udphop mask hopping both the local and the remote port', async () => {
+    renderWithProviders(
+      <FinalMaskField
+        network="hysteria"
+        protocol="hysteria"
+        side="client"
+        value={{ tcp: [], udp: [{ type: 'salamander', settings: { password: 'long-enough' } }] }}
+      />,
+    );
+    chooseSelectOption('finalmask_udp_0_type', 'UDP Hop');
+
+    const interval = (await screen.findByPlaceholderText('30 or 5-10')) as HTMLInputElement;
+    expect(interval.value).toBe('25-35');
+    const mode = document.getElementById('finalmask_udp_0_settings_mode')!.closest('.ant-select')!;
+    const chosen = Array.from(mode.querySelectorAll('.ant-select-selection-item-content')).map(
+      (el) => el.textContent,
+    );
+    expect(chosen).toEqual(['Rotate local port (interval)', 'Rotate server port (interval)']);
   });
 });

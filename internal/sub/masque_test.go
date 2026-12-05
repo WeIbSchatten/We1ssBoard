@@ -117,7 +117,7 @@ func TestSubJsonServiceTurnsInboundHopIntoClientUDPHopMask(t *testing.T) {
 		t.Fatalf("decode config: %v", err)
 	}
 	got, _ := json.Marshal(config.Outbounds[0].StreamSettings["finalmask"])
-	const want = `{"udp":[{"settings":{"interval":"5-10","mode":"intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}]}`
+	const want = `{"udp":[{"settings":{"interval":"5-10","mode":"intervalLocal,intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}]}`
 	if string(got) != want {
 		t.Fatalf("client finalmask\n got: %s\nwant: %s", got, want)
 	}
@@ -242,7 +242,7 @@ func TestSubJsonServiceKeepsUDPHopMaskOnEveryEndpoint(t *testing.T) {
 	if len(configs) != 2 {
 		t.Fatalf("got %d configs, want one per endpoint", len(configs))
 	}
-	const hop = `{"settings":{"interval":"5-10","mode":"intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}`
+	const hop = `{"settings":{"interval":"5-10","mode":"intervalLocal,intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}`
 	wants := []string{
 		`{"udp":[{"settings":{"password":"p"},"type":"salamander"},` + hop + `]}`,
 		`{"udp":[` + hop + `]}`,
