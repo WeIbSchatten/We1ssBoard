@@ -1,0 +1,5 @@
+{
+  "title": "Полезное",
+  "icon": "Lightbulb",
+  "pages": ["hysteria-cascade", "warp-exits", "server-hardening", "connection-diagnostics"]
+}

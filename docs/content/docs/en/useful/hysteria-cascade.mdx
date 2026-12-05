@@ -1,0 +1,278 @@
+---
+title: Stable Hysteria2 cascade
+description: UDP buffers, Xray 26.9.9+ with the chrome fingerprint and port hopping (udphop) for a bridge → node cascade over Hysteria2.
+icon: Waypoints
+---
+
+A guide for setups where clients connect to a bridge and the bridge carries their traffic on to
+foreign nodes over Hysteria2. It helps when:
+
+- ping in Discord, games and calls jumps to hundreds of milliseconds;
+- VPN speed is fine one moment and close to zero the next;
+- the panel now and then cannot reach its nodes (`context deadline exceeded` in the log);
+- client connections drop and come back right away.
+
+What we do:
+
+1. Raise UDP buffers on every server.
+2. Update Xray to 26.9.9 or later and switch the REALITY fingerprint to `chrome`.
+3. Turn on port hopping for the cascade.
+
+The steps are independent, but go in order and check the result after each. Run everything as
+root and replace upper-case values (`PORT`, `NODE_IP`) with your own.
+
+## Diagnose first
+
+**UDP drops on the server** — the main sign that buffers will help:
+
+```bash
+nstat -az UdpRcvbufErrors
+ss -uanmp | grep -A1 xray | grep -oE "rb[0-9]+|d[0-9]+\)"
+```
+
+If `UdpRcvbufErrors` grows under load while Xray's sockets show `rb4194304` or less and `d` above
+zero, packets are lost on the server itself.
+
+**Latency between bridge and node** (on the bridge):
+
+```bash
+ping -c 60 -i 0.2 NODE_IP | tail -2
+```
+
+Large `max` and `mdev` (spikes to 100+ ms over a 30 ms average) while the client → bridge and
+bridge → internet legs are smooth point at the cross-border leg. Port hopping is the remedy.
+
+**Is the cascade one UDP flow?** (on the bridge, needs `tcpdump`):
+
+```bash
+timeout 5 tcpdump -nn -q -i any "udp and dst host NODE_IP" 2>/dev/null \
+  | grep -oE "> [0-9.]+\.[0-9]+" | sort | uniq -c
+```
+
+If all traffic goes to one node port, it is one long-lived connection — exactly the kind of flow
+that filters stall now and then.
+
+## 1. UDP buffers on every server
+
+Hysteria2 runs over QUIC (UDP). When the node sends bursts and the receive buffer is small, the
+kernel drops packets, QUIC resends them and latency jumps.
+
+<Callout type="info">
+  The We1ssBoard installer and updates already write `/etc/sysctl.d/99-quic.conf` (see
+  [Performance](/docs/operations/performance)). The step below is for servers where the panel was
+  installed another way, and for anyone who finds the 4 MiB default too small.
+</Callout>
+
+Run on **every** server (bridge and all nodes):
+
+```bash
+cat > /etc/sysctl.d/99-udp-buffers.conf <<'EOF'
+net.core.rmem_default = 16777216
+net.core.wmem_default = 16777216
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+EOF
+sysctl --system >/dev/null && sysctl net.core.rmem_default net.core.rmem_max
+systemctl restart we1ssboard
+```
+
+The restart makes Xray create its sockets with the new buffer size; that server's clients drop for
+a few seconds. **Check:** Xray's UDP sockets show `rb16777216` and `UdpRcvbufErrors` stays flat
+under load.
+
+## 2. Xray 26.9.9+ and the `chrome` fingerprint
+
+Port hopping uses the `udphop` UDP mask, which exists only from **Xray 26.9.9**. An older core
+cannot load a config with it (`unknown config id: udphop`) and Xray does not start at all. Check the
+core version on the server:
+
+```bash
+/usr/local/we1ssboard/bin/xray-linux-amd64 version | head -1
+```
+
+### Why the core may have been pinned to an old version
+
+From Xray **26.9.8** a REALITY server rejects clients whose TLS ClientHello lacks the
+**X25519MLKEM768** key share. The rejection is silent: the client lands on the camouflage site
+(`target`) and sees its real certificate, which looks like "a certificate problem". Whether the key
+is sent depends on the fingerprint (`fingerprint`, `fp=` in the link):
+
+| Fingerprint | What uTLS actually sends | X25519MLKEM768 |
+| --- | --- | --- |
+| `edge` | Edge 85 (2020) | **no** — rejected on 26.9.8+ |
+| `chrome` | Chrome 133 | yes |
+| `firefox` | Firefox 148 | yes |
+| `safari` | Safari 26.3 | yes |
+
+No server setting turns the check off: it is built into REALITY.
+
+<Steps>
+<Step>
+### Switch the fingerprint
+
+Set **Fingerprint (uTLS) = chrome** on every VLESS+REALITY inbound (and the TLS ones too). If the
+subscription settings set a shared fingerprint, change it as well.
+</Step>
+<Step>
+### Wait for subscriptions to refresh
+
+Ask users to update their subscription and make sure clients connect. `chrome` works on the old
+core too.
+</Step>
+<Step>
+### Update the core
+
+Open **Xray core** in the menu, unpin the old version and switch to the new one. If a client stops
+connecting, switch back there — it is usually a very old app without MLKEM that just needs updating.
+</Step>
+</Steps>
+
+## 3. Port hopping on the cascade
+
+The bridge → node cascade is a single QUIC connection carrying every client. Filters on the border
+crossing now and then choke such a long-lived UDP flow: it freezes for seconds, then reconnects.
+With hopping the bridge moves to a new node port and a new local port about every 30 seconds, and
+to the filter each is a new flow.
+
+Two parts are needed: **on the node**, a rule that accepts a UDP port range and redirects it to the
+Hysteria2 inbound port (Xray listens on one port); **on the bridge**, the `udphop` mask on the
+Hysteria2 outbound to that node. The **bridge** needs Xray 26.9.9+; the node's core version does
+not matter for this.
+
+### On the node: redirect a port range
+
+`PORT` is the node's Hysteria2 inbound port that the bridge connects to.
+
+<Tabs items={['ufw', 'nftables']}>
+<Tab value="ufw">
+
+Check that `ufw` is in use: `ufw status` → `Status: active`.
+
+```bash
+PORT=9443
+cp /etc/ufw/before.rules /etc/ufw/before.rules.bak-udphop
+sed -i "1i *nat\n:PREROUTING ACCEPT [0:0]\n-A PREROUTING -p udp --dport 20000:30000 -j REDIRECT --to-ports $PORT\nCOMMIT\n" /etc/ufw/before.rules
+ufw allow 20000:30000/udp
+ufw reload
+iptables -t nat -S PREROUTING | grep 20000
+```
+
+The last command must print `--dport 20000:30000 -j REDIRECT --to-ports PORT`. The rule lives in
+`/etc/ufw/before.rules` and survives reboots.
+
+</Tab>
+<Tab value="nftables">
+
+```bash
+PORT=9443
+nft add table ip udphop
+nft add chain ip udphop prerouting '{ type nat hook prerouting priority dstnat; }'
+nft add rule ip udphop prerouting udp dport 20000-30000 redirect to :$PORT
+nft list table ip udphop
+nft list table ip udphop >> /etc/nftables.conf && systemctl enable nftables
+```
+
+Remember to allow the range in the firewall if incoming traffic is denied by default.
+
+</Tab>
+</Tabs>
+
+**Check that packets arrive.** Send 10 test packets from the bridge:
+
+```bash
+for i in $(seq 1 10); do echo probe > /dev/udp/NODE_IP/25000; done
+```
+
+On the node the rule counter should grow by about 10:
+`iptables -t nat -L PREROUTING -v -n | grep -E "pkts|20000"`. If it stays at 0, packets to these
+ports never reach the node (the host's filter or something on the way) — try another range.
+
+### On the bridge: the `udphop` mask on the outbound
+
+**Outbounds** → the Hysteria2 outbound to the node → **Final Mask → UDP Masks**. Keep `salamander`
+(if present) first and add `udphop` **last**. The outbound fragment:
+
+```json
+"finalmask": {
+  "udp": [
+    { "type": "salamander", "settings": { "password": "***" } },
+    {
+      "type": "udphop",
+      "settings": {
+        "mode": "intervalLocal,intervalRemote",
+        "remotePorts": "20000-30000",
+        "interval": "25-35"
+      }
+    }
+  ]
+}
+```
+
+<Callout type="warn">
+  **`mode: "intervalLocal,intervalRemote"`** changes both the node port and the local port. The
+  panel defaults to `intervalRemote` alone: the local port then stays put, after the first hop the
+  old and new flows share the same reply tuple in the node's connection table, the node's kernel
+  drops the packets and the cascade dies.
+</Callout>
+
+- **`remotePorts`** must match the range in the node's rule.
+- **`interval: "25-35"`** hops every random 25–35 seconds (Xray accepts 5 at minimum).
+- **`udphop` always goes last** among UDP masks or Xray will not start (`incorrect index`). The panel
+  moves it to the end on save.
+
+If the bridge has several outbounds to nodes, add the mask to each one that carries client traffic.
+
+### Check
+
+On the bridge, a few times about 30 seconds apart:
+
+```bash
+timeout 5 tcpdump -nn -q -i any "udp and dst host NODE_IP" 2>/dev/null \
+  | grep -oE "[0-9.]+\.[0-9]+ > [0-9.]+\.[0-9]+" | sort | uniq -c
+```
+
+Destination ports should be in 20000–30000 and change together with the local port about every
+30 seconds. A `udphop: recv err ... use of closed network connection` line after each hop is
+normal: that is Xray closing the old socket.
+
+If the connection died after enabling the mask, check the log right away:
+
+```bash
+journalctl -u we1ssboard --since "-5 min" --no-pager | grep -E "Failed to start|udphop"
+```
+
+- `unknown config id: udphop` — the bridge runs Xray older than 26.9.9 (see step 2).
+- No errors but no traffic — check the node's rule and that `remotePorts` matches the range.
+
+### Rollback
+
+Remove the `udphop` mask from the bridge outbound. On the node:
+
+- ufw: `cp /etc/ufw/before.rules.bak-udphop /etc/ufw/before.rules && ufw delete allow 20000:30000/udp && ufw reload`;
+- nftables: `nft delete table ip udphop` and remove the table from `/etc/nftables.conf`.
+
+## 4. Optional: node port for the bridge only
+
+Clients never reach nodes directly — only the bridge connects. If the Hysteria2 UDP ports stay open
+to the bridge's address only, scanners cannot probe them and fingerprint a VPN server.
+
+First make sure nobody reaches the node around the bridge (the command stops by itself after
+2000 packets):
+
+```bash
+tcpdump -l -nn -q -i any -c 2000 "udp and (dst port PORT or dst portrange 20000-30000)" 2>/dev/null \
+  | awk '{print $5}' | cut -d. -f1-4 | sort | uniq -c
+```
+
+If the output shows only the bridge's address, add the allow rule first and delete the open one
+after — established connections are not cut:
+
+```bash
+ufw allow from BRIDGE_IP to any port PORT proto udp
+ufw allow from BRIDGE_IP to any port 20000:30000 proto udp
+ufw delete allow PORT/udp
+ufw delete allow 20000:30000/udp
+```
+
+Do not restrict the node's panel port this way: sync with the main panel may not come from the
+bridge's address.

@@ -1,0 +1,138 @@
+---
+title: Защита серверов
+description: Вход по SSH только по ключу, лишние порты в файрволе, fail2ban для SSH на Ubuntu 24.04 и обновления — для моста и всех узлов.
+icon: ShieldCheck
+---
+
+Эта страница — про сам сервер. Защита панели (2FA, секретный путь, ограничитель входа) описана в
+разделе [Безопасность](/docs/operations/security). Пройдите шаги на каждом сервере: мосту и всех узлах.
+
+## 1. SSH только по ключу
+
+Самое важное. Пароль root можно подбирать бесконечно — fail2ban лишь замедляет перебор. Ключ
+подобрать нельзя.
+
+<Steps>
+<Step>
+### Создайте ключ (один раз)
+
+<Tabs items={['Windows (PowerShell)', 'Linux / macOS']}>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+ssh-keygen -t ed25519 -f $HOME\.ssh\server_admin
+```
+
+</Tab>
+<Tab value="Linux / macOS">
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/server_admin
+```
+
+</Tab>
+</Tabs>
+
+При желании задайте парольную фразу. Ключ храните как пароль: кто его получит, зайдёт на все серверы.
+</Step>
+<Step>
+### Положите открытый ключ на сервер
+
+<Tabs items={['Windows (PowerShell)', 'Linux / macOS']}>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+Get-Content $HOME\.ssh\server_admin.pub | ssh root@server.example.com "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+</Tab>
+<Tab value="Linux / macOS">
+
+```bash
+ssh-copy-id -i ~/.ssh/server_admin.pub root@server.example.com
+```
+
+</Tab>
+</Tabs>
+</Step>
+<Step>
+### Проверьте вход по ключу в новом окне
+
+```bash
+ssh -i ~/.ssh/server_admin root@server.example.com
+```
+
+Сервер должен пустить без пароля. Старую сессию не закрывайте.
+</Step>
+<Step>
+### Отключите вход по паролю
+
+```bash
+cat > /etc/ssh/sshd_config.d/00-hardening.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+MaxAuthTries 4
+LoginGraceTime 30
+EOF
+sshd -t && systemctl reload ssh
+```
+
+Имя начинается с `00`: в OpenSSH срабатывает первое совпадение, и файл должен читаться раньше
+`50-cloud-init.conf`, который во многих образах включает пароли обратно. Проверьте вход ещё раз в
+новом окне, прежде чем закрывать старое.
+</Step>
+</Steps>
+
+<Callout type="warn">
+  Если ключ потерян, войти можно только через веб-консоль хостинга (VNC). Держите копию ключа в
+  надёжном месте.
+</Callout>
+
+## 2. Уберите пустые порты из файрвола
+
+Со временем в `ufw` копятся разрешения для портов, которые уже ничем не заняты. Пока там пусто, это
+безвредно, но всё, что когда-нибудь случайно запустится на таком порту, сразу окажется открыто
+наружу. Сравните правила с тем, что реально слушается:
+
+```bash
+ufw status
+ss -tulnp | awk 'NR>1{split($5,a,":"); print $1, a[length(a)], $7}' | sort -u -k2,2n
+```
+
+Порт, который есть в `ufw status`, но которого нет в `ss` (с тем же протоколом tcp/udp), можно
+закрыть: `ufw delete allow 1935/tcp`. Не трогайте SSH, порт панели, порт подписки, порты входящих
+(в том числе выключенных, если собираетесь их включить) и `80/tcp`, если сертификаты продлеваются
+через него. Правила `deny` для отдельных портов при политике «входящие запрещены» ничего не
+делают — их можно удалить. Подготовить набор правил поможет [генератор](/docs/operations/security#брандмауэр).
+
+## 3. fail2ban для SSH на Ubuntu 24.04
+
+На Ubuntu 24.04 служба SSH называется `ssh.service`, а журнал часто пишется только в systemd.
+Проверьте, что fail2ban видит попытки входа:
+
+```bash
+fail2ban-client status sshd
+journalctl -u ssh --since "-24 hours" --no-pager | grep -cE "Failed password|Invalid user|authentication failure"
+```
+
+Если журнал SSH показывает неудачные входы, а `Total failed` у fail2ban остаётся нулём (и fail2ban
+работает дольше, чем эти записи), задайте источник явно:
+
+```bash
+printf '[DEFAULT]\nbackend = systemd\n\n[sshd]\nenabled = true\njournalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd\n' > /etc/fail2ban/jail.local
+systemctl restart fail2ban && fail2ban-client status sshd
+```
+
+После перезапуска счётчики начинаются с нуля. Это jail для SSH; ограничение IP клиентов VPN
+(`3x-ipl`) настраивается отдельно, см. [Безопасность](/docs/operations/security#fail2ban-и-ограничения-ip).
+
+## 4. Обновления
+
+```bash
+apt-get update && apt-get upgrade -y
+apt-get install -y unattended-upgrades && dpkg-reconfigure -plow unattended-upgrades
+```
+
+Вторая команда включает автоматическую установку исправлений безопасности. Если обновилось
+ядро, перезагрузите сервер в спокойное время.
