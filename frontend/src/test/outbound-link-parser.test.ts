@@ -551,7 +551,11 @@ describe('parseHysteria2Link', () => {
       udp: [
         {
           type: 'udphop',
-          settings: { mode: 'intervalRemote', remotePorts: '20000-30000', interval: '5-10' },
+          settings: {
+            mode: 'intervalLocal,intervalRemote',
+            remotePorts: '20000-30000',
+            interval: '5-10',
+          },
         },
       ],
     });
@@ -716,7 +720,8 @@ describe('parseHysteria2Link', () => {
     const settings = hop!.settings as Record<string, unknown>;
     expect(settings.remotePorts).toBe('20000-50000');
     expect(settings.interval).toBe('5-10');
-    expect(settings.mode).toBe('intervalremote');
+    // A remote-only hop keeps the local port; a server REDIRECTing the range drops the new flow.
+    expect(settings.mode).toBe('intervalLocal,intervalRemote');
     expect((finalmask.quicParams as Record<string, unknown> | undefined)?.udpHop).toBeUndefined();
   });
 
@@ -913,7 +918,11 @@ describe('parseVlessLink — extra / fm / x_padding_bytes (B20)', () => {
     expect(finalmask.udp).toEqual([
       {
         type: 'udphop',
-        settings: { mode: 'intervalRemote', remotePorts: '20000-50000', interval: '5-10' },
+        settings: {
+          mode: 'intervalLocal,intervalRemote',
+          remotePorts: '20000-50000',
+          interval: '5-10',
+        },
       },
     ]);
   });

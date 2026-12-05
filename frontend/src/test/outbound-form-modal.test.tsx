@@ -767,7 +767,11 @@ describe('OutboundFormModal UDP hop', () => {
       { type: 'salamander', settings: { password: 'p' } },
       {
         type: 'udphop',
-        settings: { mode: 'intervalRemote', remotePorts: '20000-30000', interval: '5-10' },
+        settings: {
+          mode: 'intervalLocal,intervalRemote',
+          remotePorts: '20000-30000',
+          interval: '5-10',
+        },
       },
     ]);
     expect(payload.streamSettings.finalmask.quicParams?.udpHop).toBeUndefined();

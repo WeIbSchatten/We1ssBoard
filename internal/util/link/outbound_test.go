@@ -338,8 +338,10 @@ func TestParseHysteria2_MportEmitsCoreAcceptedMask(t *testing.T) {
 	if !ok {
 		t.Fatalf("no udphop mask (stream: %v)", res.Outbound["streamSettings"])
 	}
-	if got, _ := settings["mode"].(string); got != "intervalremote" {
-		t.Errorf("mode = %q, want %q", got, "intervalremote")
+	// A remote-only hop keeps the local port; a server REDIRECTing the mport range then drops the
+	// new flow, so the import hops the local port too, like Hysteria's own client.
+	if got, _ := settings["mode"].(string); got != "intervalLocal,intervalRemote" {
+		t.Errorf("mode = %q, want %q", got, "intervalLocal,intervalRemote")
 	}
 	if got, _ := settings["interval"].(string); got != "5-10" {
 		t.Errorf("interval = %q, want %q", got, "5-10")
@@ -591,7 +593,7 @@ func TestParseLink_UpgradesLegacyUDPHopFinalMask(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal finalmask: %v", err)
 	}
-	want := `{"udp":[{"settings":{"interval":"5-10","mode":"intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}]}`
+	want := `{"udp":[{"settings":{"interval":"5-10","mode":"intervalLocal,intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}]}`
 	if string(got) != want {
 		t.Fatalf("imported finalmask\n got: %s\nwant: %s", got, want)
 	}

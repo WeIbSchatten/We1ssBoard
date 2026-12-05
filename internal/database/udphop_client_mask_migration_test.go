@@ -9,7 +9,7 @@ import (
 
 const legacyHopFinalmask = `{"quicParams":{"udpHop":{"ports":"20000-30000","interval":"5-10"}}}`
 
-const upgradedHopFinalmask = `{"udp":[{"settings":{"interval":"5-10","mode":"intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}]}`
+const upgradedHopFinalmask = `{"udp":[{"settings":{"interval":"5-10","mode":"intervalLocal,intervalRemote","remotePorts":"20000-30000"},"type":"udphop"}]}`
 
 func assertHopUpgraded(t *testing.T, where string, finalmask any) {
 	t.Helper()
@@ -22,10 +22,24 @@ func assertHopUpgraded(t *testing.T, where string, finalmask any) {
 	}
 }
 
+const remoteOnlyHopFinalmask = `{"udp":[{"type":"udphop","settings":{"interval":"5-10","mode":"intervalRemote","remotePorts":"20000-30000"}}]}`
+
 // xray-core 26.9.9 ignores quicParams.udpHop, so every client-side finalmask the panel
 // stored before then hops nowhere; inbounds keep it, since udphop refuses to run there.
 func TestUDPHopSeederMovesClientHopsToTheMask(t *testing.T) {
+	assertSeederUpgradesClientHops(t, "UDPHopClientMaskFix", legacyHopFinalmask)
+}
+
+// The first upgrade wrote remote-only hops, which keep the local port: a server REDIRECTing the
+// range then drops the new flow, so the legacy behaviour (new socket per hop) is restored.
+func TestUDPHopRemoteOnlySeederHopsBothSides(t *testing.T) {
+	assertSeederUpgradesClientHops(t, "UDPHopRemoteOnlyFix", remoteOnlyHopFinalmask)
+}
+
+func assertSeederUpgradesClientHops(t *testing.T, seeder, storedFinalmask string) {
+	t.Helper()
 	initMigrateDB(t)
+	legacyHopFinalmask := storedFinalmask
 	inboundStream := `{"network":"hysteria","security":"tls","finalmask":` + legacyHopFinalmask + `}`
 	ib := seedInboundWithStream(t, "hy-in", 8443, inboundStream)
 	host := &model.Host{InboundId: ib.Id, Remark: "h", Address: "cdn.example.com", Port: 8443, FinalMask: legacyHopFinalmask}
@@ -44,7 +58,7 @@ func TestUDPHopSeederMovesClientHopsToTheMask(t *testing.T) {
 	if err := GetDB().Create(sub).Error; err != nil {
 		t.Fatalf("create outbound subscription: %v", err)
 	}
-	if err := GetDB().Where("seeder_name = ?", "UDPHopClientMaskFix").Delete(&model.HistoryOfSeeders{}).Error; err != nil {
+	if err := GetDB().Where("seeder_name = ?", seeder).Delete(&model.HistoryOfSeeders{}).Error; err != nil {
 		t.Fatalf("clear seeder history: %v", err)
 	}
 

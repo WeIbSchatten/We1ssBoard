@@ -959,10 +959,8 @@ func applyHysteria2Obfs(stream map[string]any, p url.Values) {
 	})
 }
 
-// applyHysteria2Hop rebuilds the UDP port-hopping range from the standard mport
-// param. xray-core 26.9.9 replaced finalmask.quicParams.udpHop with a "udphop"
-// UDP mask, whose intervalremote mode is what the old key used to do; a mask
-// already supplied via fm= wins.
+// applyHysteria2Hop rebuilds the UDP port-hopping range from the standard mport param as a
+// "udphop" mask hopping both ports, as the old quicParams.udpHop did; an fm= mask wins.
 func applyHysteria2Hop(stream map[string]any, p url.Values) {
 	ports := firstParam(p, "mport")
 	if ports == "" {
@@ -979,7 +977,7 @@ func applyHysteria2Hop(stream map[string]any, p url.Values) {
 	finalmask["udp"] = append(masks, map[string]any{
 		"type": "udphop",
 		"settings": map[string]any{
-			"mode":        "intervalremote",
+			"mode":        "intervalLocal,intervalRemote",
 			"interval":    "5-10",
 			"remotePorts": ports,
 		},

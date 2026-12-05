@@ -697,18 +697,50 @@ func (p *process) refreshAPIPort() {
 
 // refreshVersion updates the version string by running the Xray binary with -version.
 func (p *process) refreshVersion() {
-	version := "Unknown"
-	ctx, cancel := context.WithTimeout(context.Background(), xrayVersionTimeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, GetBinaryPath(), "-version")
-	if data, err := cmd.Output(); err == nil {
-		if datas := bytes.Split(data, []byte(" ")); len(datas) > 1 {
-			version = string(datas[1])
-		}
-	}
+	version := BinaryVersion()
 	p.mu.Lock()
 	p.version = version
 	p.mu.Unlock()
+}
+
+type binaryVersionKey struct {
+	path    string
+	size    int64
+	modTime time.Time
+}
+
+var binaryVersionCache struct {
+	sync.Mutex
+	key     binaryVersionKey
+	version string
+}
+
+// BinaryVersion reports the version of the Xray binary on disk ("Unknown" if it cannot run),
+// re-reading it only when the file changes: config generation calls it on every rebuild.
+func BinaryVersion() string {
+	path := GetBinaryPath()
+	info, err := os.Stat(path)
+	if err != nil {
+		return "Unknown"
+	}
+	key := binaryVersionKey{path: path, size: info.Size(), modTime: info.ModTime()}
+	binaryVersionCache.Lock()
+	defer binaryVersionCache.Unlock()
+	if binaryVersionCache.key == key && binaryVersionCache.version != "" {
+		return binaryVersionCache.version
+	}
+	version := "Unknown"
+	ctx, cancel := context.WithTimeout(context.Background(), xrayVersionTimeout)
+	defer cancel()
+	if data, err := exec.CommandContext(ctx, path, "-version").Output(); err == nil {
+		if fields := bytes.Fields(data); len(fields) > 1 {
+			version = string(fields[1])
+		}
+	}
+	if version != "Unknown" {
+		binaryVersionCache.key, binaryVersionCache.version = key, version
+	}
+	return version
 }
 
 // Start launches the Xray process with the current configuration.

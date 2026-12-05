@@ -1,6 +1,6 @@
 import { Base64 } from '@/utils';
 
-import { normalizeUdpHop, upgradeLegacyUdpHop } from './udphop-mask';
+import { UDP_HOP_BOTH_SIDES, normalizeUdpHop, upgradeLegacyUdpHop } from './udphop-mask';
 import { upgradeLegacyXdnsMasks } from './xdns-mask';
 
 // Focused share-link parser for the OutboundFormModal's link-import
@@ -381,9 +381,8 @@ function applyHysteria2Obfs(stream: Raw, params: URLSearchParams): void {
   finalmask.udp = [...udp, { type: 'salamander', settings }];
 }
 
-// Rebuild the UDP port-hopping range from the standard mport param. xray-core
-// 26.9.9 replaced finalmask.quicParams.udpHop with a 'udphop' UDP mask, whose
-// intervalremote mode is what the old key used to do; an fm= mask wins.
+// Rebuild the UDP port-hopping range from the standard mport param as a 'udphop' mask hopping
+// both ports, as the old quicParams.udpHop did; an fm= mask wins.
 function applyHysteria2Hop(stream: Raw, params: URLSearchParams): void {
   const ports = firstParam(params, 'mport');
   if (!ports) return;
@@ -392,7 +391,10 @@ function applyHysteria2Hop(stream: Raw, params: URLSearchParams): void {
   if (udp.some((mask) => (mask as Raw | undefined)?.type === 'udphop')) return;
   finalmask.udp = [
     ...udp,
-    { type: 'udphop', settings: { mode: 'intervalremote', interval: '5-10', remotePorts: ports } },
+    {
+      type: 'udphop',
+      settings: { mode: UDP_HOP_BOTH_SIDES, interval: '5-10', remotePorts: ports },
+    },
   ];
 }
 

@@ -184,8 +184,9 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 	xrayConfig.RouterConfig = stripDisabledRules(xrayConfig.RouterConfig)
 	// A pasted or restored template can carry pre-#6258 XHTTP keys, a pre-26.10.10 xdns mask or a
 	// pre-26.9.9 quicParams.udpHop, which the core ignores, or a udphop not last, which it cannot dial.
-	xrayConfig.OutboundConfigs = healOutboundStreams(xrayConfig.OutboundConfigs,
-		liftXhttpSessionIDKeys, upgradeStreamLegacyXdns, upgradeStreamLegacyUDPHop, normalizeStreamUDPHop)
+	heals := append([]func(map[string]any) bool{liftXhttpSessionIDKeys, upgradeStreamLegacyXdns},
+		udpHopHealsFor(xray.BinaryVersion())...)
+	xrayConfig.OutboundConfigs = healOutboundStreams(xrayConfig.OutboundConfigs, heals...)
 	xrayConfig.OutboundConfigs = dropXDriveOutboundsRefusedByCore(xrayConfig.OutboundConfigs)
 	// Bridge amneziawg outbounds before anything else reads OutboundConfigs;
 	// the core has no amneziawg proxy and would reject the raw entry.
@@ -1834,6 +1835,19 @@ func upgradeStreamLegacyUDPHop(stream map[string]any) bool {
 
 func normalizeStreamUDPHop(stream map[string]any) bool {
 	return maskcompat.NormalizeUDPHop(stream["finalmask"])
+}
+
+func downgradeStreamUDPHop(stream map[string]any) bool {
+	return maskcompat.DowngradeUDPHop(stream["finalmask"])
+}
+
+// udpHopHealsFor picks the hop shape the core at version runs: before 26.9.9 it refuses the udphop
+// mask and Xray does not start, but it hops on quicParams.udpHop. Unknown versions count as current.
+func udpHopHealsFor(version string) []func(map[string]any) bool {
+	if cmp, ok := compareXrayCoreVersions(version, udpHopMaskMinimumVersion); ok && cmp < 0 {
+		return []func(map[string]any) bool{downgradeStreamUDPHop}
+	}
+	return []func(map[string]any) bool{upgradeStreamLegacyUDPHop, normalizeStreamUDPHop}
 }
 
 // forceUserspaceWireGuardTun moves every WireGuard outbound to the gVisor TUN (#6796). Values

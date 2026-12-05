@@ -1404,7 +1404,7 @@ func runSeeders(isUsersEmpty bool) error {
 	}
 
 	if empty && isUsersEmpty {
-		seeders := []string{"UserPasswordHash", "ClientsTable", "InboundClientsArrayFix", "InboundClientTgIdFix2", "InboundClientSubIdFix", "FreedomFinalRulesReverseFix", "FreedomFinalRulesPrivateEgressBlock", "UppercaseFreedomFinalRulesFix", "InboundRealityFinalmaskTcpStrip", "ApiTokensHash", "LegacyProxySettingsCleanup", "OutboundRemovedKeysFix", "FreedomDomainStrategyFix", "DNSOutboundLegacyKeysFix", "DNSOutboundQTypeZeroFix", "WireguardDomainStrategyFix", "XdnsFinalmaskNamesAddrsFix", "UDPHopClientMaskFix", "HostVerifyPeerCertByNameBoolFix", "WireguardPeersToClients", "MtprotoSecretsToClients", "NodeInboundsAdopted", "ResetIpLimitNoFail2ban"}
+		seeders := []string{"UserPasswordHash", "ClientsTable", "InboundClientsArrayFix", "InboundClientTgIdFix2", "InboundClientSubIdFix", "FreedomFinalRulesReverseFix", "FreedomFinalRulesPrivateEgressBlock", "UppercaseFreedomFinalRulesFix", "InboundRealityFinalmaskTcpStrip", "ApiTokensHash", "LegacyProxySettingsCleanup", "OutboundRemovedKeysFix", "FreedomDomainStrategyFix", "DNSOutboundLegacyKeysFix", "DNSOutboundQTypeZeroFix", "WireguardDomainStrategyFix", "XdnsFinalmaskNamesAddrsFix", "UDPHopClientMaskFix", "UDPHopRemoteOnlyFix", "HostVerifyPeerCertByNameBoolFix", "WireguardPeersToClients", "MtprotoSecretsToClients", "NodeInboundsAdopted", "ResetIpLimitNoFail2ban"}
 		for _, name := range seeders {
 			if err := db.Create(&model.HistoryOfSeeders{SeederName: name}).Error; err != nil {
 				return err
@@ -1552,7 +1552,13 @@ func runSeeders(isUsersEmpty bool) error {
 	}
 
 	if !slices.Contains(seedersHistory, "UDPHopClientMaskFix") {
-		if err := migrateUDPHopClientMasks(); err != nil {
+		if err := migrateUDPHopClientMasks("UDPHopClientMaskFix", maskcompat.UpgradeLegacyUDPHop); err != nil {
+			return err
+		}
+	}
+
+	if !slices.Contains(seedersHistory, "UDPHopRemoteOnlyFix") {
+		if err := migrateUDPHopClientMasks("UDPHopRemoteOnlyFix", maskcompat.FixRemoteOnlyUDPHop); err != nil {
 			return err
 		}
 	}
@@ -2129,16 +2135,16 @@ func migrateXdnsFinalmaskShape() error {
 	})
 }
 
-// migrateUDPHopClientMasks moves the quicParams.udpHop xray-core 26.9.9 ignores into a
-// udphop mask in every client-side finalmask; inbounds keep it, udphop refuses to run there.
-func migrateUDPHopClientMasks() error {
+// migrateUDPHopClientMasks applies upgrade to every client-side finalmask; inbounds keep their
+// quicParams.udpHop, udphop refuses to run there.
+func migrateUDPHopClientMasks(seeder string, upgrade func(any) bool) error {
 	return db.Transaction(func(tx *gorm.DB) error {
 		var hosts []model.Host
 		if err := tx.Select("id", "final_mask").Find(&hosts).Error; err != nil {
 			return err
 		}
 		for _, host := range hosts {
-			if updated, changed := upgradeFinalmasksJSON(host.FinalMask, wholeFinalmask, false, maskcompat.UpgradeLegacyUDPHop); changed {
+			if updated, changed := upgradeFinalmasksJSON(host.FinalMask, wholeFinalmask, false, upgrade); changed {
 				if err := tx.Model(&model.Host{}).Where("id = ?", host.Id).
 					Update("final_mask", updated).Error; err != nil {
 					return err
@@ -2150,7 +2156,7 @@ func migrateUDPHopClientMasks() error {
 			return err
 		}
 		for _, sub := range subs {
-			if updated, changed := upgradeFinalmasksJSON(sub.LastFetchedOutbounds, outboundListFinalmasks, false, maskcompat.UpgradeLegacyUDPHop); changed {
+			if updated, changed := upgradeFinalmasksJSON(sub.LastFetchedOutbounds, outboundListFinalmasks, false, upgrade); changed {
 				if err := tx.Model(&model.OutboundSubscription{}).Where("id = ?", sub.Id).
 					Update("last_fetched_outbounds", updated).Error; err != nil {
 					return err
@@ -2173,14 +2179,14 @@ func migrateUDPHopClientMasks() error {
 			if err != nil {
 				return err
 			}
-			if updated, changed := upgradeFinalmasksJSON(setting.Value, stored.locate, stored.indent, maskcompat.UpgradeLegacyUDPHop); changed {
+			if updated, changed := upgradeFinalmasksJSON(setting.Value, stored.locate, stored.indent, upgrade); changed {
 				if err := tx.Model(&model.Setting{}).Where("key = ?", stored.key).
 					Update("value", updated).Error; err != nil {
 					return err
 				}
 			}
 		}
-		return tx.Create(&model.HistoryOfSeeders{SeederName: "UDPHopClientMaskFix"}).Error
+		return tx.Create(&model.HistoryOfSeeders{SeederName: seeder}).Error
 	})
 }
 

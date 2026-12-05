@@ -83,8 +83,9 @@ under load.
 ## 2. Xray 26.9.9+ and the `chrome` fingerprint
 
 Port hopping uses the `udphop` UDP mask, which exists only from **Xray 26.9.9**. An older core
-cannot load a config with it (`unknown config id: udphop`) and Xray does not start at all. Check the
-core version on the server:
+cannot load a config with it (`unknown config id: udphop`) and Xray does not start at all; a current
+panel swaps the mask for the old port-hopping setting on such a core, older panels did not. Check
+the core version on the server:
 
 ```bash
 /usr/local/we1ssboard/bin/xray-linux-amd64 version | head -1
@@ -209,10 +210,11 @@ ports never reach the node (the host's filter or something on the way) — try a
 ```
 
 <Callout type="warn">
-  **`mode: "intervalLocal,intervalRemote"`** changes both the node port and the local port. The
-  panel defaults to `intervalRemote` alone: the local port then stays put, after the first hop the
-  old and new flows share the same reply tuple in the node's connection table, the node's kernel
-  drops the packets and the cascade dies.
+  **`mode: "intervalLocal,intervalRemote"`** changes both the node port and the local port. With
+  `intervalRemote` alone the local port stays put, after the first hop the old and new flows share
+  the same reply tuple in the node's connection table, the node's kernel drops the packets and the
+  cascade dies. Older panel versions defaulted to exactly `intervalRemote`; after the update the
+  panel fixes such masks itself, but check the mode of any mask you typed in by hand.
 </Callout>
 
 - **`remotePorts`** must match the range in the node's rule.

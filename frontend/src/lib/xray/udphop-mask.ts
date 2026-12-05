@@ -4,8 +4,12 @@ function isEmptyHopValue(value: unknown): boolean {
   return value == null || value === 0 || (typeof value === 'string' && value.trim() === '');
 }
 
+// A remote-only hop keeps the local port, and a server REDIRECTing the range drops the new flow;
+// the old quicParams.udpHop opened a new socket per hop, so both sides hop.
+export const UDP_HOP_BOTH_SIDES = 'intervalLocal,intervalRemote';
+
 // xray-core 26.9.9 hops a client only through the "udphop" UDP mask. Mirrors
-// internal/util/maskcompat: quicParams.udpHop becomes an intervalRemote mask.
+// internal/util/maskcompat: quicParams.udpHop becomes a both-sides mask.
 export function upgradeLegacyUdpHop(finalmask: Raw): { next: Raw; changed: boolean } {
   const quicParams = finalmask.quicParams;
   if (!quicParams || typeof quicParams !== 'object' || !('udpHop' in quicParams)) {
@@ -20,7 +24,7 @@ export function upgradeLegacyUdpHop(finalmask: Raw): { next: Raw; changed: boole
   const udp = Array.isArray(finalmask.udp) ? [...(finalmask.udp as unknown[])] : [];
   const hasMask = udp.some(isUdpHopMask);
   if (!isEmptyHopValue(hop.ports) && !hasMask) {
-    const settings: Raw = { mode: 'intervalRemote', remotePorts: hop.ports };
+    const settings: Raw = { mode: UDP_HOP_BOTH_SIDES, remotePorts: hop.ports };
     if (!isEmptyHopValue(hop.interval)) settings.interval = hop.interval;
     udp.push({ type: 'udphop', settings });
     next.udp = udp;
