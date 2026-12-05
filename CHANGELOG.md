@@ -9,7 +9,7 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
-## [Unreleased]
+## [1.11.1] - 2026-12-05
 
 ### Changed
 - Updated gorilla/websocket (GO-2026-6278: weak random WebSocket mask keys), DOMPurify 3.5.1 and React Router 8.5.3, which fix published security advisories.
