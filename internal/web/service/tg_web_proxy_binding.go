@@ -15,6 +15,7 @@ import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/tgwebproxy"
 )
 
@@ -80,6 +81,7 @@ type tgBindingRow struct {
 	Dedicated   bool
 	NodeId      *int
 	Enable      bool
+	ViaInbound  bool
 }
 
 func (r tgBindingRow) effectiveProfile() string {
@@ -102,7 +104,7 @@ func (r tgBindingRow) view() TgWebProxyBinding {
 
 func tgBindingRows(db *gorm.DB) *gorm.DB {
 	return db.Table("client_tg_web_proxy AS b").
-		Select("b.client_id AS client_id, c.email AS email, b.profile_name AS profile_name, b.dedicated AS dedicated, b.node_id AS node_id, c.enable AS enable").
+		Select("b.client_id AS client_id, c.email AS email, b.profile_name AS profile_name, b.dedicated AS dedicated, b.node_id AS node_id, c.enable AS enable, b.via_inbound AS via_inbound").
 		Joins("JOIN clients c ON c.id = b.client_id").
 		Order("b.id ASC")
 }
@@ -165,6 +167,9 @@ func (s *TgWebProxyService) syncBindingsLocked(ctx context.Context) (tgwebproxy.
 	if err := db.Where("client_id NOT IN (?)", orphans).Delete(&model.ClientTgWebProxy{}).Error; err != nil {
 		return tgwebproxy.RelayApplyResult{}, err
 	}
+	if err := reconcileInboundBindings(ctx, db); err != nil {
+		return tgwebproxy.RelayApplyResult{}, err
+	}
 	var rows []tgBindingRow
 	if err := tgBindingRows(db).Where("b.dedicated = ?", true).Scan(&rows).Error; err != nil {
 		return tgwebproxy.RelayApplyResult{}, err
@@ -172,7 +177,11 @@ func (s *TgWebProxyService) syncBindingsLocked(ctx context.Context) (tgwebproxy.
 
 	var localRows []tgBindingRow
 	remoteByNode := map[int][]tgBindingRow{}
+	telemtActive := telemt.IsActive()
 	for _, r := range rows {
+		if r.ViaInbound && !telemtActive {
+			continue
+		}
 		if r.NodeId == nil {
 			localRows = append(localRows, r)
 			continue

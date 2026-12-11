@@ -119,6 +119,9 @@ func (m *Manager) ApplyTelemt(ctx context.Context) error {
 		DecoyUpstream: decoyURL, SocksPort: settings.SocksPort,
 	}
 	for _, p := range snap.Profiles {
+		if p.Backend == SuspendedBackend {
+			continue
+		}
 		wp := telemt.WebProfile{Name: p.Name, Secret: p.Secret}
 		if p.Limits != nil {
 			wp.MaxSessions, wp.MaxStreams, wp.MaxStreamsPerSession = p.Limits.MaxSessions, p.Limits.MaxStreams, p.Limits.MaxStreamsPerSession
@@ -167,4 +170,11 @@ func (m *Manager) StopTelemt() {
 		m.decoy.Stop()
 		m.decoy = nil
 	}
+}
+
+// UseTelemtWebApplier swaps what ApplyTelemt hands its config to, so other packages' tests can read it.
+func UseTelemtWebApplier(fn func(telemt.WebInput, telemt.FrontendConfig) error) (restore func()) {
+	prev := applyTelemtWeb
+	applyTelemtWeb = fn
+	return func() { applyTelemtWeb = prev }
 }
