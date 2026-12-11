@@ -3,7 +3,6 @@ package telemt
 import (
 	"context"
 	"crypto/tls"
-	"errors"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -13,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/network"
 )
 
 // Frontend terminates TLS on :443 for the web-proxy host and hands every request to telemt's WEB listener.
@@ -90,11 +89,7 @@ func (f *Frontend) Start() error {
 	f.mu.Lock()
 	f.listener, f.server = ln, srv
 	f.mu.Unlock()
-	go func() {
-		if err := srv.Serve(tls.NewListener(ln, tlsCfg)); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			logger.Warningf("telemt web frontend stopped: %v", err)
-		}
-	}()
+	go network.ServeHTTP(srv, tls.NewListener(ln, tlsCfg), "telemt web frontend")
 	return nil
 }
 
