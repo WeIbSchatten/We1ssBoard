@@ -35,12 +35,14 @@
 ### Task 1: Bundle the telemt binary
 
 **Files:**
+
 - Modify: `.github/workflows/release.yml` (next to the `mtg-multi` download, ~line 191)
 - Modify: `docker/DockerInit.sh`
 - Create: `internal/telemt/binary.go`
 - Test: `internal/telemt/binary_test.go`
 
 **Interfaces:**
+
 - Produces: `telemt.BinaryPath() string` (`config.GetBinFolderPath()+"/telemt-linux-"+arch`), `telemt.Available() error` (nil, or an error naming the reason: unsupported OS/arch, file missing, `telemt --version` failed), `telemt.Version() string`.
 
 - [ ] **Step 1:** Write `TestAvailableRefusesUnsupportedArch` (inject `runtime.GOOS/GOARCH` via package vars `goos`, `goarch`; `goarch="386"` → error contains `"amd64 or arm64"`) and `TestAvailableReportsMissingBinary` (temp `XUI_BIN_FOLDER`, no file → error contains the path). Add `TestVersionReadsTheBinary` (Unix only: fixture script printing `telemt 3.5.17` → `Version()=="3.5.17"`; skip on Windows like `internal/xray/process_version_test.go`).
@@ -52,10 +54,12 @@
 ### Task 2: Render telemt config for an MTProto inbound
 
 **Files:**
+
 - Create: `internal/telemt/mtproto_config.go`
 - Test: `internal/telemt/mtproto_config_test.go`
 
 **Interfaces:**
+
 - Consumes: `mtproto.Instance`, `mtproto.SecretEntry` (existing; add `MaxIPs int` to `SecretEntry`, filled from the client's `limitIp` in `InstanceFromInbound` and included in `secretsFingerprint`).
 - Produces: `RenderMTProto(inst mtproto.Instance, apiPort, metricsPort int, apiAuth string, stateDir string) (string, error)`; `SplitFakeTLSSecret(secret string) (key, domain string, err error)`.
 
@@ -68,10 +72,12 @@
 ### Task 3: telemt API and metrics client
 
 **Files:**
+
 - Create: `internal/telemt/api.go`
 - Test: `internal/telemt/api_test.go`
 
 **Interfaces:**
+
 - Produces: `type Client struct{ BaseURL, Auth string; HTTP *http.Client }`; `UpsertUser(ctx, u User) error` (PUT `/v1/users/{name}`), `DeleteUser(ctx, name) error`, `SetUserEnabled(ctx, name string, on bool) error` (`POST …/enable|disable`), `ResetQuota(ctx, name) error`, `UserOctets(ctx, metricsURL string) (map[string]Octets, error)` parsing `telemt_user_octets_from_client_total{user="…"}` and `telemt_user_octets_to_client_total{user="…"}`. `type User struct{ Name, Secret, AdTag string; QuotaBytes int64; ExpiresUnix int64; Enabled bool }`; `type Octets struct{ Up, Down int64 }` (Up = from client, Down = to client).
 
 - [ ] **Step 1:** Write `TestUpsertUserSendsTelemtFields` (httptest server records the request: method PUT, path `/v1/users/a%40x`, header `Authorization` = Auth, JSON `secret`, `user_ad_tag` (null when empty), `data_quota_bytes` (null when 0), `expiration_rfc3339` (null when 0), `enabled`); `TestAPIErrorEnvelope` (`{"ok":false,"error":{"code":"unauthorized"}}` → error contains `unauthorized`); `TestUserOctetsParsesMetrics` (fixture lines for two users, plus a `# HELP` line and an unrelated metric → exact map).
@@ -83,6 +89,7 @@
 ### Task 4: MTProto engine on telemt
 
 **Files:**
+
 - Modify: `internal/mtproto/process.go` (add `NewCommandProcess(binary string, args []string, label string) *Process`; `newProcess` keeps mtg's `run <config>`)
 - Create: `internal/mtproto/engine.go` (`Engine` interface, `Active()`, `SetActive(Engine)`)
 - Create: `internal/telemt/mtproto_manager.go`
@@ -90,6 +97,7 @@
 - Test: `internal/telemt/mtproto_manager_test.go`
 
 **Interfaces:**
+
 - Produces: `type Engine interface { Ensure(Instance) error; Remove(id int); Reconcile([]Instance); StopAll(); CollectTraffic() ([]Traffic, []string); HasRunning() bool; ResetQuota(email string) }` — the existing `*Manager` already has these methods. `telemt.MTProtoManager()` returns the telemt implementation. Exported fingerprints for reuse: `Instance.StructuralFingerprint()` and `Instance.SecretsFingerprint()` (rename of the unexported ones).
 
 - [ ] **Step 1:** Write tests with a fake process launcher and an httptest telemt API (inject via package vars): `TestEnsureStartsOneProcessPerInbound` (two instances → two configs written under a temp state dir, two starts); `TestSecretsOnlyChangeUsesTheAPI` (Review Focus 4: second `Ensure` with a client disabled → one `POST /v1/users/{name}/disable`-or-upsert with `enabled:false`, no restart); `TestStructuralChangeRestarts` (port change → stop + start); `TestCollectTrafficReturnsDeltas` (metrics 100/200 then 150/260 → second call deltas 50/60, emails online); `TestResetQuotaCallsTheAPI`.
@@ -101,6 +109,7 @@
 ### Task 5: Engine switch with backup and restore
 
 **Files:**
+
 - Create: `internal/web/service/mtproto_engine.go`
 - Create: `internal/web/controller/mtproto_engine.go` (`GET /panel/api/mtprotoEngine/status`, `POST /panel/api/mtprotoEngine/switch` body `{"engine":"telemt"|"legacy"}`)
 - Modify: `internal/web/controller/api.go` (register), `internal/web/service/setting.go` (`defaultValueMap["mtprotoEngine"]="legacy"`), panel startup (`main.go` or the web server init) to call `SetActive` from the stored setting before the first MTProto reconcile
@@ -108,6 +117,7 @@
 - Test: `internal/web/service/mtproto_engine_test.go`
 
 **Interfaces:**
+
 - Consumes: `telemt.Available()`, `mtproto.SetActive`, `ServerService.backupSQLite()` (Task-local helper `writeEngineBackup(dir string, now time.Time) (string, error)` copies its output).
 - Produces: `telemt.SetActive(bool)` / `telemt.IsActive() bool` (set by `Switch` and at startup; read by `tgwebproxy` in Task 8); `type MtprotoEngineService struct{…}`; `Status() EngineStatus` (`{Engine, TelemtAvailable bool, TelemtError, TelemtVersion string, LastBackup string}`, with `example:` tags and added to `tools/openapigen` `StructAllow`); `Switch(target string) (EngineStatus, error)`.
 
@@ -120,11 +130,13 @@
 ### Task 6: Render telemt WEB config for TG Web Proxy
 
 **Files:**
+
 - Create: `internal/telemt/web_config.go`
 - Modify: `internal/tgwebproxy/config.go` (new fields in the stored relay config: `TelemtCertFile`, `TelemtKeyFile`, `TelemtPublicIP`, `TelemtCarrier` (`https` default), `TelemtRouteOutbound` (tag or empty))
 - Test: `internal/telemt/web_config_test.go`
 
 **Interfaces:**
+
 - Consumes: nothing from `tgwebproxy` (it imports `telemt`, so `telemt` must not import it back).
 - Produces: `RenderWeb(cfg WebInput) (string, error)` with `type WebInput struct{ Hostname, PublicIP string; ListenPort, APIPort, MetricsPort int; APIAuth, DecoyDir, StateDir, Carrier string; Profiles []WebProfile; SocksPort int }` (`SocksPort` 0 = direct) and `type WebProfile struct{ Name, Secret string; MaxSessions, MaxStreams, MaxStreamsPerSession int }`; `tgwebproxy` converts its `RelayProfile` into `WebProfile` in Task 8.
 
@@ -137,11 +149,13 @@
 ### Task 7: TLS frontend and WEB process
 
 **Files:**
+
 - Create: `internal/telemt/webfront.go`
 - Create: `internal/telemt/web_manager.go`
 - Test: `internal/telemt/webfront_test.go`, `internal/telemt/web_manager_test.go`
 
 **Interfaces:**
+
 - Produces: `NewFrontend(addr, certFile, keyFile string, backend *url.URL) (*Frontend, error)`, `(*Frontend).Start() error`, `Stop()`; `WebManager()` with `Apply(in WebInput) error`, `Stop()`, `Status() WebStatus` (`{Running bool; Error, Hostname string; Port443Busy bool}`), `Logs(n int) []string`.
 
 - [ ] **Step 1:** Write `TestFrontendForwardsCanonicalHeaders` (backend httptest records `Host` = SNI host and exactly one `X-Forwarded-For` = client IP even when the client sent its own XFF); `TestFrontendPassesWebSocketUpgrade` (backend upgrades with `101`, frontend returns 101 and relays a frame both ways); `TestFrontendReloadsCertificate` (rewrite cert/key files with a new self-signed pair, next handshake presents the new serial); `TestWebManagerReportsBusyPort` (Review Focus 3: listen on the address first → `Apply` returns an error, `Status().Port443Busy` true, MTProto manager untouched).
@@ -153,12 +167,14 @@
 ### Task 8: TG Web Proxy service on telemt
 
 **Files:**
+
 - Modify: `internal/tgwebproxy/manager.go` (engine-aware `Status`, `ControlUnit`, `Logs`, `Share`; `StartInstall`/`StartUpdate` return `ErrNotNeededWithTelemt` when telemt is active)
 - Modify: `internal/web/service/xray.go` (inject the `tgweb-egress` SOCKS bridge when telemt is active and `TelemtRouteOutbound` is set, mirroring `injectMtprotoEgress`; port stored in the relay config as `TelemtSocksPort`, allocated once)
 - Modify: profile add/update/delete and dedicated sync paths to call `telemt.WebManager().Apply` after writing `profiles.json` when telemt is active
 - Test: `internal/tgwebproxy/manager_test.go`, `internal/web/service/xray_tgweb_egress_test.go`
 
 **Interfaces:**
+
 - Consumes: Tasks 5–7; `telemt.IsActive()` decides the engine.
 - Produces: share links `tg://webproxy?server=<host>&secret=<secret as stored>` in telemt mode.
 
@@ -171,12 +187,14 @@
 ### Task 9: Frontend
 
 **Files:**
+
 - Create: `frontend/src/pages/settings/MtprotoEngineTab.tsx`, `frontend/src/schemas/mtprotoEngine.ts`
 - Modify: `frontend/src/pages/settings/SettingsPage.tsx` (new tab), `frontend/src/pages/tg-web-proxy/TgWebProxyPage.tsx` (hide install/update when engine is telemt), `frontend/src/pages/tg-web-proxy/ConfigTab.tsx` (telemt fields: cert file, key file, public IP, carrier `https`/`auto`, route outbound select)
 - Modify: all 13 files in `internal/web/translation/` (keys under `pages.settings.mtprotoEngine.*` and `pages.tgWebProxy.telemt.*`)
 - Test: `frontend/src/test/mtproto-engine-tab.test.tsx`, `frontend/src/test/tg-web-proxy-telemt.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `GET/POST /panel/api/mtprotoEngine/*` (Task 5), relay config fields (Task 6).
 
 - [ ] **Step 1:** Write `MtprotoEngineTab` tests: unavailable telemt → switch disabled and the error shown; confirm dialog states that a backup is made and connections reconnect; after switching, the backup path from the response is shown. TG Web Proxy test: engine `telemt` → no Install/Update buttons, telemt fields visible; engine `legacy` → page unchanged.
@@ -188,6 +206,7 @@
 ### Task 10: Dev build and rollout notes
 
 **Files:**
+
 - Create: `docs/superpowers/plans/2026-12-11-telemt-bridge-rollout.md` (owner-facing, Russian)
 
 - [ ] **Step 1:** Run `mingw32-make verify` (Storybook browser project needs Chromium; run `npx vitest run --project unit --project components` if it is missing) → all green.

@@ -32,12 +32,14 @@
 ### Task 1: `auto` engine default and explicit legacy for existing databases
 
 **Files:**
+
 - Modify: `internal/web/service/setting.go` (default `"mtprotoEngine": "auto"`)
 - Modify: `internal/web/service/mtproto_engine.go`
 - Modify: `internal/database/db.go` (new seeder before `initUser()`)
 - Test: `internal/web/service/mtproto_engine_test.go`, `internal/database/db_engine_seed_test.go`
 
 **Interfaces:**
+
 - Produces: `const EngineAuto = "auto"`; `func resolveEngine(stored string, availErr error) string` (returns `EngineTelemt` or `EngineLegacy`); `EngineStatus.Engine` is always the resolved engine; `func seedMtprotoEngineExplicitLegacy() error` in package `database`, seeder name `MtprotoEngineExplicitLegacy`.
 
 - [ ] **Step 1: Write failing tests**
@@ -53,11 +55,13 @@
 ### Task 2: Decoy through a panel-run loopback server
 
 **Files:**
+
 - Create: `internal/tgwebproxy/decoy_server.go`, test `internal/tgwebproxy/decoy_server_test.go`
 - Modify: `internal/telemt/web_config.go` (`WebInput.DecoyDir` → `DecoyUpstream string`), `internal/telemt/web_config_test.go`
 - Modify: `internal/tgwebproxy/telemt_mode.go` (`ApplyTelemt` starts the decoy server; stopping web also stops it)
 
 **Interfaces:**
+
 - Produces: `type decoyServer struct`; `func startDecoyServer(dir string) (*decoyServer, error)` (listens on `127.0.0.1:0`, serves via `network.ServeHTTP`); `func (d *decoyServer) URL() string` (`http://127.0.0.1:<port>`); `func (d *decoyServer) Stop()`. `Manager.decoy *decoyServer` started once and reused while telemt is active.
 
 - [ ] **Step 1: Write failing tests**
@@ -72,11 +76,13 @@
 ### Task 3: The `tgwebproxy` protocol and its validation
 
 **Files:**
+
 - Modify: `internal/database/model/model.go` (`TgWebProxy Protocol = "tgwebproxy"`), `internal/database/model/client_tg_web_proxy.go` (`ViaInbound bool gorm:"column:via_inbound;default:false"`)
 - Create: `internal/web/service/inbound_tgwebproxy.go`, test `internal/web/service/inbound_tgwebproxy_test.go`
 - Modify: `internal/web/service/inbound.go` (call validation where MTProto is checked, lines ~65/82; Xray route-port allocation for `tgwebproxy` like MTProto, ~543), `internal/web/service/inbound_protocol.go` (not node-capable), `internal/web/service/port_conflict.go` (TCP), `internal/web/service/xray.go` (skip in Xray inbound generation ~214; include in the egress loop ~437 via `injectMtprotoEgress`)
 
 **Interfaces:**
+
 - Produces: `type TgWebProxyInboundSettings struct { Hostname, PublicIP, CertFile, KeyFile, Carrier string; RouteThroughXray bool; RouteXrayPort int; OutboundTag, BaseProfile string; Clients []TgWebProxyInboundClient }` with json names `hostname, publicIp, certFile, keyFile, carrier, routeThroughXray, routeXrayPort, outboundTag, baseProfile, clients`; `type TgWebProxyInboundClient struct { Email string; Enable bool }`; `func parseTgWebProxySettings(raw string) (TgWebProxyInboundSettings, error)`; `func validateTgWebProxyInbound(ib *model.Inbound) error`; `func localTgWebProxyInbound(db *gorm.DB) (*model.Inbound, error)` (nil, nil when none).
 
 - [ ] **Step 1: Write failing tests** (`inbound_tgwebproxy_test.go`, real DB via `dbtest`)
@@ -91,12 +97,14 @@
 ### Task 4: Apply the web-proxy from the inbound; drop the old settings
 
 **Files:**
+
 - Modify: `internal/tgwebproxy/telemt_mode.go` (`TelemtSettings` gains `Enabled bool`, `Tag string`, `Clients map[string]TelemtClient`; `ApplyTelemt` stops WEB + decoy when `!Enabled`)
 - Modify: `internal/web/service/tg_web_proxy_telemt.go` (source = inbound; delete `TgWebProxyTelemtSettings`, `Load/SaveTgWebProxyTelemtSettings`, `injectTgWebEgress`, `telemtWeb*` keys from defaults)
 - Modify: `internal/web/runtime/local.go` (add/update/delete of a `tgwebproxy` inbound and its clients call `TgWebProxyChanged`), `internal/web/controller/tg_web_proxy.go` (remove `/telemt` routes), `frontend/src/pages/api-docs/endpoints.ts`, `tools/openapigen/main.go`
 - Test: `internal/tgwebproxy/telemt_mode_test.go`, `internal/web/service/tg_web_proxy_telemt_test.go`
 
 **Interfaces:**
+
 - Consumes: `localTgWebProxyInbound`, `parseTgWebProxySettings` (Task 3); `startDecoyServer` (Task 2).
 - Produces: `type TelemtClient struct { Email string; Enabled bool; QuotaBytes, ExpiresUnix int64 }` (keyed by dedicated profile name); `var TgWebProxyChanged = func() {}` in package `runtime`, set by service `init()` to schedule `ApplyTelemt` + `scheduleTgWebProxySync()`.
 
@@ -112,12 +120,14 @@
 ### Task 5: Attached clients get their own profile
 
 **Files:**
+
 - Modify: `internal/web/service/tg_web_proxy_binding.go` (`syncBindingsLocked` reconciles inbound bindings first), `internal/web/service/tg_web_proxy_dedicated_backend.go`
 - Modify: `internal/web/service/inbound_tgwebproxy.go` (`ensureBaseProfile`), `internal/web/service/tg_web_proxy_telemt.go` (fill `TelemtSettings.Clients`)
 - Modify: `internal/tgwebproxy/telemt_mode.go` (`ApplyTelemt` skips profiles whose `Clients` entry has `Enabled=false`)
 - Test: `internal/web/service/tg_web_proxy_inbound_binding_test.go`
 
 **Interfaces:**
+
 - Consumes: Task 3 model/settings, Task 4 `TelemtClient`.
 - Produces: `func reconcileInboundBindings(tx *gorm.DB) error`; `func ensureBaseProfile(ctx context.Context) (string, error)` (returns an existing non-`fb:` profile name or creates `default`).
 
@@ -137,12 +147,14 @@
 ### Task 6: Traffic, online status and limits
 
 **Files:**
+
 - Modify: `internal/telemt/web_config.go` (`WebProfile` gains `QuotaBytes, ExpiresUnix int64`; render `[access.user_data_quota]` / `[access.user_expirations]` exactly as `RenderMTProto` does), `internal/telemt/web_manager.go`
 - Modify: `internal/tgwebproxy/telemt_mode.go` (fill quota/expiry and the profile→email map from `TelemtSettings.Clients`)
 - Modify: `internal/web/job/mtproto_job.go` (also collect web traffic when `telemt.IsActive()`), the client traffic-reset path that calls `mtproto.Active().ResetQuota(email)` (also call `telemt.WebManager().ResetQuota(email)`)
 - Test: `internal/telemt/web_traffic_test.go`, `internal/web/job/mtproto_job_test.go` (or the job's existing test file)
 
 **Interfaces:**
+
 - Consumes: Task 4 `TelemtClient`.
 - Produces: `WebInput.Tag string`, `WebInput.RouteThroughXray bool`, `WebInput.Emails map[string]string` (telemt user name → client email); `func (w *WebEngine) CollectTraffic() ([]mtproto.Traffic, []string)`; `func (w *WebEngine) Routed() (tag string, routed bool)`; `func (w *WebEngine) ResetQuota(email string)`.
 
@@ -160,10 +172,12 @@
 ### Task 7: Turn the bridge's current settings into the inbound
 
 **Files:**
+
 - Create: `internal/web/service/tg_web_proxy_migrate.go`, test `internal/web/service/tg_web_proxy_migrate_test.go`
 - Modify: `internal/web/web.go` (call before `MtprotoEngine().ApplyStored()`)
 
 **Interfaces:**
+
 - Produces: `func MigrateTelemtWebSettings() error` — runs once (`HistoryOfSeeders` name `TelemtWebSettingsToInbound`).
 
 - [ ] **Step 1: Write failing tests**
@@ -178,12 +192,14 @@
 ### Task 8: Inbound form, list and client attachment in the UI
 
 **Files:**
+
 - Modify: `frontend/src/schemas/primitives/protocol.ts` (`'tgwebproxy'`, `Protocols.TGWEBPROXY`), `frontend/src/schemas/protocols/inbound/index.ts`
 - Create: `frontend/src/schemas/protocols/inbound/tgwebproxy.ts`, `frontend/src/pages/inbounds/form/protocols/tgwebproxy.tsx`
 - Modify: `frontend/src/pages/inbounds/form/protocols/index.ts`, `frontend/src/lib/xray/inbound-defaults.ts` (port 443, carrier `https`), `frontend/src/lib/xray/protocol-capabilities.ts` (no stream/sniffing tabs), `frontend/src/lib/xray/inbound-form-adapter.ts`, `frontend/src/pages/inbounds/list/helpers.ts`, `frontend/src/pages/clients/ClientFormModal.tsx`, `BulkAttachInboundsModal.tsx`, `BulkDetachInboundsModal.tsx`
 - Test: `frontend/src/test/tgwebproxy-inbound-form.test.tsx`
 
 **Interfaces:**
+
 - Consumes: settings json names from Task 3; `useMtprotoEngine` (existing) for the engine; profiles from the existing TG Web Proxy snapshot query.
 - Produces: `TgWebProxyInboundSettingsSchema` (Zod) and its inferred type.
 
@@ -201,6 +217,7 @@
 ### Task 9: TG Web Proxy page and the decoy in Settings
 
 **Files:**
+
 - Modify: `frontend/src/pages/tg-web-proxy/TgWebProxyPage.tsx`, `TelemtOverview.tsx` (link to the inbound or a "Create inbound" button; remove the telemt-settings and public-site tabs)
 - Delete: `frontend/src/pages/tg-web-proxy/TelemtSettingsTab.tsx`, `frontend/src/schemas/telemt.ts`, telemt-settings hooks in `src/api/queries/useMtprotoEngine.ts` and `queryKeys.tgWebProxy.telemt`
 - Move: `frontend/src/pages/tg-web-proxy/PublicSiteTab.tsx` → `frontend/src/pages/settings/PublicSiteSection.tsx`, registered as a section of the Settings page
@@ -217,6 +234,7 @@
 ### Task 10: Changelog, verification and dev build
 
 **Files:**
+
 - Modify: `CHANGELOG.md`, `CHANGELOG.ru_RU.md` (`## [Unreleased]` bullets: telemt engine, TG Web Proxy inbound, traffic for web-proxy clients, decoy in Settings), `docs/superpowers/plans/2026-12-11-telemt-bridge-rollout.md` (setup now through Inbounds)
 
 - [ ] **Step 1:** `mingw32-make verify` → only the Storybook browser project may fail, with "Executable doesn't exist" (no Chromium here).
