@@ -2093,7 +2093,8 @@
       "exactActiveConnection": "正確なアクティブ接続",
       "exactActiveConnectionDesc": "Xray のアクセスログを有効のままにし、「クライアント」ページで各クライアントが使っているインバウンドを正確に表示します。Xray はすべての接続を訪問先アドレスを含めて記録します。ログはパネルのログフォルダーに置かれ、64 MB で切り詰められ、毎日消去されます。変更すると Xray が再起動します。",
       "portalEnabled": "クライアントポータル",
-      "portalEnabledDesc": "クライアントはサブスクリプションサーバーでパスワードまたは LDAP でログインし、使わないキーを非表示にし、We1ssConnect にサインインできます。オフにすると全員がログアウトします。"
+      "portalEnabledDesc": "クライアントはサブスクリプションサーバーでパスワードまたは LDAP でログインし、使わないキーを非表示にし、We1ssConnect にサインインできます。オフにすると全員がログアウトします。",
+      "publicSite": "Public site"
     },
     "xray": {
       "importRules": "ルールをインポート",
@@ -2767,7 +2768,6 @@
         "profiles": "Profiles",
         "config": "Relay config",
         "logs": "Logs",
-        "publicSite": "Public site",
         "users": "ユーザー"
       },
       "yes": "Yes",
@@ -2986,7 +2986,9 @@
         "portBusy": "Port 443 is already in use: the web-proxy cannot start.",
         "hostname": "Public hostname",
         "waiting": "Waiting for a profile",
-        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab."
+        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab.",
+        "openInbound": "Open the web-proxy inbound",
+        "createInbound": "Create the web-proxy inbound"
       }
     }
   },

@@ -2093,7 +2093,8 @@
       "exactActiveConnection": "اتصال فعال دقیق",
       "exactActiveConnectionDesc": "لاگ دسترسی Xray را روشن نگه می‌دارد تا صفحه «کاربران» دقیقاً نشان دهد هر کاربر از کدام اینباند استفاده می‌کند. Xray هر اتصال را، از جمله نشانی مقصد، در آن ثبت می‌کند. لاگ در پوشه لاگ پنل نگه داشته می‌شود، در ۶۴ مگابایت بریده و روزانه پاک می‌شود. تغییر این گزینه Xray را راه‌اندازی مجدد می‌کند.",
       "portalEnabled": "پرتال مشتری",
-      "portalEnabledDesc": "مشتریان با رمز عبور یا LDAP در سرور اشتراک وارد می‌شوند، کلیدهای بی‌استفاده را پنهان می‌کنند و وارد We1ssConnect می‌شوند. خاموش کردن، همه را از حساب خارج می‌کند."
+      "portalEnabledDesc": "مشتریان با رمز عبور یا LDAP در سرور اشتراک وارد می‌شوند، کلیدهای بی‌استفاده را پنهان می‌کنند و وارد We1ssConnect می‌شوند. خاموش کردن، همه را از حساب خارج می‌کند.",
+      "publicSite": "Public site"
     },
     "xray": {
       "save": "ذخیره",
@@ -2767,7 +2768,6 @@
         "profiles": "Profiles",
         "config": "Relay config",
         "logs": "Logs",
-        "publicSite": "Public site",
         "users": "کاربران"
       },
       "yes": "Yes",
@@ -2986,7 +2986,9 @@
         "portBusy": "Port 443 is already in use: the web-proxy cannot start.",
         "hostname": "Public hostname",
         "waiting": "Waiting for a profile",
-        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab."
+        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab.",
+        "openInbound": "Open the web-proxy inbound",
+        "createInbound": "Create the web-proxy inbound"
       }
     }
   },

@@ -78,6 +78,10 @@ describe('TG Web Proxy page on telemt', () => {
     renderWithProviders(<TgWebProxyPage />);
     expect(await screen.findByText(/Port 443 is already in use/)).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'telemt settings' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Public site' })).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Open the web-proxy inbound' }).getAttribute('href'),
+    ).toMatch(/panel\/inbounds$/);
     expect(screen.queryByRole('button', { name: /Install/ })).toBeNull();
   });
 
@@ -100,10 +104,29 @@ describe('TG Web Proxy page on telemt', () => {
     expect(screen.queryByText('Stopped')).toBeNull();
   });
 
+  it('points to creating the inbound when there is none yet', async () => {
+    mockPage({
+      ...baseStatus,
+      telemt: {
+        active: true,
+        running: false,
+        error: '',
+        hostname: '',
+        port443Busy: false,
+        noProfiles: false,
+        lastLog: '',
+      },
+    });
+    renderWithProviders(<TgWebProxyPage />);
+    const link = await screen.findByRole('link', { name: 'Create the web-proxy inbound' });
+    expect(link.getAttribute('href')).toMatch(/panel\/inbounds$/);
+  });
+
   it('keeps the legacy page when telemt is not active', async () => {
     mockPage(baseStatus);
     renderWithProviders(<TgWebProxyPage />);
     expect(await screen.findByRole('tab', { name: 'Overview' })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'telemt settings' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Public site' })).toBeNull();
   });
 });

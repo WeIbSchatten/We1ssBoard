@@ -2093,7 +2093,8 @@
       "exactActiveConnection": "Conexión activa exacta",
       "exactActiveConnectionDesc": "Mantiene activo el registro de acceso de Xray para que la página Clientes muestre con exactitud qué inbound usa cada cliente. Xray anota allí cada conexión, incluida la dirección visitada. El registro queda en la carpeta de logs del panel, se recorta a 64 MB y se borra a diario. Cambiarlo reinicia Xray.",
       "portalEnabled": "Portal de clientes",
-      "portalEnabledDesc": "Los clientes inician sesión en el servidor de suscripción con contraseña o LDAP, ocultan las claves que no usan e inician sesión en We1ssConnect. Al desactivarlo se cierran todas las sesiones."
+      "portalEnabledDesc": "Los clientes inician sesión en el servidor de suscripción con contraseña o LDAP, ocultan las claves que no usan e inician sesión en We1ssConnect. Al desactivarlo se cierran todas las sesiones.",
+      "publicSite": "Public site"
     },
     "xray": {
       "save": "Guardar configuración",
@@ -2767,7 +2768,6 @@
         "profiles": "Profiles",
         "config": "Relay config",
         "logs": "Logs",
-        "publicSite": "Public site",
         "users": "Usuarios"
       },
       "yes": "Yes",
@@ -2986,7 +2986,9 @@
         "portBusy": "Port 443 is already in use: the web-proxy cannot start.",
         "hostname": "Public hostname",
         "waiting": "Waiting for a profile",
-        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab."
+        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab.",
+        "openInbound": "Open the web-proxy inbound",
+        "createInbound": "Create the web-proxy inbound"
       }
     }
   },

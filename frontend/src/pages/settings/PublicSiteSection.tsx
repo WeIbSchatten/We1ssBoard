@@ -11,7 +11,7 @@ import { parseMsg } from '@/utils/zodValidate';
 import { PublicSiteSnapshotSchema } from '@/generated/zod';
 import type { PublicSiteSnapshot, RelayApplyResult } from '@/generated/types';
 import type { Msg } from '@/utils';
-import { reportApply } from './ProfilesTab';
+import { reportApply } from '@/pages/tg-web-proxy/ProfilesTab';
 
 const BASE = '/panel/api/tgWebProxy';
 
@@ -28,7 +28,7 @@ async function fetchPublicSite(): Promise<PublicSiteSnapshot> {
   return validated.obj;
 }
 
-export default function PublicSiteTab({ disabled }: { disabled?: boolean }) {
+export default function PublicSiteSection({ disabled }: { disabled?: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const siteQuery = useQuery({

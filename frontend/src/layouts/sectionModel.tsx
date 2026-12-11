@@ -12,6 +12,7 @@ import {
   SafetyOutlined,
   SettingOutlined,
   SwapOutlined,
+  GlobalOutlined,
 } from '@ant-design/icons';
 
 import { useAllSettings } from '@/api/queries/useAllSettings';
@@ -35,6 +36,7 @@ export function useSettingsSections(): SectionNavItem[] {
         icon: <CloudServerOutlined />,
         label: t('pages.settings.subSettings'),
       },
+      { key: 'public-site', icon: <GlobalOutlined />, label: t('pages.settings.publicSite') },
     ];
     if (showSubFormats) {
       items.push({

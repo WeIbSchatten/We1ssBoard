@@ -10,7 +10,6 @@ import OverviewTab from './OverviewTab';
 import ProfilesTab from './ProfilesTab';
 import RelayUsersTab from './RelayUsersTab';
 import ConfigTab from './ConfigTab';
-import PublicSiteTab from './PublicSiteTab';
 import LogsTab from './LogsTab';
 import EngineCard from './EngineCard';
 import TelemtOverview from './TelemtOverview';
@@ -94,11 +93,6 @@ export default function TgWebProxyPage() {
                           />
                         ),
                       },
-                      {
-                        key: 'publicSite',
-                        label: t('pages.tgWebProxy.tabs.publicSite'),
-                        children: <PublicSiteTab disabled={false} />,
-                      },
                     ]}
                   />
                 ) : (
@@ -142,11 +136,6 @@ export default function TgWebProxyPage() {
                         ) : (
                           <Spin />
                         ),
-                      },
-                      {
-                        key: 'publicSite',
-                        label: t('pages.tgWebProxy.tabs.publicSite'),
-                        children: <PublicSiteTab disabled={!status.supported} />,
                       },
                       {
                         key: 'logs',

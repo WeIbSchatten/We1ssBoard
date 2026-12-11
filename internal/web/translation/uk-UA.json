@@ -2093,7 +2093,8 @@
       "exactActiveConnection": "Точне активне підключення",
       "exactActiveConnectionDesc": "Тримає access-лог Xray увімкненим, щоб сторінка «Клієнти» точно показувала, через яке вхідне підключений клієнт. Xray записує туди кожне з’єднання, зокрема адресу призначення. Лог лежить у папці логів панелі, обрізається на 64 МБ і очищується раз на добу. Під час перемикання Xray перезапускається.",
       "portalEnabled": "Особистий кабінет клієнтів",
-      "portalEnabledDesc": "Клієнти входять на сервері підписки за паролем або LDAP, приховують непотрібні ключі та входять у We1ssConnect. Вимкнення завершує всі сесії."
+      "portalEnabledDesc": "Клієнти входять на сервері підписки за паролем або LDAP, приховують непотрібні ключі та входять у We1ssConnect. Вимкнення завершує всі сесії.",
+      "publicSite": "Public site"
     },
     "xray": {
       "save": "Зберегти",
@@ -2767,7 +2768,6 @@
         "profiles": "Profiles",
         "config": "Relay config",
         "logs": "Logs",
-        "publicSite": "Public site",
         "users": "Користувачі"
       },
       "yes": "Yes",
@@ -2986,7 +2986,9 @@
         "portBusy": "Port 443 is already in use: the web-proxy cannot start.",
         "hostname": "Public hostname",
         "waiting": "Waiting for a profile",
-        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab."
+        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab.",
+        "openInbound": "Open the web-proxy inbound",
+        "createInbound": "Create the web-proxy inbound"
       }
     }
   },

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Card, Descriptions, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Descriptions, Space, Tag, Typography } from 'antd';
 
 import type { RelayTelemtStatus } from '@/generated/types';
 import EngineCard from './EngineCard';
+
+const basePath = window.X_UI_BASE_PATH || '';
 
 export default function TelemtOverview({ status }: { status: RelayTelemtStatus }) {
   const { t } = useTranslation();
@@ -36,6 +38,13 @@ export default function TelemtOverview({ status }: { status: RelayTelemtStatus }
           <Alert type="error" showIcon title={status.error} />
         )}
         {status.lastLog && <Typography.Text code>{status.lastLog}</Typography.Text>}
+        <div style={{ marginTop: 12 }}>
+          <Button type={status.hostname ? 'default' : 'primary'} href={`${basePath}panel/inbounds`}>
+            {status.hostname
+              ? t('pages.tgWebProxy.telemt.openInbound')
+              : t('pages.tgWebProxy.telemt.createInbound')}
+          </Button>
+        </div>
       </Card>
     </Space>
   );

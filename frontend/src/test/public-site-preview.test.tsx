@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 
-import PublicSiteTab from '@/pages/tg-web-proxy/PublicSiteTab';
+import PublicSiteTab from '@/pages/settings/PublicSiteSection';
 import { HttpUtil, Msg } from '@/utils';
 
 import { renderWithProviders } from './test-utils';
