@@ -157,3 +157,18 @@ func TestStartupUsesStoredEngine(t *testing.T) {
 		t.Fatal("startup made a backup or stopped engines; it should only select the engine")
 	}
 }
+
+// Units stopped by the switch stay enabled, so after a reboot caddy holds :443 again unless startup stops it.
+func TestStartupStopsLegacyUnitsAgainBeforeWeb(t *testing.T) {
+	r := newEngineRig(t)
+	if _, err := (&MtprotoEngineService{}).Switch(EngineTelemt); err != nil {
+		t.Fatal(err)
+	}
+	r.systemctl = nil
+	engineHooks.startWeb = func() { r.systemctl = append(r.systemctl, "startWeb") }
+	(&MtprotoEngineService{}).ApplyStored()
+	want := []string{"is-active tproxy-server", "stop tproxy-server", "startWeb"}
+	if !slices.Equal(r.systemctl, want) {
+		t.Fatalf("startup calls = %v, want %v", r.systemctl, want)
+	}
+}

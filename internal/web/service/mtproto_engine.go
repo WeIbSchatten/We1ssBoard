@@ -107,7 +107,25 @@ func (s *MtprotoEngineService) ApplyStored() {
 	}
 	activate(engine)
 	if engine == EngineTelemt {
+		s.stopRecordedUnits()
 		engineHooks.startWeb()
+	}
+}
+
+// stopRecordedUnits keeps the legacy web units the switch stopped down after a reboot; they stay enabled for rollback.
+func (s *MtprotoEngineService) stopRecordedUnits() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	units, _ := s.settingService.getString(mtprotoEngineUnitsKey)
+	for _, unit := range strings.Split(units, ",") {
+		if unit == "" {
+			continue
+		}
+		if out, err := engineHooks.systemctl(ctx, "is-active", unit); err == nil && out == "active" {
+			if _, err := engineHooks.systemctl(ctx, "stop", unit); err != nil {
+				logger.Warningf("mtproto engine: could not stop %s: %v", unit, err)
+			}
+		}
 	}
 }
 

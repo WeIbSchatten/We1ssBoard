@@ -133,7 +133,7 @@ func (e *MTProtoEngine) ensureLocked(inst mtproto.Instance) error {
 	return e.startLocked(inst, structFP, secFP)
 }
 
-// applyUsersLocked pushes the client diff through the API and rewrites the config so a restart agrees.
+// applyUsersLocked pushes the client diff through the API; a later restart re-renders the config from the inbound.
 func (e *MTProtoEngine) applyUsersLocked(cur *runningInbound, inst mtproto.Instance) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
