@@ -33,6 +33,7 @@ type SecretEntry struct {
 	AdTag       string
 	QuotaBytes  int64
 	ExpiresUnix int64
+	MaxIPs      int
 }
 
 // Instance is the desired runtime configuration of one mtproto inbound. A single
@@ -114,7 +115,7 @@ func (inst Instance) structuralFingerprint() string {
 func (inst Instance) secretsFingerprint() string {
 	pairs := make([]string, 0, len(inst.Secrets))
 	for _, e := range inst.Secrets {
-		pairs = append(pairs, fmt.Sprintf("%s=%s;tag=%s;q=%d;exp=%d", e.Name, e.Secret, e.AdTag, e.QuotaBytes, e.ExpiresUnix))
+		pairs = append(pairs, fmt.Sprintf("%s=%s;tag=%s;q=%d;exp=%d;ips=%d", e.Name, e.Secret, e.AdTag, e.QuotaBytes, e.ExpiresUnix, e.MaxIPs))
 	}
 	slices.Sort(pairs)
 	return strings.Join(pairs, "|")
@@ -198,6 +199,7 @@ func InstanceFromInbound(ib *model.Inbound) (Instance, bool) {
 			Enable     bool   `json:"enable"`
 			TotalGB    int64  `json:"totalGB"`
 			ExpiryTime int64  `json:"expiryTime"`
+			LimitIP    int    `json:"limitIp"`
 		} `json:"clients"`
 	}
 	if err := json.Unmarshal([]byte(settings), &parsed); err != nil {
@@ -214,6 +216,9 @@ func InstanceFromInbound(ib *model.Inbound) (Instance, bool) {
 		}
 		if c.ExpiryTime > 0 {
 			entry.ExpiresUnix = c.ExpiryTime / 1000
+		}
+		if c.LimitIP > 0 {
+			entry.MaxIPs = c.LimitIP
 		}
 		secrets = append(secrets, entry)
 	}
