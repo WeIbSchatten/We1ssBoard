@@ -2,6 +2,11 @@ name: Release We1ssBoard
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_dev:
+        description: "Publish this branch's build as dev-latest (the panel's Dev channel)"
+        type: boolean
+        default: false
   # Only main (dev channel) and version tags ship binaries; build any other
   # branch on demand via workflow_dispatch.
   push:
@@ -422,7 +427,7 @@ jobs:
   publish-dev:
     name: Publish rolling dev release
     needs: [build, build-windows]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish_dev)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -445,6 +450,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           set -e
           retry() {
@@ -461,7 +467,7 @@ jobs:
           commit=${COMMIT}
           built=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-          Automated per-commit build from main. Not a stable release."
+          Automated build from ${BRANCH}. Not a stable release."
 
           # Force-move the dev-latest tag to this commit so the release tracks it.
           git tag -f dev-latest "${COMMIT}"
