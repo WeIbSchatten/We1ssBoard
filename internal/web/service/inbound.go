@@ -1161,7 +1161,7 @@ func (s *InboundService) normalizeMtprotoSecret(inbound *model.Inbound) {
 // mtprotoRoutesThroughXray reports whether an mtproto inbound is configured to
 // egress through the core's router (the loopback SOCKS bridge in §xray.go).
 func mtprotoRoutesThroughXray(inbound *model.Inbound) bool {
-	if inbound == nil || inbound.Protocol != model.MTProto {
+	if inbound == nil || (inbound.Protocol != model.MTProto && inbound.Protocol != model.TgWebProxy) {
 		return false
 	}
 	var parsed struct {
@@ -1211,7 +1211,7 @@ func parseRouteXrayPort(settings string) int {
 // which would otherwise route no traffic and have its mtg metrics skipped (see
 // mtproto_job) — silently losing its accounting.
 func (s *InboundService) normalizeMtprotoXrayPort(inbound *model.Inbound, oldSettings string) error {
-	if inbound.Protocol != model.MTProto {
+	if inbound.Protocol != model.MTProto && inbound.Protocol != model.TgWebProxy {
 		return nil
 	}
 	var parsed map[string]any
@@ -1314,6 +1314,11 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 	s.normalizeMtprotoSecret(inbound)
 	if err := s.normalizeMtprotoXrayPort(inbound, ""); err != nil {
 		return inbound, false, err
+	}
+	if inbound.Protocol == model.TgWebProxy {
+		if err := validateTgWebProxyInbound(database.GetDB(), inbound); err != nil {
+			return inbound, false, err
+		}
 	}
 	if err := s.normalizeAmneziaWGSettings(inbound, ""); err != nil {
 		return inbound, false, err
@@ -2006,6 +2011,13 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 	oldRoutedMtproto := mtprotoRoutesThroughXray(oldInbound)
 	if err := s.normalizeMtprotoXrayPort(inbound, oldInbound.Settings); err != nil {
 		return inbound, false, err
+	}
+	if inbound.Protocol == model.TgWebProxy {
+		check := *inbound
+		check.NodeID = oldInbound.NodeID
+		if err := validateTgWebProxyInbound(database.GetDB(), &check); err != nil {
+			return inbound, false, err
+		}
 	}
 
 	tag := oldInbound.Tag

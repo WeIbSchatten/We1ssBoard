@@ -9,6 +9,7 @@ type ClientTgWebProxy struct {
 	ProfileName string `json:"profileName" gorm:"column:profile_name;not null"`
 	Dedicated   bool   `json:"dedicated" gorm:"column:dedicated;default:false"`
 	NodeId      *int   `json:"nodeId,omitempty" gorm:"column:node_id;index"`
+	ViaInbound  bool   `json:"viaInbound" gorm:"column:via_inbound;default:false"`
 	CreatedAt   int64  `json:"createdAt" gorm:"autoCreateTime:milli"`
 }
 
