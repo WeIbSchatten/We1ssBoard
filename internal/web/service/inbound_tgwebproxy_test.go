@@ -117,3 +117,22 @@ func TestTgWebProxyRoutesThroughXrayLikeMTProto(t *testing.T) {
 	}
 	t.Fatalf("no rule tgweb-443 → direct in %+v", routing.Rules)
 }
+
+// The form saves through AddInbound; a routed web-proxy must come out stored on 443 with its own Xray bridge port.
+func TestAddTgWebProxyInbound(t *testing.T) {
+	setupConflictDB(t)
+	withTelemtActive(t, true)
+	settings := strings.Replace(tgWebSettingsJSON, `"clients":[]`, `"clients":[],"routeThroughXray":true,"outboundTag":"direct"`, 1)
+	saved, _, err := (&InboundService{}).AddInbound(newTgWebInbound(443, settings))
+	if err != nil {
+		t.Fatalf("AddInbound: %v", err)
+	}
+	var stored model.Inbound
+	if err := database.GetDB().First(&stored, saved.Id).Error; err != nil {
+		t.Fatal(err)
+	}
+	s, _ := parseTgWebProxySettings(stored.Settings)
+	if stored.Port != 443 || stored.Protocol != model.TgWebProxy || s.Hostname != "proxy.example.com" || s.RouteXrayPort <= 0 {
+		t.Fatalf("stored inbound port=%d protocol=%s settings=%+v", stored.Port, stored.Protocol, s)
+	}
+}
