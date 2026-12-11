@@ -1398,6 +1398,7 @@ export const RelayTelemtStatusSchema = z.object({
   error: z.string(),
   hostname: z.string(),
   lastLog: z.string(),
+  noProfiles: z.boolean(),
   port443Busy: z.boolean(),
   running: z.boolean(),
 });

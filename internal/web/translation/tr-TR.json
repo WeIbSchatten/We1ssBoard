@@ -2983,7 +2983,9 @@
         "routeOutbound": "Route through outbound",
         "routeDirect": "Direct",
         "save": "Save",
-        "saved": "telemt web-proxy settings saved"
+        "saved": "telemt web-proxy settings saved",
+        "waiting": "Waiting for a profile",
+        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab."
       }
     }
   },

@@ -80,6 +80,7 @@ describe('TG Web Proxy page on telemt', () => {
         error: '',
         hostname: 'proxy.example.com',
         port443Busy: true,
+        noProfiles: false,
         lastLog: '',
       },
     });
@@ -87,6 +88,25 @@ describe('TG Web Proxy page on telemt', () => {
     expect(await screen.findByRole('tab', { name: 'telemt settings' })).toBeTruthy();
     expect(screen.getByText(/Port 443 is already in use/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Install/ })).toBeNull();
+  });
+
+  // Without a profile telemt is not started; the page must say what to do rather than show it as broken.
+  it('asks for a profile instead of reporting a stopped web-proxy', async () => {
+    mockPage({
+      ...baseStatus,
+      telemt: {
+        active: true,
+        running: false,
+        error: '',
+        hostname: 'proxy.example.com',
+        port443Busy: false,
+        noProfiles: true,
+        lastLog: '',
+      },
+    });
+    renderWithProviders(<TgWebProxyPage />);
+    expect(await screen.findByText(/Add a profile on the Profiles tab/)).toBeTruthy();
+    expect(screen.queryByText('Stopped')).toBeNull();
   });
 
   it('keeps the legacy page when telemt is not active', async () => {

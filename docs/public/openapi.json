@@ -5653,6 +5653,10 @@
           "lastLog": {
             "type": "string"
           },
+          "noProfiles": {
+            "example": false,
+            "type": "boolean"
+          },
           "port443Busy": {
             "example": false,
             "type": "boolean"
@@ -5667,6 +5671,7 @@
           "error",
           "hostname",
           "lastLog",
+          "noProfiles",
           "port443Busy",
           "running"
         ],

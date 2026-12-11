@@ -39,6 +39,7 @@ type RelayTelemtStatus struct {
 	Error       string `json:"error" example:""`
 	Hostname    string `json:"hostname" example:"proxy.example.com"`
 	Port443Busy bool   `json:"port443Busy" example:"false"`
+	NoProfiles  bool   `json:"noProfiles" example:"false"`
 	LastLog     string `json:"lastLog" example:""`
 }
 
@@ -120,7 +121,7 @@ func (m *Manager) telemtStatus() *RelayTelemtStatus {
 	st := telemt.WebManager().Status()
 	return &RelayTelemtStatus{
 		Active: true, Running: st.Running, Error: st.Error, Hostname: st.Hostname,
-		Port443Busy: st.Port443Busy, LastLog: st.LastLog,
+		Port443Busy: st.Port443Busy, NoProfiles: st.NoProfiles, LastLog: st.LastLog,
 	}
 }
 

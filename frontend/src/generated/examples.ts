@@ -1537,6 +1537,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "error": "",
     "hostname": "proxy.example.com",
     "lastLog": "",
+    "noProfiles": false,
     "port443Busy": false,
     "running": true
   },

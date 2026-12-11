@@ -1301,6 +1301,7 @@ export interface RelayTelemtStatus {
   error: string;
   hostname: string;
   lastLog: string;
+  noProfiles: boolean;
   port443Busy: boolean;
   running: boolean;
 }

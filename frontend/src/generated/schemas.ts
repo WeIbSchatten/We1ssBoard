@@ -5627,6 +5627,10 @@ export const SCHEMAS: Record<string, unknown> = {
       "lastLog": {
         "type": "string"
       },
+      "noProfiles": {
+        "example": false,
+        "type": "boolean"
+      },
       "port443Busy": {
         "example": false,
         "type": "boolean"
@@ -5641,6 +5645,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "error",
       "hostname",
       "lastLog",
+      "noProfiles",
       "port443Busy",
       "running"
     ],

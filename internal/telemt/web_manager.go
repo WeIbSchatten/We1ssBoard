@@ -27,6 +27,7 @@ type WebStatus struct {
 	Error       string `json:"error" example:""`
 	Hostname    string `json:"hostname" example:"proxy.example.com"`
 	Port443Busy bool   `json:"port443Busy" example:"false"`
+	NoProfiles  bool   `json:"noProfiles" example:"false"`
 	LastLog     string `json:"lastLog" example:""`
 }
 
@@ -61,12 +62,16 @@ func isAddrInUse(err error) bool {
 		strings.Contains(msg, "only one usage of each socket address")
 }
 
-// Apply (re)starts the WEB process and frontend for the current profiles and settings.
+// Apply (re)starts the WEB process and frontend; with no profiles it leaves both down, as telemt would refuse.
 func (w *WebEngine) Apply(in WebInput, fc FrontendConfig) error {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.stopLocked()
 	w.status = WebStatus{Hostname: in.Hostname}
+	if len(in.Profiles) == 0 {
+		w.status.NoProfiles = true
+		return nil
+	}
 	err := w.startLocked(in, fc)
 	if err != nil {
 		w.stopLocked()

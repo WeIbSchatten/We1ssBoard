@@ -15,13 +15,20 @@ export default function TelemtOverview({ status }: { status: RelayTelemtStatus }
             {status.hostname || '—'}
           </Descriptions.Item>
           <Descriptions.Item label={t('pages.tgWebProxy.telemt.state')}>
-            <Tag color={status.running ? 'green' : 'red'}>
-              {status.running
-                ? t('pages.tgWebProxy.telemt.running')
-                : t('pages.tgWebProxy.telemt.stopped')}
-            </Tag>
+            {status.noProfiles ? (
+              <Tag>{t('pages.tgWebProxy.telemt.waiting')}</Tag>
+            ) : (
+              <Tag color={status.running ? 'green' : 'red'}>
+                {status.running
+                  ? t('pages.tgWebProxy.telemt.running')
+                  : t('pages.tgWebProxy.telemt.stopped')}
+              </Tag>
+            )}
           </Descriptions.Item>
         </Descriptions>
+        {status.noProfiles && (
+          <Alert type="info" showIcon title={t('pages.tgWebProxy.telemt.noProfiles')} />
+        )}
         {status.port443Busy && (
           <Alert type="error" showIcon title={t('pages.tgWebProxy.telemt.portBusy')} />
         )}

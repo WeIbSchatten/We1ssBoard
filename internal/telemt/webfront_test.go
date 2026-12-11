@@ -168,3 +168,30 @@ func TestWebManagerReportsBusyPort(t *testing.T) {
 		t.Fatal("the telemt WEB process was left running behind a frontend that could not bind")
 	}
 }
+
+// telemt refuses a WEB vhost without profiles, so the first switch (no profiles yet) must not launch it.
+func TestWebManagerWaitsForAProfile(t *testing.T) {
+	certFile, keyFile := writeCert(t, t.TempDir(), 1)
+	var procs []*fakeProc
+	m := newWebEngine(t.TempDir(), func(string, string) (sidecar, error) {
+		p := &fakeProc{running: true}
+		procs = append(procs, p)
+		return p, nil
+	})
+	in := WebInput{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyDir: t.TempDir()}
+	fc := FrontendConfig{Addr: "127.0.0.1:0", CertFile: certFile, KeyFile: keyFile}
+	if err := m.Apply(in, fc); err != nil {
+		t.Fatalf("Apply with no profiles = %v, want nil", err)
+	}
+	if st := m.Status(); len(procs) != 0 || st.Running || !st.NoProfiles || st.Error != "" {
+		t.Fatalf("launched %d, status %+v; want nothing launched and NoProfiles", len(procs), st)
+	}
+	in.Profiles = []WebProfile{{Name: "default", Secret: key1}}
+	if err := m.Apply(in, fc); err != nil {
+		t.Fatal(err)
+	}
+	defer m.Stop()
+	if st := m.Status(); len(procs) != 1 || !st.Running || st.NoProfiles {
+		t.Fatalf("after adding a profile: launched %d, status %+v; want it running", len(procs), st)
+	}
+}
