@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // WebProfile is one TG Web Proxy profile as telemt serves it; tgwebproxy converts its own type.
@@ -13,6 +14,10 @@ type WebProfile struct {
 	MaxSessions          int
 	MaxStreams           int
 	MaxStreamsPerSession int
+	// Email is the client a dedicated profile belongs to; shared profiles have none and no limits.
+	Email       string
+	QuotaBytes  int64
+	ExpiresUnix int64
 }
 
 // WebInput is everything the WEB process config is built from.
@@ -28,6 +33,7 @@ type WebInput struct {
 	Carrier       string
 	Profiles      []WebProfile
 	SocksPort     int
+	Tag           string
 }
 
 func webSecret(secret string) (key, mode string, err error) {
@@ -81,6 +87,23 @@ func RenderWeb(in WebInput) (string, error) {
 		}
 		b.WriteString("\n")
 	}
+	limits := func(title string, value func(WebProfile) (string, bool)) {
+		var lines []string
+		for _, p := range profs {
+			if v, ok := value(p.WebProfile); ok {
+				lines = append(lines, strconv.Quote(p.user)+" = "+v)
+			}
+		}
+		if len(lines) > 0 {
+			b.WriteString("[" + title + "]\n" + strings.Join(lines, "\n") + "\n\n")
+		}
+	}
+	limits("access.user_data_quota", func(p WebProfile) (string, bool) {
+		return strconv.FormatInt(p.QuotaBytes, 10), p.QuotaBytes > 0
+	})
+	limits("access.user_expirations", func(p WebProfile) (string, bool) {
+		return strconv.Quote(time.Unix(p.ExpiresUnix, 0).UTC().Format(time.RFC3339)), p.ExpiresUnix > 0
+	})
 	fmt.Fprintf(&b, "[web]\nenabled = true\ncarrier = %s\n\n", strconv.Quote(carrier))
 	fmt.Fprintf(&b, "[[web.vhosts]]\nhost = %s\npublic_addr = %s\n\n", strconv.Quote(in.Hostname), strconv.Quote(in.PublicIP+":443"))
 	fmt.Fprintf(&b, "[web.vhosts.decoy]\nmode = \"http_upstream\"\nupstream = %s\n\n", strconv.Quote(in.DecoyUpstream))

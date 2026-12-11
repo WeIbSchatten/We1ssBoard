@@ -3,6 +3,7 @@ package job
 import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/mtproto"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/xray"
 )
@@ -42,34 +43,17 @@ func (j *MtprotoJob) Run() {
 	mgr.Reconcile(desired)
 
 	deltas, onlineEmails := mgr.CollectTraffic()
-
-	// A routed inbound's total is already metered through the Xray bridge by
-	// xray_traffic_job, so only non-routed inbounds are rolled up here; per-client
-	// deltas are always kept, since the bridge cannot tell mtproto users apart.
-	clientTraffics := make([]*xray.ClientTraffic, 0, len(deltas))
-	inboundUp := make(map[string]int64)
-	inboundDown := make(map[string]int64)
-	for _, d := range deltas {
-		clientTraffics = append(clientTraffics, &xray.ClientTraffic{
-			Email: d.Email,
-			Up:    d.Up,
-			Down:  d.Down,
-		})
-		if !routedTags[d.Tag] {
-			inboundUp[d.Tag] += d.Up
-			inboundDown[d.Tag] += d.Down
+	if telemt.IsActive() {
+		webDeltas, webOnline := telemt.WebManager().CollectTraffic()
+		if tag, routed := telemt.WebManager().Routed(); tag != "" {
+			activeTags = append(activeTags, tag)
+			routedTags[tag] = routed
 		}
+		deltas = append(deltas, webDeltas...)
+		onlineEmails = append(onlineEmails, webOnline...)
 	}
 
-	traffics := make([]*xray.Traffic, 0, len(inboundUp))
-	for tag, up := range inboundUp {
-		traffics = append(traffics, &xray.Traffic{
-			IsInbound: true,
-			Tag:       tag,
-			Up:        up,
-			Down:      inboundDown[tag],
-		})
-	}
+	traffics, clientTraffics := foldSidecarTraffic(deltas, routedTags)
 
 	if len(traffics) > 0 || len(clientTraffics) > 0 {
 		if _, _, err := j.inboundService.AddTraffic(traffics, clientTraffics); err != nil {
@@ -78,4 +62,23 @@ func (j *MtprotoJob) Run() {
 	}
 
 	j.inboundService.RefreshLocalOnlineClients(onlineEmails, activeTags)
+}
+
+// foldSidecarTraffic keeps every client delta; a routed inbound's total is already metered by xray_traffic_job.
+func foldSidecarTraffic(deltas []mtproto.Traffic, routedTags map[string]bool) ([]*xray.Traffic, []*xray.ClientTraffic) {
+	clientTraffics := make([]*xray.ClientTraffic, 0, len(deltas))
+	inboundUp := make(map[string]int64)
+	inboundDown := make(map[string]int64)
+	for _, d := range deltas {
+		clientTraffics = append(clientTraffics, &xray.ClientTraffic{Email: d.Email, Up: d.Up, Down: d.Down})
+		if !routedTags[d.Tag] {
+			inboundUp[d.Tag] += d.Up
+			inboundDown[d.Tag] += d.Down
+		}
+	}
+	traffics := make([]*xray.Traffic, 0, len(inboundUp))
+	for tag, up := range inboundUp {
+		traffics = append(traffics, &xray.Traffic{IsInbound: true, Tag: tag, Up: up, Down: inboundDown[tag]})
+	}
+	return traffics, clientTraffics
 }

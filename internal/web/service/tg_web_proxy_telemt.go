@@ -39,7 +39,34 @@ func telemtSettingsFromInbound() tgwebproxy.TelemtSettings {
 	return tgwebproxy.TelemtSettings{
 		Enabled: ib.Enable, Tag: ib.Tag, Hostname: s.Hostname, PublicIP: s.PublicIP,
 		CertFile: s.CertFile, KeyFile: s.KeyFile, Carrier: carrier, SocksPort: socks,
+		Clients: dedicatedTelemtClients(),
 	}
+}
+
+// dedicatedTelemtClients lists this panel's dedicated profiles with their client's quota and expiry.
+func dedicatedTelemtClients() map[string]tgwebproxy.TelemtClient {
+	var rows []struct {
+		Email      string
+		TotalGB    int64
+		ExpiryTime int64
+	}
+	err := database.GetDB().Table("client_tg_web_proxy AS b").
+		Select("c.email AS email, c.total_gb AS total_gb, c.expiry_time AS expiry_time").
+		Joins("JOIN clients c ON c.id = b.client_id").
+		Where("b.dedicated = ? AND b.node_id IS NULL", true).Scan(&rows).Error
+	if err != nil {
+		logger.Warning("tg web proxy: list dedicated clients:", err)
+		return nil
+	}
+	out := make(map[string]tgwebproxy.TelemtClient, len(rows))
+	for _, r := range rows {
+		c := tgwebproxy.TelemtClient{Email: r.Email, QuotaBytes: max(r.TotalGB, 0)}
+		if r.ExpiryTime > 0 {
+			c.ExpiresUnix = r.ExpiryTime / 1000
+		}
+		out[tgwebproxy.DedicatedProfileName(r.Email)] = c
+	}
+	return out
 }
 
 func applyTelemtWebNow() {

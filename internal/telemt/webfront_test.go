@@ -151,7 +151,7 @@ func TestWebManagerReportsBusyPort(t *testing.T) {
 		p := &fakeProc{running: true}
 		procs = append(procs, p)
 		return p, nil
-	})
+	}, func(int, string) apiClient { return &fakeAPIClient{} })
 	err = m.Apply(WebInput{
 		Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyUpstream: "http://127.0.0.1:41000",
 		Profiles: []WebProfile{{Name: "default", Secret: key1}},
@@ -177,7 +177,7 @@ func TestWebManagerWaitsForAProfile(t *testing.T) {
 		p := &fakeProc{running: true}
 		procs = append(procs, p)
 		return p, nil
-	})
+	}, func(int, string) apiClient { return &fakeAPIClient{} })
 	in := WebInput{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyUpstream: "http://127.0.0.1:41000"}
 	fc := FrontendConfig{Addr: "127.0.0.1:0", CertFile: certFile, KeyFile: keyFile}
 	if err := m.Apply(in, fc); err != nil {

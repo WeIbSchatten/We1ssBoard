@@ -7,6 +7,7 @@ import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/mtproto"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
 )
 
 // DesiredMtprotoInstances derives the mtg sidecar configs this panel should be
@@ -101,6 +102,11 @@ func (s *InboundService) resetMtprotoClientQuota(email string) {
 // resetMtprotoClientQuotas zeroes the sidecar's own quota counter for each local
 // MTProto client in emails, or it keeps blocking a client the panel just reset.
 func (s *InboundService) resetMtprotoClientQuotas(emails []string) {
+	if telemt.IsActive() {
+		for _, e := range emails {
+			telemt.WebManager().ResetQuota(e)
+		}
+	}
 	mgr := mtproto.Active()
 	if !mgr.HasRunning() || len(emails) == 0 {
 		return
@@ -139,6 +145,11 @@ func (s *InboundService) resetMtprotoClientQuotas(emails []string) {
 }
 
 func (s *InboundService) resetAllMtprotoQuotas() {
+	if telemt.IsActive() {
+		for _, c := range dedicatedTelemtClients() {
+			telemt.WebManager().ResetQuota(c.Email)
+		}
+	}
 	mgr := mtproto.Active()
 	if !mgr.HasRunning() {
 		return

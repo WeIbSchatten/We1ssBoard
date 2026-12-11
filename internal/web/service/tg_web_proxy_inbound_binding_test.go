@@ -238,3 +238,28 @@ func activeProfile(t *testing.T, m *tgwebproxy.Manager, name string) (tgwebproxy
 	}
 	return tgwebproxy.RelayProfile{}, false
 }
+
+// telemt enforces the client's own quota and expiry and reports its traffic under its email.
+func TestApplyTelemtCarriesClientLimits(t *testing.T) {
+	r := newInboundBindingRig(t, "default")
+	r.addProfile(t, "default", bindingBaseSecret, 0)
+	alice := createBindingClient(t, "alice", "sub-a", true)
+	if err := database.GetDB().Model(&alice).Updates(map[string]any{"total_gb": 5368709120, "expiry_time": 1767225600000}).Error; err != nil {
+		t.Fatal(err)
+	}
+	r.attach(t, alice)
+	r.sync(t)
+	in := r.applied[len(r.applied)-1]
+	if in.Tag != "tgweb-443" {
+		t.Fatalf("WebInput.Tag = %q, want the inbound tag", in.Tag)
+	}
+	for _, p := range in.Profiles {
+		if p.Name == "fb:alice" {
+			if p.Email != "alice" || p.QuotaBytes != 5368709120 || p.ExpiresUnix != 1767225600 {
+				t.Fatalf("fb:alice = %+v, want alice's email, quota and expiry", p)
+			}
+			return
+		}
+	}
+	t.Fatal("fb:alice missing from the telemt config")
+}

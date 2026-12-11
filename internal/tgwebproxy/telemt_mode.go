@@ -22,6 +22,15 @@ type TelemtSettings struct {
 	KeyFile   string
 	Carrier   string
 	SocksPort int
+	// Clients maps a dedicated profile name to the client it belongs to.
+	Clients map[string]TelemtClient
+}
+
+// TelemtClient is what telemt needs about a dedicated profile's client: who it is and its limits.
+type TelemtClient struct {
+	Email       string
+	QuotaBytes  int64
+	ExpiresUnix int64
 }
 
 // Set by the service layer, which owns settings; tgwebproxy cannot import it.
@@ -116,13 +125,16 @@ func (m *Manager) ApplyTelemt(ctx context.Context) error {
 	settings := TelemtSettingsSource()
 	in := telemt.WebInput{
 		Hostname: settings.Hostname, PublicIP: settings.PublicIP, Carrier: settings.Carrier,
-		DecoyUpstream: decoyURL, SocksPort: settings.SocksPort,
+		DecoyUpstream: decoyURL, SocksPort: settings.SocksPort, Tag: settings.Tag,
 	}
 	for _, p := range snap.Profiles {
 		if p.Backend == SuspendedBackend {
 			continue
 		}
 		wp := telemt.WebProfile{Name: p.Name, Secret: p.Secret}
+		if c, ok := settings.Clients[p.Name]; ok {
+			wp.Email, wp.QuotaBytes, wp.ExpiresUnix = c.Email, c.QuotaBytes, c.ExpiresUnix
+		}
 		if p.Limits != nil {
 			wp.MaxSessions, wp.MaxStreams, wp.MaxStreamsPerSession = p.Limits.MaxSessions, p.Limits.MaxStreams, p.Limits.MaxStreamsPerSession
 		}
