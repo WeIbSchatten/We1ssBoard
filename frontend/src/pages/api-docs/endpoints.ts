@@ -3103,6 +3103,30 @@ export const sections: readonly Section[] = [
   },
 
   {
+    id: 'mtproto-engine',
+    title: 'MTProto engine',
+    description:
+      'Switch MTProto inbounds and the Telegram WEB Proxy between the legacy engines (mtg-multi, tproxy-server) and the bundled telemt. Switching to telemt first writes a database backup; switching back restarts the legacy web-proxy units that were running.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/mtprotoEngine/status',
+        summary:
+          'Selected engine, whether the bundled telemt can run here, its version and the last switch backup.',
+        responseSchema: 'EngineStatus',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/mtprotoEngine/switch',
+        summary:
+          'Select `legacy` or `telemt`. Refuses when telemt cannot run (non-Linux, not amd64/arm64, binary missing). Running MTProto and web-proxy connections reconnect.',
+        body: '{\n  "engine": "telemt"\n}',
+        responseSchema: 'EngineStatus',
+      },
+    ],
+  },
+
+  {
     id: 'tg-web-proxy',
     title: 'Telegram WEB Proxy',
     description:

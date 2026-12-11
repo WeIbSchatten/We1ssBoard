@@ -641,6 +641,14 @@ export interface DedicatedSpec {
   suspended?: boolean;
 }
 
+export interface EngineStatus {
+  engine: string;
+  lastBackup: string;
+  telemtAvailable: boolean;
+  telemtError: string;
+  telemtVersion: string;
+}
+
 export interface EnrollConsumeResponse {
   address: string;
   apiToken: string;
@@ -903,6 +911,10 @@ export interface Msg {
   msg: string;
   obj: unknown;
   success: boolean;
+}
+
+export interface MtprotoEngineSwitchRequest {
+  engine: string;
 }
 
 export interface NewUUIDResponse {

@@ -2734,6 +2734,38 @@
         ],
         "type": "object"
       },
+      "EngineStatus": {
+        "description": "EngineStatus is what the settings page shows about the MTProto and TG Web Proxy engine.",
+        "properties": {
+          "engine": {
+            "example": "telemt",
+            "type": "string"
+          },
+          "lastBackup": {
+            "example": "/etc/we1ssboard/backups/telemt-switch-20261211-120000.db",
+            "type": "string"
+          },
+          "telemtAvailable": {
+            "example": true,
+            "type": "boolean"
+          },
+          "telemtError": {
+            "type": "string"
+          },
+          "telemtVersion": {
+            "example": "3.5.17",
+            "type": "string"
+          }
+        },
+        "required": [
+          "engine",
+          "lastBackup",
+          "telemtAvailable",
+          "telemtError",
+          "telemtVersion"
+        ],
+        "type": "object"
+      },
       "EnrollConsumeResponse": {
         "properties": {
           "address": {
@@ -3881,6 +3913,19 @@
           "msg",
           "obj",
           "success"
+        ],
+        "type": "object"
+      },
+      "MtprotoEngineSwitchRequest": {
+        "description": "MtprotoEngineSwitchRequest selects the MTProto and TG Web Proxy engine.",
+        "properties": {
+          "engine": {
+            "example": "telemt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "engine"
         ],
         "type": "object"
       },
@@ -6507,6 +6552,10 @@
     {
       "name": "Subscription Balancers",
       "description": "Client-side balancers for the JSON subscription: each enabled balancer is emitted as one extra config document whose members are the proxy outbounds of the selected inbounds (routing.balancers + burstObservatory). Managed in Settings → Sub Balancers."
+    },
+    {
+      "name": "MTProto engine",
+      "description": "Switch MTProto inbounds and the Telegram WEB Proxy between the legacy engines (mtg-multi, tproxy-server) and the bundled telemt. Switching to telemt first writes a database backup; switching back restarts the legacy web-proxy units that were running."
     },
     {
       "name": "Telegram WEB Proxy",
@@ -19286,6 +19335,103 @@
                     "sortOrder": 1,
                     "strategy": "random",
                     "updatedAt": 1710000000000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/mtprotoEngine/status": {
+      "get": {
+        "tags": [
+          "MTProto engine"
+        ],
+        "summary": "Selected engine, whether the bundled telemt can run here, its version and the last switch backup.",
+        "operationId": "get_panel_api_mtprotoEngine_status",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/EngineStatus"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "engine": "telemt",
+                    "lastBackup": "/etc/we1ssboard/backups/telemt-switch-20261211-120000.db",
+                    "telemtAvailable": true,
+                    "telemtError": "",
+                    "telemtVersion": "3.5.17"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/mtprotoEngine/switch": {
+      "post": {
+        "tags": [
+          "MTProto engine"
+        ],
+        "summary": "Select `legacy` or `telemt`. Refuses when telemt cannot run (non-Linux, not amd64/arm64, binary missing). Running MTProto and web-proxy connections reconnect.",
+        "operationId": "post_panel_api_mtprotoEngine_switch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "engine": "telemt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/EngineStatus"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "engine": "telemt",
+                    "lastBackup": "/etc/we1ssboard/backups/telemt-switch-20261211-120000.db",
+                    "telemtAvailable": true,
+                    "telemtError": "",
+                    "telemtVersion": "3.5.17"
                   }
                 }
               }

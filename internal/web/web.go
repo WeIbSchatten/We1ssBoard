@@ -343,7 +343,8 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 		_, _ = s.cron.AddJob(cadenceXrayTraffic, job.NewXrayTrafficJob())
 	}()
 
-	// Reconcile mtproto (mtg) sidecars and scrape their traffic
+	// Pick mtg or telemt before the first MTProto reconcile so a restart keeps the chosen engine.
+	service.MtprotoEngine().ApplyStored()
 	mtJob := job.NewMtprotoJob()
 	_, _ = s.cron.AddJob(cadenceMtproto, mtJob)
 	go mtJob.Run()

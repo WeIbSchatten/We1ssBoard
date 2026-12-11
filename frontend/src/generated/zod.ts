@@ -683,6 +683,15 @@ export const DedicatedSpecSchema = z.object({
 });
 export type DedicatedSpec = z.infer<typeof DedicatedSpecSchema>;
 
+export const EngineStatusSchema = z.object({
+  engine: z.string(),
+  lastBackup: z.string(),
+  telemtAvailable: z.boolean(),
+  telemtError: z.string(),
+  telemtVersion: z.string(),
+});
+export type EngineStatus = z.infer<typeof EngineStatusSchema>;
+
 export const EnrollConsumeResponseSchema = z.object({
   address: z.string(),
   apiToken: z.string(),
@@ -971,6 +980,11 @@ export const MsgSchema = z.object({
   success: z.boolean(),
 });
 export type Msg = z.infer<typeof MsgSchema>;
+
+export const MtprotoEngineSwitchRequestSchema = z.object({
+  engine: z.string(),
+});
+export type MtprotoEngineSwitchRequest = z.infer<typeof MtprotoEngineSwitchRequestSchema>;
 
 export const NewUUIDResponseSchema = z.object({
   uuid: z.string(),

@@ -2708,6 +2708,38 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "EngineStatus": {
+    "description": "EngineStatus is what the settings page shows about the MTProto and TG Web Proxy engine.",
+    "properties": {
+      "engine": {
+        "example": "telemt",
+        "type": "string"
+      },
+      "lastBackup": {
+        "example": "/etc/we1ssboard/backups/telemt-switch-20261211-120000.db",
+        "type": "string"
+      },
+      "telemtAvailable": {
+        "example": true,
+        "type": "boolean"
+      },
+      "telemtError": {
+        "type": "string"
+      },
+      "telemtVersion": {
+        "example": "3.5.17",
+        "type": "string"
+      }
+    },
+    "required": [
+      "engine",
+      "lastBackup",
+      "telemtAvailable",
+      "telemtError",
+      "telemtVersion"
+    ],
+    "type": "object"
+  },
   "EnrollConsumeResponse": {
     "properties": {
       "address": {
@@ -3855,6 +3887,19 @@ export const SCHEMAS: Record<string, unknown> = {
       "msg",
       "obj",
       "success"
+    ],
+    "type": "object"
+  },
+  "MtprotoEngineSwitchRequest": {
+    "description": "MtprotoEngineSwitchRequest selects the MTProto and TG Web Proxy engine.",
+    "properties": {
+      "engine": {
+        "example": "telemt",
+        "type": "string"
+      }
+    },
+    "required": [
+      "engine"
     ],
     "type": "object"
   },

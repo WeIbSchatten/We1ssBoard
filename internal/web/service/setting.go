@@ -54,17 +54,19 @@ const (
 )
 
 var defaultValueMap = map[string]string{
-	"xrayTemplateConfig": xrayTemplateConfig,
-	"webListen":          "",
-	"webDomain":          "",
-	"webPort":            "2053",
-	"webCertFile":        "",
-	"webKeyFile":         "",
-	"secret":             random.Seq(32),
-	"portalSecret":       random.Seq(32),
-	"portalEnabled":      "false",
-	"panelGuid":          uuid.NewString(),
-	"apiToken":           "",
+	"mtprotoEngine":             "legacy",
+	"mtprotoEngineStoppedUnits": "",
+	"xrayTemplateConfig":        xrayTemplateConfig,
+	"webListen":                 "",
+	"webDomain":                 "",
+	"webPort":                   "2053",
+	"webCertFile":               "",
+	"webKeyFile":                "",
+	"secret":                    random.Seq(32),
+	"portalSecret":              random.Seq(32),
+	"portalEnabled":             "false",
+	"panelGuid":                 uuid.NewString(),
+	"apiToken":                  "",
 	// Node mTLS material (opt-in). All default empty: the CA + master client
 	// cert are minted lazily on first use, and the node-side trust CA is pasted
 	// in by the operator. Kept out of entity.AllSetting so private keys never
