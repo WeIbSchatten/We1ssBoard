@@ -3208,13 +3208,13 @@ func InitDB(dbPath string) error {
 		}
 	}
 
-	if err := seedMtprotoEngineExplicitLegacy(isUsersEmpty); err != nil {
-		return err
-	}
 	if err := initUser(); err != nil {
 		return err
 	}
-	return runSeeders(isUsersEmpty)
+	if err := runSeeders(isUsersEmpty); err != nil {
+		return err
+	}
+	return seedMtprotoEngineExplicitLegacy(isUsersEmpty)
 }
 
 // seedMtprotoEngineExplicitLegacy pins panels that predate the telemt default to mtg; new ones keep "auto".
