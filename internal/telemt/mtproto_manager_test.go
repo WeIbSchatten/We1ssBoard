@@ -34,6 +34,7 @@ func (f *fakeAPIClient) record(c string) error {
 	}
 	return nil
 }
+
 func (f *fakeAPIClient) UpsertUser(_ context.Context, u User) error {
 	state := "on"
 	if !u.Enabled {
@@ -41,12 +42,15 @@ func (f *fakeAPIClient) UpsertUser(_ context.Context, u User) error {
 	}
 	return f.record("upsert " + u.Name + " " + state)
 }
+
 func (f *fakeAPIClient) DeleteUser(_ context.Context, name string) error {
 	return f.record("delete " + name)
 }
+
 func (f *fakeAPIClient) ResetQuota(_ context.Context, name string) error {
 	return f.record("reset " + name)
 }
+
 func (f *fakeAPIClient) UserOctets(context.Context, string) (map[string]Octets, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

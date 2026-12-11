@@ -28,8 +28,10 @@ func writeCert(t *testing.T, dir string, serial int64) (certFile, keyFile string
 	if err != nil {
 		t.Fatal(err)
 	}
-	tmpl := &x509.Certificate{SerialNumber: big.NewInt(serial), Subject: pkix.Name{CommonName: "proxy.example.com"},
-		DNSNames: []string{"proxy.example.com"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour)}
+	tmpl := &x509.Certificate{
+		SerialNumber: big.NewInt(serial), Subject: pkix.Name{CommonName: "proxy.example.com"},
+		DNSNames: []string{"proxy.example.com"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
+	}
 	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
 	if err != nil {
 		t.Fatal(err)
@@ -72,12 +74,12 @@ func dialTLS(t *testing.T, addr string) *tls.Conn {
 // telemt trusts exactly one X-Forwarded-For hop from the frontend; a client-supplied one must not survive.
 func TestFrontendForwardsCanonicalHeaders(t *testing.T) {
 	seen := make(chan *http.Request, 1)
-	_, addr := startFront(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { seen <- r; w.WriteHeader(204) }))
+	_, addr := startFront(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { seen <- r; w.WriteHeader(http.StatusNoContent) }))
 	conn := dialTLS(t, addr)
 	defer conn.Close()
 	_, _ = io.WriteString(conn, "GET /api/v1/session HTTP/1.1\r\nHost: PROXY.example.com:443\r\nX-Forwarded-For: 6.6.6.6\r\nConnection: close\r\n\r\n")
 	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
-	if err != nil || resp.StatusCode != 204 {
+	if err != nil || resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("response = %v, %v; want 204", resp, err)
 	}
 	r := <-seen
@@ -92,7 +94,7 @@ func TestFrontendForwardsCanonicalHeaders(t *testing.T) {
 func TestFrontendPassesWebSocketUpgrade(t *testing.T) {
 	_, addr := startFront(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Upgrade") != "websocket" {
-			w.WriteHeader(400)
+			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
 		conn, buf, _ := w.(http.Hijacker).Hijack()
@@ -150,8 +152,10 @@ func TestWebManagerReportsBusyPort(t *testing.T) {
 		procs = append(procs, p)
 		return p, nil
 	})
-	err = m.Apply(WebInput{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyDir: t.TempDir(),
-		Profiles: []WebProfile{{Name: "default", Secret: key1}}},
+	err = m.Apply(WebInput{
+		Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyDir: t.TempDir(),
+		Profiles: []WebProfile{{Name: "default", Secret: key1}},
+	},
 		FrontendConfig{Addr: busy.Addr().String(), CertFile: certFile, KeyFile: keyFile})
 	if err == nil {
 		t.Fatal("Apply succeeded on a busy port")

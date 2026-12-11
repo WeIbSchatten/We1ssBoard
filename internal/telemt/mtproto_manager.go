@@ -89,8 +89,10 @@ func desiredUsers(inst mtproto.Instance) map[string]User {
 			continue
 		}
 		name := UserName(s.Name)
-		out[name] = User{Name: name, Secret: key, AdTag: s.AdTag, QuotaBytes: s.QuotaBytes,
-			ExpiresUnix: s.ExpiresUnix, MaxIPs: s.MaxIPs, Enabled: true}
+		out[name] = User{
+			Name: name, Secret: key, AdTag: s.AdTag, QuotaBytes: s.QuotaBytes,
+			ExpiresUnix: s.ExpiresUnix, MaxIPs: s.MaxIPs, Enabled: true,
+		}
 	}
 	return out
 }
@@ -187,9 +189,11 @@ func (e *MTProtoEngine) startLocked(inst mtproto.Instance, structFP, secFP strin
 	if err != nil {
 		return err
 	}
-	e.inbounds[inst.Id] = &runningInbound{proc: proc, api: e.dial(apiPort, auth), tag: inst.Tag,
+	e.inbounds[inst.Id] = &runningInbound{
+		proc: proc, api: e.dial(apiPort, auth), tag: inst.Tag,
 		structuralFP: structFP, secretsFP: secFP, metricsPort: metricsPort,
-		users: userEmails(inst), last: map[string]Octets{}}
+		users: userEmails(inst), last: map[string]Octets{},
+	}
 	logger.Infof("telemt: started inbound %d on port %d", inst.Id, inst.Port)
 	return nil
 }

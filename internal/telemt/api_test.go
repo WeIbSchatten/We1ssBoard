@@ -48,8 +48,10 @@ func TestUpsertUserSendsTelemtFields(t *testing.T) {
 	if got.method != http.MethodPatch || got.path != "/v1/users/a_x-bd39e6fe" || got.auth != "tok" {
 		t.Fatalf("request = %s %s auth=%q", got.method, got.path, got.auth)
 	}
-	want := map[string]any{"secret": key1, "user_ad_tag": nil, "data_quota_bytes": float64(1024),
-		"expiration_rfc3339": "2026-01-01T00:00:00Z", "max_unique_ips": float64(2), "enabled": true}
+	want := map[string]any{
+		"secret": key1, "user_ad_tag": nil, "data_quota_bytes": float64(1024),
+		"expiration_rfc3339": "2026-01-01T00:00:00Z", "max_unique_ips": float64(2), "enabled": true,
+	}
 	for k, v := range want {
 		if got.body[k] != v {
 			t.Errorf("body[%s] = %#v, want %#v", k, got.body[k], v)

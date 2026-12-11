@@ -83,8 +83,10 @@ address = "127.0.0.1:31777"
 
 // WEB carries plain and dd secrets only; an ee profile would make telemt refuse the whole config.
 func TestRenderWebRejectsEESecret(t *testing.T) {
-	_, err := RenderWeb(WebInput{Hostname: "p.example.com", PublicIP: "203.0.113.5", DecoyDir: "/d", StateDir: "/s",
-		Profiles: []WebProfile{{Name: "bad", Secret: eeSecret(key1, "example.com")}}})
+	_, err := RenderWeb(WebInput{
+		Hostname: "p.example.com", PublicIP: "203.0.113.5", DecoyDir: "/d", StateDir: "/s",
+		Profiles: []WebProfile{{Name: "bad", Secret: eeSecret(key1, "example.com")}},
+	})
 	if err == nil || !strings.Contains(err.Error(), `"bad"`) {
 		t.Fatalf("RenderWeb error = %v, want one naming profile \"bad\"", err)
 	}

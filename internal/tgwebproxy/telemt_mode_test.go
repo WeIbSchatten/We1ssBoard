@@ -27,8 +27,10 @@ func newTelemtRig(t *testing.T) *telemtRig {
 		r.applied = append(r.applied, in)
 		return nil
 	}
-	paths := Paths{ConfigFile: filepath.Join(dir, "legacy", "config.json"), ProfilesFile: filepath.Join(dir, "legacy", "profiles.json"),
-		Binary: filepath.Join(dir, "missing-tproxy-server"), JobDir: filepath.Join(dir, "jobs")}
+	paths := Paths{
+		ConfigFile: filepath.Join(dir, "legacy", "config.json"), ProfilesFile: filepath.Join(dir, "legacy", "profiles.json"),
+		Binary: filepath.Join(dir, "missing-tproxy-server"), JobDir: filepath.Join(dir, "jobs"),
+	}
 	r.m = NewManager(paths, func(context.Context, string, ...string) ([]byte, error) { return nil, nil })
 	r.m.supported = func() bool { return true }
 	telemt.SetActive(true)

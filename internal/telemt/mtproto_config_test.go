@@ -14,8 +14,10 @@ import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/mtproto"
 )
 
-const key1 = "0123456789abcdef0123456789abcdef"
-const key2 = "fedcba9876543210fedcba9876543210"
+const (
+	key1 = "0123456789abcdef0123456789abcdef"
+	key2 = "fedcba9876543210fedcba9876543210"
+)
 
 func eeSecret(key, domain string) string { return "ee" + key + hex.EncodeToString([]byte(domain)) }
 
@@ -54,8 +56,10 @@ func TestRenderMTProto(t *testing.T) {
 		Id: 7, Tag: "in-mtp", Port: 8443,
 		Secrets: []mtproto.SecretEntry{
 			{Name: "bob@example.com", Secret: eeSecret(key2, "example.com")},
-			{Name: "alice", Secret: eeSecret(key1, "example.com"), AdTag: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-				QuotaBytes: 5368709120, ExpiresUnix: 1767225600, MaxIPs: 2},
+			{
+				Name: "alice", Secret: eeSecret(key1, "example.com"), AdTag: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				QuotaBytes: 5368709120, ExpiresUnix: 1767225600, MaxIPs: 2,
+			},
 		},
 		RouteThroughXray: true, XrayRoutePort: 31555,
 	}
@@ -115,8 +119,10 @@ address = "127.0.0.1:31555"
 }
 
 func TestRenderMTProtoDirectWithoutAdTags(t *testing.T) {
-	inst := mtproto.Instance{Id: 1, Listen: "10.0.0.5", Port: 443,
-		Secrets: []mtproto.SecretEntry{{Name: "alice", Secret: eeSecret(key1, "example.com")}}}
+	inst := mtproto.Instance{
+		Id: 1, Listen: "10.0.0.5", Port: 443,
+		Secrets: []mtproto.SecretEntry{{Name: "alice", Secret: eeSecret(key1, "example.com")}},
+	}
 	got, err := RenderMTProto(inst, 1, 2, "t", "/s")
 	if err != nil {
 		t.Fatal(err)
@@ -156,8 +162,10 @@ func TestRenderedConfigStarts(t *testing.T) {
 	}
 	ports := freePorts(t, 3)
 	dir := t.TempDir()
-	inst := mtproto.Instance{Id: 1, Listen: "127.0.0.1", Port: ports[0],
-		Secrets: []mtproto.SecretEntry{{Name: "a@x", Secret: eeSecret(key1, "example.com")}}}
+	inst := mtproto.Instance{
+		Id: 1, Listen: "127.0.0.1", Port: ports[0],
+		Secrets: []mtproto.SecretEntry{{Name: "a@x", Secret: eeSecret(key1, "example.com")}},
+	}
 	cfg, err := RenderMTProto(inst, ports[1], ports[2], "e2e", dir)
 	if err != nil {
 		t.Fatal(err)

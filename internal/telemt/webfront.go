@@ -81,7 +81,7 @@ func (f *Frontend) proxy() *httputil.ReverseProxy {
 }
 
 func (f *Frontend) Start() error {
-	ln, err := net.Listen("tcp", f.addr)
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", f.addr)
 	if err != nil {
 		return err
 	}

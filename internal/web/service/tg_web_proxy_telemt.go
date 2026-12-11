@@ -26,8 +26,10 @@ type TgWebProxyTelemtSettings struct {
 	SocksPort     int    `json:"socksPort" example:"31777"`
 }
 
-var telemtWebKeys = []string{"telemtWebHostname", "telemtWebPublicIP", "telemtWebCertFile", "telemtWebKeyFile",
-	"telemtWebCarrier", "telemtWebRouteOutbound", "telemtWebSocksPort"}
+var telemtWebKeys = []string{
+	"telemtWebHostname", "telemtWebPublicIP", "telemtWebCertFile", "telemtWebKeyFile",
+	"telemtWebCarrier", "telemtWebRouteOutbound", "telemtWebSocksPort",
+}
 
 func init() {
 	for _, k := range telemtWebKeys {
@@ -42,8 +44,10 @@ func init() {
 		if s.RouteOutbound != "" {
 			port = s.SocksPort
 		}
-		return tgwebproxy.TelemtSettings{Hostname: s.Hostname, PublicIP: s.PublicIP, CertFile: s.CertFile,
-			KeyFile: s.KeyFile, Carrier: s.Carrier, SocksPort: port}
+		return tgwebproxy.TelemtSettings{
+			Hostname: s.Hostname, PublicIP: s.PublicIP, CertFile: s.CertFile,
+			KeyFile: s.KeyFile, Carrier: s.Carrier, SocksPort: port,
+		}
 	}
 	engineHooks.stopWeb = func() { telemt.WebManager().Stop() }
 	engineHooks.startWeb = func() {
@@ -57,9 +61,11 @@ func LoadTgWebProxyTelemtSettings() TgWebProxyTelemtSettings {
 	s := &SettingService{}
 	get := func(k string) string { v, _ := s.getString(k); return strings.TrimSpace(v) }
 	port, _ := strconv.Atoi(get("telemtWebSocksPort"))
-	return TgWebProxyTelemtSettings{Hostname: get("telemtWebHostname"), PublicIP: get("telemtWebPublicIP"),
+	return TgWebProxyTelemtSettings{
+		Hostname: get("telemtWebHostname"), PublicIP: get("telemtWebPublicIP"),
 		CertFile: get("telemtWebCertFile"), KeyFile: get("telemtWebKeyFile"), Carrier: get("telemtWebCarrier"),
-		RouteOutbound: get("telemtWebRouteOutbound"), SocksPort: port}
+		RouteOutbound: get("telemtWebRouteOutbound"), SocksPort: port,
+	}
 }
 
 // SaveTgWebProxyTelemtSettings stores the settings, keeps a SOCKS port for routing and reapplies telemt.
@@ -83,8 +89,10 @@ func SaveTgWebProxyTelemtSettings(in TgWebProxyTelemtSettings) (TgWebProxyTelemt
 		in.SocksPort = port
 	}
 	s := &SettingService{}
-	values := []string{in.Hostname, strings.TrimSpace(in.PublicIP), strings.TrimSpace(in.CertFile), strings.TrimSpace(in.KeyFile),
-		in.Carrier, strings.TrimSpace(in.RouteOutbound), strconv.Itoa(in.SocksPort)}
+	values := []string{
+		in.Hostname, strings.TrimSpace(in.PublicIP), strings.TrimSpace(in.CertFile), strings.TrimSpace(in.KeyFile),
+		in.Carrier, strings.TrimSpace(in.RouteOutbound), strconv.Itoa(in.SocksPort),
+	}
 	for i, k := range telemtWebKeys {
 		if err := s.setString(k, values[i]); err != nil {
 			return in, err

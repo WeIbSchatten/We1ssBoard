@@ -102,8 +102,10 @@ func (m *Manager) ApplyTelemt(ctx context.Context) error {
 		return err
 	}
 	settings := TelemtSettingsSource()
-	in := telemt.WebInput{Hostname: settings.Hostname, PublicIP: settings.PublicIP, Carrier: settings.Carrier,
-		DecoyDir: publicSiteDir, SocksPort: settings.SocksPort}
+	in := telemt.WebInput{
+		Hostname: settings.Hostname, PublicIP: settings.PublicIP, Carrier: settings.Carrier,
+		DecoyDir: publicSiteDir, SocksPort: settings.SocksPort,
+	}
 	for _, p := range snap.Profiles {
 		wp := telemt.WebProfile{Name: p.Name, Secret: p.Secret}
 		if p.Limits != nil {
@@ -116,8 +118,10 @@ func (m *Manager) ApplyTelemt(ctx context.Context) error {
 
 func (m *Manager) telemtStatus() *RelayTelemtStatus {
 	st := telemt.WebManager().Status()
-	return &RelayTelemtStatus{Active: true, Running: st.Running, Error: st.Error, Hostname: st.Hostname,
-		Port443Busy: st.Port443Busy, LastLog: st.LastLog}
+	return &RelayTelemtStatus{
+		Active: true, Running: st.Running, Error: st.Error, Hostname: st.Hostname,
+		Port443Busy: st.Port443Busy, LastLog: st.LastLog,
+	}
 }
 
 // Snapshot is the profile view of whichever engine is active.
