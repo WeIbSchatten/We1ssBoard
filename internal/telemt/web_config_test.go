@@ -9,7 +9,7 @@ func TestRenderWeb(t *testing.T) {
 	in := WebInput{
 		Hostname: "proxy.example.com", PublicIP: "203.0.113.5",
 		ListenPort: 42001, APIPort: 42002, MetricsPort: 42003, APIAuth: "tok",
-		DecoyDir: "/var/www/tproxy-public", StateDir: "/etc/we1ssboard/telemt", Carrier: "https",
+		DecoyUpstream: "http://127.0.0.1:41000", StateDir: "/etc/we1ssboard/telemt", Carrier: "https",
 		Profiles: []WebProfile{
 			{Name: "default", Secret: key1},
 			{Name: "fb:alice", Secret: "dd" + key2, MaxSessions: 8, MaxStreamsPerSession: 16},
@@ -59,8 +59,8 @@ host = "proxy.example.com"
 public_addr = "203.0.113.5:443"
 
 [web.vhosts.decoy]
-mode = "static_directory"
-directory = "/var/www/tproxy-public"
+mode = "http_upstream"
+upstream = "http://127.0.0.1:41000"
 
 [[web.vhosts.profiles]]
 user = "default"
@@ -84,7 +84,7 @@ address = "127.0.0.1:31777"
 // WEB carries plain and dd secrets only; an ee profile would make telemt refuse the whole config.
 func TestRenderWebRejectsEESecret(t *testing.T) {
 	_, err := RenderWeb(WebInput{
-		Hostname: "p.example.com", PublicIP: "203.0.113.5", DecoyDir: "/d", StateDir: "/s",
+		Hostname: "p.example.com", PublicIP: "203.0.113.5", DecoyUpstream: "http://127.0.0.1:41000", StateDir: "/s",
 		Profiles: []WebProfile{{Name: "bad", Secret: eeSecret(key1, "example.com")}},
 	})
 	if err == nil || !strings.Contains(err.Error(), `"bad"`) {

@@ -30,6 +30,7 @@ var (
 	applyTelemtWeb       = func(in telemt.WebInput, fc telemt.FrontendConfig) error {
 		return telemt.WebManager().Apply(in, fc)
 	}
+	stopTelemtWeb = func() { telemt.WebManager().Stop() }
 )
 
 // RelayTelemtStatus is the telemt web-proxy state shown instead of the systemd units.
@@ -102,10 +103,14 @@ func (m *Manager) ApplyTelemt(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	decoyURL, err := m.ensureDecoy()
+	if err != nil {
+		return fmt.Errorf("start the public-site server: %w", err)
+	}
 	settings := TelemtSettingsSource()
 	in := telemt.WebInput{
 		Hostname: settings.Hostname, PublicIP: settings.PublicIP, Carrier: settings.Carrier,
-		DecoyDir: publicSiteDir, SocksPort: settings.SocksPort,
+		DecoyUpstream: decoyURL, SocksPort: settings.SocksPort,
 	}
 	for _, p := range snap.Profiles {
 		wp := telemt.WebProfile{Name: p.Name, Secret: p.Secret}
@@ -132,4 +137,28 @@ func (m *Manager) Snapshot(ctx context.Context) (RelaySnapshot, error) {
 		return RelaySnapshot{}, err
 	}
 	return store.Load()
+}
+
+func (m *Manager) ensureDecoy() (string, error) {
+	m.decoyMu.Lock()
+	defer m.decoyMu.Unlock()
+	if m.decoy == nil {
+		d, err := startDecoyServer()
+		if err != nil {
+			return "", err
+		}
+		m.decoy = d
+	}
+	return m.decoy.URL(), nil
+}
+
+// StopTelemt stops the telemt web-proxy and the public-site server behind it.
+func (m *Manager) StopTelemt() {
+	stopTelemtWeb()
+	m.decoyMu.Lock()
+	defer m.decoyMu.Unlock()
+	if m.decoy != nil {
+		m.decoy.Stop()
+		m.decoy = nil
+	}
 }

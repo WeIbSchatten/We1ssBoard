@@ -49,7 +49,7 @@ func init() {
 			KeyFile: s.KeyFile, Carrier: s.Carrier, SocksPort: port,
 		}
 	}
-	engineHooks.stopWeb = func() { telemt.WebManager().Stop() }
+	engineHooks.stopWeb = func() { tgWebProxy().StopTelemt() }
 	engineHooks.startWeb = func() {
 		if LoadTgWebProxyTelemtSettings().Hostname != "" {
 			_ = tgWebProxy().ApplyTelemt(context.Background())

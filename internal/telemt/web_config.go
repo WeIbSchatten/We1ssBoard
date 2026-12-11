@@ -17,17 +17,17 @@ type WebProfile struct {
 
 // WebInput is everything the WEB process config is built from.
 type WebInput struct {
-	Hostname    string
-	PublicIP    string
-	ListenPort  int
-	APIPort     int
-	MetricsPort int
-	APIAuth     string
-	DecoyDir    string
-	StateDir    string
-	Carrier     string
-	Profiles    []WebProfile
-	SocksPort   int
+	Hostname      string
+	PublicIP      string
+	ListenPort    int
+	APIPort       int
+	MetricsPort   int
+	APIAuth       string
+	DecoyUpstream string
+	StateDir      string
+	Carrier       string
+	Profiles      []WebProfile
+	SocksPort     int
 }
 
 func webSecret(secret string) (key, mode string, err error) {
@@ -83,7 +83,7 @@ func RenderWeb(in WebInput) (string, error) {
 	}
 	fmt.Fprintf(&b, "[web]\nenabled = true\ncarrier = %s\n\n", strconv.Quote(carrier))
 	fmt.Fprintf(&b, "[[web.vhosts]]\nhost = %s\npublic_addr = %s\n\n", strconv.Quote(in.Hostname), strconv.Quote(in.PublicIP+":443"))
-	fmt.Fprintf(&b, "[web.vhosts.decoy]\nmode = \"static_directory\"\ndirectory = %s\n\n", strconv.Quote(in.DecoyDir))
+	fmt.Fprintf(&b, "[web.vhosts.decoy]\nmode = \"http_upstream\"\nupstream = %s\n\n", strconv.Quote(in.DecoyUpstream))
 	for _, p := range profs {
 		fmt.Fprintf(&b, "[[web.vhosts.profiles]]\nuser = %s\nsecret_mode = %s\n", strconv.Quote(p.user), strconv.Quote(p.mode))
 		for _, lim := range []struct {

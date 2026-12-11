@@ -3,6 +3,7 @@ package tgwebproxy
 import (
 	"context"
 	"errors"
+	"net/http"
 	"path/filepath"
 	"testing"
 
@@ -18,7 +19,8 @@ func newTelemtRig(t *testing.T) *telemtRig {
 	t.Helper()
 	dir := t.TempDir()
 	r := &telemtRig{}
-	prevDir, prevSettings, prevApply := TelemtStateDir, TelemtSettingsSource, applyTelemtWeb
+	prevDir, prevSettings, prevApply, prevStop := TelemtStateDir, TelemtSettingsSource, applyTelemtWeb, stopTelemtWeb
+	stopTelemtWeb = func() {}
 	TelemtStateDir = filepath.Join(dir, "telemt")
 	TelemtSettingsSource = func() TelemtSettings {
 		return TelemtSettings{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", CertFile: "/c", KeyFile: "/k", Carrier: "https", SocksPort: 31777}
@@ -35,7 +37,8 @@ func newTelemtRig(t *testing.T) *telemtRig {
 	r.m.supported = func() bool { return true }
 	telemt.SetActive(true)
 	t.Cleanup(func() {
-		TelemtStateDir, TelemtSettingsSource, applyTelemtWeb = prevDir, prevSettings, prevApply
+		r.m.StopTelemt()
+		TelemtStateDir, TelemtSettingsSource, applyTelemtWeb, stopTelemtWeb = prevDir, prevSettings, prevApply, prevStop
 		telemt.SetActive(false)
 	})
 	return r
@@ -59,8 +62,14 @@ func TestProfileAddAppliesTelemtConfig(t *testing.T) {
 	if len(in.Profiles) != 1 || in.Profiles[0].Name != "default" || in.Profiles[0].Secret != plainSecret {
 		t.Fatalf("WebInput profiles = %+v, want the new profile", in.Profiles)
 	}
-	if in.DecoyDir != publicSiteDir {
-		t.Fatalf("decoy dir = %q, want the public-site directory %q", in.DecoyDir, publicSiteDir)
+	resp, err := http.Get(in.DecoyUpstream + "/") //nolint:noctx // loopback probe in a test
+	if err != nil {
+		t.Fatalf("decoy upstream %q is not serving: %v", in.DecoyUpstream, err)
+	}
+	resp.Body.Close()
+	r.m.StopTelemt()
+	if _, err := http.Get(in.DecoyUpstream + "/"); err == nil { //nolint:noctx // loopback probe in a test
+		t.Fatal("decoy server still answers after StopTelemt")
 	}
 }
 

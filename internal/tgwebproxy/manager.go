@@ -31,6 +31,8 @@ type Manager struct {
 
 	telemtMu    sync.Mutex
 	telemtStore *Store
+	decoyMu     sync.Mutex
+	decoy       *decoyServer
 }
 
 func NewManager(paths Paths, run commandRunner) *Manager {

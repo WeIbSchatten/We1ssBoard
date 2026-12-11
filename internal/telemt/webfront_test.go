@@ -153,7 +153,7 @@ func TestWebManagerReportsBusyPort(t *testing.T) {
 		return p, nil
 	})
 	err = m.Apply(WebInput{
-		Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyDir: t.TempDir(),
+		Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyUpstream: "http://127.0.0.1:41000",
 		Profiles: []WebProfile{{Name: "default", Secret: key1}},
 	},
 		FrontendConfig{Addr: busy.Addr().String(), CertFile: certFile, KeyFile: keyFile})
@@ -178,7 +178,7 @@ func TestWebManagerWaitsForAProfile(t *testing.T) {
 		procs = append(procs, p)
 		return p, nil
 	})
-	in := WebInput{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyDir: t.TempDir()}
+	in := WebInput{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", DecoyUpstream: "http://127.0.0.1:41000"}
 	fc := FrontendConfig{Addr: "127.0.0.1:0", CertFile: certFile, KeyFile: keyFile}
 	if err := m.Apply(in, fc); err != nil {
 		t.Fatalf("Apply with no profiles = %v, want nil", err)
