@@ -343,6 +343,9 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 		_, _ = s.cron.AddJob(cadenceXrayTraffic, job.NewXrayTrafficJob())
 	}()
 
+	if err := service.MigrateTelemtWebSettings(); err != nil {
+		logger.Warning("tg web proxy: move telemt web settings into an inbound:", err)
+	}
 	// Pick mtg or telemt before the first MTProto reconcile so a restart keeps the chosen engine.
 	service.MtprotoEngine().ApplyStored()
 	mtJob := job.NewMtprotoJob()

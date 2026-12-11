@@ -190,3 +190,9 @@ func UseTelemtWebApplier(fn func(telemt.WebInput, telemt.FrontendConfig) error) 
 	applyTelemtWeb = fn
 	return func() { applyTelemtWeb = prev }
 }
+
+// TelemtProfiles reads the telemt profile store whichever engine is active, for migrations.
+func (m *Manager) TelemtProfiles() ([]RelayProfile, error) {
+	snap, err := NewStore(telemtStorePaths(), m.run).Load()
+	return snap.Profiles, err
+}
