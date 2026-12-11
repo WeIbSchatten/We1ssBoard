@@ -206,6 +206,24 @@ jobs:
               rm -rf "${MTG_PKG}" "${MTG_PKG}.tar.gz"
               ;;
           esac
+          # telemt (MTProto + TG Web Proxy engine) is pinned with a checksum and
+          # only published for x86_64/aarch64 Linux.
+          TELEMT_VER=3.5.17
+          case "${{ matrix.platform }}" in
+            amd64) TELEMT_ARCH=x86_64; TELEMT_SHA=f1591635849e0aad31f147692b21726da2f49499aae3ece79f8760c92925133a ;;
+            arm64) TELEMT_ARCH=aarch64; TELEMT_SHA=c80b0159b41cf410b2a87cf62676d67a16a537bd7207602b60dd9ce56e14d1f6 ;;
+            *) TELEMT_ARCH= ;;
+          esac
+          if [ -n "$TELEMT_ARCH" ]; then
+            TELEMT_PKG="telemt-${TELEMT_ARCH}-linux-musl.tar.gz"
+            curl -sfLRO $CURL_RETRY "https://github.com/telemt/telemt/releases/download/${TELEMT_VER}/${TELEMT_PKG}"
+            echo "${TELEMT_SHA}  ${TELEMT_PKG}" | sha256sum -c -
+            tar -xzf "${TELEMT_PKG}" telemt
+            mv telemt "telemt-linux-${{ matrix.platform }}"
+            chmod +x "telemt-linux-${{ matrix.platform }}"
+            curl -sfL $CURL_RETRY -o LICENSE-telemt "https://raw.githubusercontent.com/telemt/telemt/${TELEMT_VER}/LICENSE"
+            rm -f "${TELEMT_PKG}"
+          fi
           cd ../..
 
       - name: Package
