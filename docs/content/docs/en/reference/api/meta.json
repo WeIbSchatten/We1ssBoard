@@ -14,6 +14,7 @@
     "subscription-balancers",
     "hosts",
     "telegram-web-proxy",
+    "mtproto-engine",
     "nodes",
     "backup",
     "websocket"
