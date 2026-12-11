@@ -17,6 +17,9 @@ and the version that fixes them).
 - Web-proxy clients are metered like MTProto ones: their traffic counts towards their limit, they show as online, and an exhausted or expired client loses access until it is renewed.
 - **Settings → Public site**: the page strangers see on the web-proxy address is edited here now, for both engines.
 
+### Changed
+- The panel is built with Go 1.27.5 and golang.org/x/net 0.64.0, which fix the security advisories GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052 (`net/http`, HTTP/2, `mime/multipart`, `encoding/json`).
+
 ### Fixed
 - The public site behind the telemt web-proxy lost its styles and fonts: telemt's built-in file server forces a strict content policy, so the panel now serves the site itself.
 
