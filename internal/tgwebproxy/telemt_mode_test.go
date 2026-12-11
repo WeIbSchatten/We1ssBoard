@@ -98,3 +98,20 @@ func TestTelemtProfilesLeaveLegacyFilesAlone(t *testing.T) {
 		t.Fatalf("legacy store after a telemt edit = %+v, %v; want it untouched", snap, err)
 	}
 }
+
+// The profiles page reads the snapshot; on telemt it must show the telemt profiles.
+func TestSnapshotFollowsTheActiveEngine(t *testing.T) {
+	r := newTelemtRig(t)
+	if _, err := r.m.AddProfile(context.Background(), RelayProfile{Name: "default", Secret: plainSecret, Backend: "127.0.0.1:2398"}); err != nil {
+		t.Fatal(err)
+	}
+	snap, err := r.m.Snapshot(context.Background())
+	if err != nil || len(snap.Profiles) != 1 || snap.Profiles[0].Name != "default" {
+		t.Fatalf("telemt snapshot = %+v, %v; want the telemt profile", snap, err)
+	}
+	telemt.SetActive(false)
+	snap, err = r.m.Snapshot(context.Background())
+	if err != nil || len(snap.Profiles) != 0 {
+		t.Fatalf("legacy snapshot = %+v, %v; want the untouched legacy store", snap, err)
+	}
+}

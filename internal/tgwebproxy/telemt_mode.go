@@ -119,3 +119,12 @@ func (m *Manager) telemtStatus() *RelayTelemtStatus {
 	return &RelayTelemtStatus{Active: true, Running: st.Running, Error: st.Error, Hostname: st.Hostname,
 		Port443Busy: st.Port443Busy, LastLog: st.LastLog}
 }
+
+// Snapshot is the profile view of whichever engine is active.
+func (m *Manager) Snapshot(ctx context.Context) (RelaySnapshot, error) {
+	store, err := m.activeStore(ctx)
+	if err != nil {
+		return RelaySnapshot{}, err
+	}
+	return store.Load()
+}

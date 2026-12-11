@@ -343,7 +343,7 @@ func (s *TgWebProxyService) validateBindTarget(profile string, dedicated bool, n
 		}
 		return s.validateRemoteBind(*nodeID, profile)
 	}
-	snap, err := tgWebProxy().Store().Load()
+	snap, err := tgWebProxy().Snapshot(context.Background())
 	if err != nil {
 		return err
 	}
