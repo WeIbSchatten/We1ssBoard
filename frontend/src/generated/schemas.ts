@@ -2708,6 +2708,38 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "EngineStatus": {
+    "description": "EngineStatus is what the settings page shows about the MTProto and TG Web Proxy engine.",
+    "properties": {
+      "engine": {
+        "example": "telemt",
+        "type": "string"
+      },
+      "lastBackup": {
+        "example": "/etc/we1ssboard/backups/telemt-switch-20261211-120000.db",
+        "type": "string"
+      },
+      "telemtAvailable": {
+        "example": true,
+        "type": "boolean"
+      },
+      "telemtError": {
+        "type": "string"
+      },
+      "telemtVersion": {
+        "example": "3.5.17",
+        "type": "string"
+      }
+    },
+    "required": [
+      "engine",
+      "lastBackup",
+      "telemtAvailable",
+      "telemtError",
+      "telemtVersion"
+    ],
+    "type": "object"
+  },
   "EnrollConsumeResponse": {
     "properties": {
       "address": {
@@ -3457,7 +3489,8 @@ export const SCHEMAS: Record<string, unknown> = {
           "mtproto",
           "amneziawg",
           "tuic",
-          "masque"
+          "masque",
+          "tgwebproxy"
         ],
         "example": "vless",
         "type": "string"
@@ -3855,6 +3888,19 @@ export const SCHEMAS: Record<string, unknown> = {
       "msg",
       "obj",
       "success"
+    ],
+    "type": "object"
+  },
+  "MtprotoEngineSwitchRequest": {
+    "description": "MtprotoEngineSwitchRequest selects the MTProto and TG Web Proxy engine.",
+    "properties": {
+      "engine": {
+        "example": "telemt",
+        "type": "string"
+      }
+    },
+    "required": [
+      "engine"
     ],
     "type": "object"
   },
@@ -5523,6 +5569,14 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": true,
         "type": "boolean"
       },
+      "telemt": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RelayTelemtStatus"
+          }
+        ],
+        "nullable": true
+      },
       "units": {
         "items": {
           "$ref": "#/components/schemas/RelayUnitStatus"
@@ -5554,6 +5608,47 @@ export const SCHEMAS: Record<string, unknown> = {
       "supported",
       "units",
       "usesWebSocket"
+    ],
+    "type": "object"
+  },
+  "RelayTelemtStatus": {
+    "description": "RelayTelemtStatus is the telemt web-proxy state shown instead of the systemd units.",
+    "properties": {
+      "active": {
+        "example": true,
+        "type": "boolean"
+      },
+      "error": {
+        "type": "string"
+      },
+      "hostname": {
+        "example": "proxy.example.com",
+        "type": "string"
+      },
+      "lastLog": {
+        "type": "string"
+      },
+      "noProfiles": {
+        "example": false,
+        "type": "boolean"
+      },
+      "port443Busy": {
+        "example": false,
+        "type": "boolean"
+      },
+      "running": {
+        "example": true,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "active",
+      "error",
+      "hostname",
+      "lastLog",
+      "noProfiles",
+      "port443Busy",
+      "running"
     ],
     "type": "object"
   },

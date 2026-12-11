@@ -919,7 +919,20 @@
         "peerNumberConfig": "Cấu hình Peer {n}"
       },
       "sniffingDestOverride": "Ghi đè đích",
-      "advancedTitle": "Cài đặt nâng cao"
+      "advancedTitle": "Cài đặt nâng cao",
+      "tgwebproxy": {
+        "hint": "telemt serves this web-proxy behind the panel's TLS on port 443; anyone else sees the public site. Clients attached here get their own profile and link.",
+        "hostname": "Public hostname",
+        "publicIp": "Public IP",
+        "certFile": "Certificate file (fullchain)",
+        "keyFile": "Private key file",
+        "carrier": "Transport",
+        "carrierHttps": "HTTPS (works on iOS)",
+        "carrierAuto": "Automatic",
+        "baseProfile": "Base profile",
+        "baseProfileHint": "Each attached client's own profile copies the transport and limits of this profile. Left empty, the panel creates one named default.",
+        "telemtOnly": "works only on telemt"
+      }
     },
     "clients": {
       "tabBasics": "Cơ bản",
@@ -2080,7 +2093,8 @@
       "exactActiveConnection": "Kết nối đang hoạt động chính xác",
       "exactActiveConnectionDesc": "Giữ nhật ký truy cập của Xray luôn bật để trang Khách hàng hiển thị chính xác inbound mà mỗi khách hàng đang dùng. Xray ghi mọi kết nối vào đó, kể cả địa chỉ được truy cập. Nhật ký nằm trong thư mục log của bảng điều khiển, bị cắt ở 64 MB và xóa mỗi ngày. Thay đổi mục này sẽ khởi động lại Xray.",
       "portalEnabled": "Cổng khách hàng",
-      "portalEnabledDesc": "Khách hàng đăng nhập trên máy chủ đăng ký bằng mật khẩu hoặc LDAP, ẩn các khóa không dùng và đăng nhập vào We1ssConnect. Tắt sẽ đăng xuất mọi người."
+      "portalEnabledDesc": "Khách hàng đăng nhập trên máy chủ đăng ký bằng mật khẩu hoặc LDAP, ẩn các khóa không dùng và đăng nhập vào We1ssConnect. Tắt sẽ đăng xuất mọi người.",
+      "publicSite": "Public site"
     },
     "xray": {
       "importRules": "Nhập quy tắc",
@@ -2754,7 +2768,6 @@
         "profiles": "Profiles",
         "config": "Relay config",
         "logs": "Logs",
-        "publicSite": "Public site",
         "users": "Người dùng"
       },
       "yes": "Yes",
@@ -2950,6 +2963,32 @@
         "pickProfile": "Hãy chọn hồ sơ để gắn trước",
         "noProfiles": "Relay này chưa có hồ sơ",
         "noRelays": "Chưa có relay nào được cài trên bảng điều khiển này hoặc các node"
+      },
+      "engine": {
+        "title": "MTProto and web-proxy engine",
+        "current": "Current engine",
+        "legacy": "mtg-multi + tproxy-server",
+        "telemt": "telemt (bundled)",
+        "version": "telemt {version}",
+        "unavailable": "telemt cannot run here: {error}",
+        "backup": "Database backup: {path}",
+        "switchToTelemt": "Switch to telemt",
+        "switchToLegacy": "Switch back to mtg-multi + tproxy-server",
+        "confirmTitle": "Switch the engine?",
+        "confirmTelemt": "The panel backs up its database first, then stops mtg-multi and the tproxy-server services and starts telemt. MTProto and web-proxy clients reconnect on their own.",
+        "confirmLegacy": "telemt stops and mtg-multi plus the tproxy-server services that were running start again. Clients reconnect on their own."
+      },
+      "telemt": {
+        "statusTitle": "telemt web-proxy",
+        "state": "State",
+        "running": "Running",
+        "stopped": "Stopped",
+        "portBusy": "Port 443 is already in use: the web-proxy cannot start.",
+        "hostname": "Public hostname",
+        "waiting": "Waiting for a profile",
+        "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab.",
+        "openInbound": "Open the web-proxy inbound",
+        "createInbound": "Create the web-proxy inbound"
       }
     }
   },

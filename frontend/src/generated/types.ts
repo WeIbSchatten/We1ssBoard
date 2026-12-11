@@ -641,6 +641,14 @@ export interface DedicatedSpec {
   suspended?: boolean;
 }
 
+export interface EngineStatus {
+  engine: string;
+  lastBackup: string;
+  telemtAvailable: boolean;
+  telemtError: string;
+  telemtVersion: string;
+}
+
 export interface EnrollConsumeResponse {
   address: string;
   apiToken: string;
@@ -903,6 +911,10 @@ export interface Msg {
   msg: string;
   obj: unknown;
   success: boolean;
+}
+
+export interface MtprotoEngineSwitchRequest {
+  engine: string;
 }
 
 export interface NewUUIDResponse {
@@ -1279,8 +1291,19 @@ export interface RelayStatus {
   profilesModeOk: boolean;
   profilesPath: string;
   supported: boolean;
+  telemt?: RelayTelemtStatus | null;
   units: RelayUnitStatus[];
   usesWebSocket: boolean;
+}
+
+export interface RelayTelemtStatus {
+  active: boolean;
+  error: string;
+  hostname: string;
+  lastLog: string;
+  noProfiles: boolean;
+  port443Busy: boolean;
+  running: boolean;
 }
 
 export interface RelayTimeouts {

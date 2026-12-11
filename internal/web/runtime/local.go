@@ -19,6 +19,8 @@ import (
 type LocalDeps struct {
 	APIPort        func() int
 	SetNeedRestart func()
+	// TgWebProxyChanged reapplies the telemt web-proxy; its inbound and clients never reach Xray.
+	TgWebProxyChanged func()
 }
 
 type Local struct {
@@ -48,13 +50,26 @@ func (l *Local) withAPI(fn func(api *xray.XrayAPI) error) error {
 	return fn(&api)
 }
 
+func (l *Local) tgWebProxyChanged(ib *model.Inbound) bool {
+	if ib == nil || ib.Protocol != model.TgWebProxy {
+		return false
+	}
+	if l.deps.TgWebProxyChanged != nil {
+		l.deps.TgWebProxyChanged()
+	}
+	return true
+}
+
 func (l *Local) AddInbound(_ context.Context, ib *model.Inbound) error {
+	if l.tgWebProxyChanged(ib) {
+		return nil
+	}
 	if ib.Protocol == model.MTProto {
 		inst, ok := mtproto.InstanceFromInbound(ib)
 		if !ok {
 			return nil
 		}
-		return mtproto.GetManager().Ensure(inst)
+		return mtproto.Active().Ensure(inst)
 	}
 	if ib.Protocol == model.AmneziaWG {
 		inst, ok := amneziawg.InstanceFromInbound(ib)
@@ -106,8 +121,11 @@ func (l *Local) AddInbound(_ context.Context, ib *model.Inbound) error {
 }
 
 func (l *Local) DelInbound(_ context.Context, ib *model.Inbound) error {
+	if l.tgWebProxyChanged(ib) {
+		return nil
+	}
 	if ib.Protocol == model.MTProto {
-		mtproto.GetManager().Remove(ib.Id)
+		mtproto.Active().Remove(ib.Id)
 		return nil
 	}
 	if ib.Protocol == model.AmneziaWG {
@@ -133,6 +151,10 @@ func (l *Local) DelInbound(_ context.Context, ib *model.Inbound) error {
 }
 
 func (l *Local) UpdateInbound(ctx context.Context, oldIb, newIb *model.Inbound) error {
+	if oldIb.Protocol == model.TgWebProxy && newIb.Protocol == model.TgWebProxy {
+		l.tgWebProxyChanged(newIb)
+		return nil
+	}
 	if oldIb.Protocol == model.MTProto || newIb.Protocol == model.MTProto {
 		return l.updateMtprotoInbound(ctx, oldIb, newIb)
 	}
@@ -157,7 +179,7 @@ func (l *Local) UpdateInbound(ctx context.Context, oldIb, newIb *model.Inbound) 
 // different protocol.
 func (l *Local) updateMtprotoInbound(ctx context.Context, oldIb, newIb *model.Inbound) error {
 	if oldIb.Protocol == model.MTProto && newIb.Protocol != model.MTProto {
-		mtproto.GetManager().Remove(oldIb.Id)
+		mtproto.Active().Remove(oldIb.Id)
 		if !newIb.Enable {
 			return nil
 		}
@@ -167,15 +189,15 @@ func (l *Local) updateMtprotoInbound(ctx context.Context, oldIb, newIb *model.In
 		_ = l.DelInbound(ctx, oldIb)
 	}
 	if !newIb.Enable {
-		mtproto.GetManager().Remove(newIb.Id)
+		mtproto.Active().Remove(newIb.Id)
 		return nil
 	}
 	inst, ok := mtproto.InstanceFromInbound(newIb)
 	if !ok {
-		mtproto.GetManager().Remove(newIb.Id)
+		mtproto.Active().Remove(newIb.Id)
 		return nil
 	}
-	return mtproto.GetManager().Ensure(inst)
+	return mtproto.Active().Ensure(inst)
 }
 
 // updateAmneziaWGInbound mirrors updateMtprotoInbound: it skips the
@@ -273,6 +295,9 @@ func (l *Local) updateTuicInbound(ctx context.Context, oldIb, newIb *model.Inbou
 }
 
 func (l *Local) AddUser(_ context.Context, ib *model.Inbound, userMap map[string]any) error {
+	if l.tgWebProxyChanged(ib) {
+		return nil
+	}
 	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG || ib.Protocol == model.TUIC {
 		return nil
 	}
@@ -282,6 +307,9 @@ func (l *Local) AddUser(_ context.Context, ib *model.Inbound, userMap map[string
 }
 
 func (l *Local) RemoveUser(_ context.Context, ib *model.Inbound, email string) error {
+	if l.tgWebProxyChanged(ib) {
+		return nil
+	}
 	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG || ib.Protocol == model.TUIC {
 		return nil
 	}
@@ -291,6 +319,9 @@ func (l *Local) RemoveUser(_ context.Context, ib *model.Inbound, email string) e
 }
 
 func (l *Local) AddClient(ctx context.Context, ib *model.Inbound, client model.Client) error {
+	if l.tgWebProxyChanged(ib) {
+		return nil
+	}
 	if !client.Enable {
 		return nil
 	}
@@ -327,6 +358,9 @@ func (l *Local) DeleteClient(context.Context, string) error {
 }
 
 func (l *Local) UpdateUser(ctx context.Context, ib *model.Inbound, oldEmail string, payload model.Client) error {
+	if l.tgWebProxyChanged(ib) {
+		return nil
+	}
 	if oldEmail != "" {
 		if err := l.RemoveUser(ctx, ib, oldEmail); err != nil && !strings.Contains(err.Error(), "not found") {
 			return err

@@ -3211,7 +3211,34 @@ func InitDB(dbPath string) error {
 	if err := initUser(); err != nil {
 		return err
 	}
-	return runSeeders(isUsersEmpty)
+	if err := runSeeders(isUsersEmpty); err != nil {
+		return err
+	}
+	return seedMtprotoEngineExplicitLegacy(isUsersEmpty)
+}
+
+// seedMtprotoEngineExplicitLegacy pins panels that predate the telemt default to mtg; new ones keep "auto".
+func seedMtprotoEngineExplicitLegacy(isUsersEmpty bool) error {
+	const name = "MtprotoEngineExplicitLegacy"
+	var done int64
+	if err := db.Model(&model.HistoryOfSeeders{}).Where("seeder_name = ?", name).Count(&done).Error; err != nil {
+		return err
+	}
+	if done > 0 {
+		return nil
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		var stored int64
+		if err := tx.Model(&model.Setting{}).Where("key = ?", "mtprotoEngine").Count(&stored).Error; err != nil {
+			return err
+		}
+		if !isUsersEmpty && stored == 0 {
+			if err := tx.Create(&model.Setting{Key: "mtprotoEngine", Value: "legacy"}).Error; err != nil {
+				return err
+			}
+		}
+		return tx.Create(&model.HistoryOfSeeders{SeederName: name}).Error
+	})
 }
 
 func normalizeApiTokenCreatedAtSeconds() error {

@@ -702,6 +702,13 @@ export const EXAMPLES: Record<string, unknown> = {
     "secret": "aabbccddeeff00112233445566778899",
     "suspended": false
   },
+  "EngineStatus": {
+    "engine": "telemt",
+    "lastBackup": "/etc/we1ssboard/backups/telemt-switch-20261211-120000.db",
+    "telemtAvailable": true,
+    "telemtError": "",
+    "telemtVersion": "3.5.17"
+  },
   "EnrollConsumeResponse": {
     "address": "eu.example.com",
     "apiToken": "tok_…",
@@ -1001,6 +1008,9 @@ export const EXAMPLES: Record<string, unknown> = {
     "msg": "",
     "obj": null,
     "success": false
+  },
+  "MtprotoEngineSwitchRequest": {
+    "engine": "telemt"
   },
   "NewUUIDResponse": {
     "uuid": "550e8400-e29b-41d4-a716-446655440000"
@@ -1508,6 +1518,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "profilesModeOk": true,
     "profilesPath": "/etc/tproxy-server/profiles.json",
     "supported": true,
+    "telemt": null,
     "units": [
       {
         "activeState": "active",
@@ -1520,6 +1531,15 @@ export const EXAMPLES: Record<string, unknown> = {
       }
     ],
     "usesWebSocket": false
+  },
+  "RelayTelemtStatus": {
+    "active": true,
+    "error": "",
+    "hostname": "proxy.example.com",
+    "lastLog": "",
+    "noProfiles": false,
+    "port443Busy": false,
+    "running": true
   },
   "RelayTimeouts": {
     "backend_dial": "5s",

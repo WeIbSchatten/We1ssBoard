@@ -343,7 +343,11 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 		_, _ = s.cron.AddJob(cadenceXrayTraffic, job.NewXrayTrafficJob())
 	}()
 
-	// Reconcile mtproto (mtg) sidecars and scrape their traffic
+	if err := service.MigrateTelemtWebSettings(); err != nil {
+		logger.Warning("tg web proxy: move telemt web settings into an inbound:", err)
+	}
+	// Pick mtg or telemt before the first MTProto reconcile so a restart keeps the chosen engine.
+	service.MtprotoEngine().ApplyStored()
 	mtJob := job.NewMtprotoJob()
 	_, _ = s.cron.AddJob(cadenceMtproto, mtJob)
 	go mtJob.Run()
@@ -564,8 +568,9 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 	// The closures bridge into XrayService (which owns the running xray
 	// process state) without forcing the runtime package to import service.
 	runtime.SetManager(runtime.NewManager(runtime.LocalDeps{
-		APIPort:        func() int { return s.xrayService.GetXrayAPIPort() },
-		SetNeedRestart: func() { s.xrayService.SetToNeedRestart() },
+		APIPort:           func() int { return s.xrayService.GetXrayAPIPort() },
+		SetNeedRestart:    func() { s.xrayService.SetToNeedRestart() },
+		TgWebProxyChanged: service.TgWebProxyInboundChanged,
 	}))
 	runtime.GetManager().SetNodeEgressResolver(&s.settingService)
 	// Supply the master client certificate for nodes in mtls mode. Issued lazily
@@ -796,7 +801,7 @@ func (s *Server) stop(stopXray bool, stopTgBot bool) error {
 			logger.Warning("persist final TUIC traffic on shutdown failed:", err)
 			err2 = err
 		}
-		mtproto.GetManager().StopAll()
+		mtproto.Active().StopAll()
 		amneziawgnet.GetManager().StopAll()
 		amneziawgnet.GetOutboundManager().StopAll()
 	}

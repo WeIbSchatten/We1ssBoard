@@ -7,6 +7,7 @@ import { SizeFormatter, IntlUtil, ColorUtils } from '@/utils';
 import { InfinityIcon } from '@/components/ui';
 import { useDatepicker } from '@/hooks/useDatepicker';
 import type { NodeRecord } from '@/api/queries/useNodesQuery';
+import { useMtprotoEngine } from '@/api/queries/useMtprotoEngine';
 import { coerceInboundJsonField } from '@/models/dbinbound';
 
 import { RowActionsCell } from './RowActions';
@@ -58,8 +59,10 @@ export function useInboundColumns({
 }: UseInboundColumnsParams): TableColumnType<DBInboundRecord>[] {
   const { t } = useTranslation();
   const { datepicker } = useDatepicker();
+  const engine = useMtprotoEngine().data?.engine;
 
   return useMemo(() => {
+    const inert = (record: DBInboundRecord) => isInertTgWebProxy(record, engine);
     const compareText = (a: string | undefined | null, b: string | undefined | null) =>
       (a || '').localeCompare(b || '', undefined, { numeric: true, sensitivity: 'base' });
 
@@ -130,7 +133,14 @@ export function useInboundColumns({
         align: 'center',
         width: 80,
         render: (_, record) => (
-          <Switch checked={record.enable} onChange={(next) => onSwitchEnable(record, next)} />
+          <>
+            <Switch
+              checked={record.enable}
+              disabled={inert(record)}
+              onChange={(next) => onSwitchEnable(record, next)}
+            />
+            {inert(record) && <Tag>{t('pages.inbounds.tgwebproxy.telemtOnly')}</Tag>}
+          </>
         ),
       },
     ];
@@ -480,5 +490,14 @@ export function useInboundColumns({
     datepicker,
     onRowAction,
     onSwitchEnable,
+    engine,
   ]);
+}
+
+// The TG Web Proxy inbound only runs on telemt; on mtg + tproxy-server nothing serves it.
+export function isInertTgWebProxy(
+  record: { protocol: string },
+  engine: string | undefined,
+): boolean {
+  return record.protocol === 'tgwebproxy' && engine === 'legacy';
 }

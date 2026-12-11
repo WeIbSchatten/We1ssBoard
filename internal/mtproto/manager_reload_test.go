@@ -209,7 +209,7 @@ func TestEnsureHotReloadKeepsProcess(t *testing.T) {
 	if mgr.procs[1].proc != orig {
 		t.Fatal("hot reload must keep the same process")
 	}
-	if mgr.procs[1].secretsFP != rekeyed.secretsFingerprint() {
+	if mgr.procs[1].secretsFP != rekeyed.SecretsFingerprint() {
 		t.Fatal("stored secrets fingerprint must advance after a reload")
 	}
 	cfg, err := os.ReadFile(configPathForID(1))

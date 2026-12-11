@@ -31,6 +31,7 @@ import DiscordTab from './DiscordTab';
 import SubscriptionGeneralTab from './SubscriptionGeneralTab';
 import SubscriptionFormatsTab from './SubscriptionFormatsTab';
 import SubscriptionBalancersTab from './SubscriptionBalancersTab';
+import PublicSiteSection from './PublicSiteSection';
 import './SettingsPage.css';
 
 interface ApiMsg {
@@ -214,6 +215,8 @@ export default function SettingsPage({ section }: { section?: string } = {}) {
         return <SubscriptionGeneralTab allSetting={allSetting} updateSetting={updateSetting} />;
       case 'subscription-formats':
         return <SubscriptionFormatsTab allSetting={allSetting} updateSetting={updateSetting} />;
+      case 'public-site':
+        return <PublicSiteSection />;
       case 'subscription-balancers':
         return <SubscriptionBalancersTab allSetting={allSetting} updateSetting={updateSetting} />;
       default:

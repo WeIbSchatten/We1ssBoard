@@ -58,7 +58,7 @@ func (s *TgWebProxyService) Status(ctx context.Context) tgwebproxy.RelayStatus {
 }
 
 func (s *TgWebProxyService) Snapshot() (tgwebproxy.RelaySnapshot, error) {
-	return tgWebProxy().Store().Load()
+	return tgWebProxy().Snapshot(context.Background())
 }
 
 func (s *TgWebProxyService) SaveConfig(ctx context.Context, req TgWebProxyConfigRequest) (tgwebproxy.RelayApplyResult, error) {

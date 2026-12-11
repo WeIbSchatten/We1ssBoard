@@ -18,6 +18,7 @@ func TestMtprotoRoutesThroughXray(t *testing.T) {
 		"off":         {&model.Inbound{Protocol: model.MTProto, Settings: `{"routeThroughXray":false}`}, false},
 		"absent":      {&model.Inbound{Protocol: model.MTProto, Settings: `{}`}, false},
 		"non-mtproto": {&model.Inbound{Protocol: model.VLESS, Settings: `{"routeThroughXray":true}`}, false},
+		"tgwebproxy":  {&model.Inbound{Protocol: model.TgWebProxy, Settings: `{"routeThroughXray":true}`}, true},
 		"bad json":    {&model.Inbound{Protocol: model.MTProto, Settings: `{nope`}, false},
 		"nil":         {nil, false},
 	}

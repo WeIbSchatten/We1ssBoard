@@ -33,6 +33,7 @@ type SecretEntry struct {
 	AdTag       string
 	QuotaBytes  int64
 	ExpiresUnix int64
+	MaxIPs      int
 }
 
 // Instance is the desired runtime configuration of one mtproto inbound. A single
@@ -83,11 +84,11 @@ func (inst Instance) bindTo() string {
 	return fmt.Sprintf("%s:%d", listen, inst.Port)
 }
 
-// structuralFingerprint changes whenever a value outside the [secrets] section
+// StructuralFingerprint changes whenever a value outside the [secrets] section
 // of the generated TOML changes. Such a change can only be applied by
 // restarting mtg, unlike a secrets-only change, which a reload-capable mtg can
 // absorb in place.
-func (inst Instance) structuralFingerprint() string {
+func (inst Instance) StructuralFingerprint() string {
 	parts := []string{
 		inst.bindTo(),
 		strconv.FormatBool(inst.Debug),
@@ -106,15 +107,15 @@ func (inst Instance) structuralFingerprint() string {
 	return strings.Join(parts, "|")
 }
 
-// secretsFingerprint identifies the reloadable secret config regardless of
+// SecretsFingerprint identifies the reloadable secret config regardless of
 // client order, so a reordered clients array in the stored settings does not
 // read as a change. It moves whenever a client is added, removed, disabled,
 // re-keyed, re-tagged, or re-limited (quota/expiry) — all of which mtg applies
 // in place without dropping connections.
-func (inst Instance) secretsFingerprint() string {
+func (inst Instance) SecretsFingerprint() string {
 	pairs := make([]string, 0, len(inst.Secrets))
 	for _, e := range inst.Secrets {
-		pairs = append(pairs, fmt.Sprintf("%s=%s;tag=%s;q=%d;exp=%d", e.Name, e.Secret, e.AdTag, e.QuotaBytes, e.ExpiresUnix))
+		pairs = append(pairs, fmt.Sprintf("%s=%s;tag=%s;q=%d;exp=%d;ips=%d", e.Name, e.Secret, e.AdTag, e.QuotaBytes, e.ExpiresUnix, e.MaxIPs))
 	}
 	slices.Sort(pairs)
 	return strings.Join(pairs, "|")
@@ -198,6 +199,7 @@ func InstanceFromInbound(ib *model.Inbound) (Instance, bool) {
 			Enable     bool   `json:"enable"`
 			TotalGB    int64  `json:"totalGB"`
 			ExpiryTime int64  `json:"expiryTime"`
+			LimitIP    int    `json:"limitIp"`
 		} `json:"clients"`
 	}
 	if err := json.Unmarshal([]byte(settings), &parsed); err != nil {
@@ -214,6 +216,9 @@ func InstanceFromInbound(ib *model.Inbound) (Instance, bool) {
 		}
 		if c.ExpiryTime > 0 {
 			entry.ExpiresUnix = c.ExpiryTime / 1000
+		}
+		if c.LimitIP > 0 {
+			entry.MaxIPs = c.LimitIP
 		}
 		secrets = append(secrets, entry)
 	}
@@ -302,8 +307,8 @@ func ensureActionFor(running bool, curStructFP, curSecretsFP, newStructFP, newSe
 }
 
 func (m *Manager) ensureLocked(inst Instance) error {
-	structFP := inst.structuralFingerprint()
-	secFP := inst.secretsFingerprint()
+	structFP := inst.StructuralFingerprint()
+	secFP := inst.SecretsFingerprint()
 	if cur, ok := m.procs[inst.Id]; ok {
 		switch ensureActionFor(cur.proc.IsRunning(), cur.structuralFP, cur.secretsFP, structFP, secFP) {
 		case ensureNoop:

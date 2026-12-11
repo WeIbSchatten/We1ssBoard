@@ -683,6 +683,15 @@ export const DedicatedSpecSchema = z.object({
 });
 export type DedicatedSpec = z.infer<typeof DedicatedSpecSchema>;
 
+export const EngineStatusSchema = z.object({
+  engine: z.string(),
+  lastBackup: z.string(),
+  telemtAvailable: z.boolean(),
+  telemtError: z.string(),
+  telemtVersion: z.string(),
+});
+export type EngineStatus = z.infer<typeof EngineStatusSchema>;
+
 export const EnrollConsumeResponseSchema = z.object({
   address: z.string(),
   apiToken: z.string(),
@@ -865,7 +874,7 @@ export const InboundSchema = z.object({
   nodeId: z.number().int().nullable().optional(),
   originNodeGuid: z.string().optional(),
   port: z.number().int().min(0).max(65535),
-  protocol: z.enum(['vmess', 'vless', 'trojan', 'shadowsocks', 'wireguard', 'hysteria', 'http', 'mixed', 'tunnel', 'tun', 'mtproto', 'amneziawg', 'tuic', 'masque']),
+  protocol: z.enum(['vmess', 'vless', 'trojan', 'shadowsocks', 'wireguard', 'hysteria', 'http', 'mixed', 'tunnel', 'tun', 'mtproto', 'amneziawg', 'tuic', 'masque', 'tgwebproxy']),
   remark: z.string(),
   settings: z.unknown(),
   shareAddr: z.string(),
@@ -971,6 +980,11 @@ export const MsgSchema = z.object({
   success: z.boolean(),
 });
 export type Msg = z.infer<typeof MsgSchema>;
+
+export const MtprotoEngineSwitchRequestSchema = z.object({
+  engine: z.string(),
+});
+export type MtprotoEngineSwitchRequest = z.infer<typeof MtprotoEngineSwitchRequestSchema>;
 
 export const NewUUIDResponseSchema = z.object({
   uuid: z.string(),
@@ -1373,10 +1387,22 @@ export const RelayStatusSchema = z.object({
   profilesModeOk: z.boolean(),
   profilesPath: z.string(),
   supported: z.boolean(),
+  telemt: z.lazy(() => RelayTelemtStatusSchema).nullable().optional(),
   units: z.array(z.lazy(() => RelayUnitStatusSchema)),
   usesWebSocket: z.boolean(),
 });
 export type RelayStatus = z.infer<typeof RelayStatusSchema>;
+
+export const RelayTelemtStatusSchema = z.object({
+  active: z.boolean(),
+  error: z.string(),
+  hostname: z.string(),
+  lastLog: z.string(),
+  noProfiles: z.boolean(),
+  port443Busy: z.boolean(),
+  running: z.boolean(),
+});
+export type RelayTelemtStatus = z.infer<typeof RelayTelemtStatusSchema>;
 
 export const RelayTimeoutsSchema = z.object({
   backend_dial: z.string(),

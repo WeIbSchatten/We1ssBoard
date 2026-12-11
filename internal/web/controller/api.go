@@ -6,6 +6,7 @@ import (
 
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/middleware"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/panel"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/tgbot"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/session"
@@ -236,6 +237,7 @@ func (a *APIController) initRouter(g *gin.RouterGroup) {
 	NewSubBalancerController(api)
 
 	NewTgWebProxyController(api.Group("/tgWebProxy"))
+	NewMtprotoEngineController(api.Group("/mtprotoEngine"), service.MtprotoEngine())
 
 	// Extra routes
 	api.POST("/backuptotgbot", a.BackuptoTgbot)

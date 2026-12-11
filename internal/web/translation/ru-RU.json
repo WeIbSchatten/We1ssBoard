@@ -919,7 +919,20 @@
         "peerNumber": "Peer {n}",
         "peerNumberConfig": "Конфиг Peer {n}"
       },
-      "sniffingDestOverride": "Переопределение назначения"
+      "sniffingDestOverride": "Переопределение назначения",
+      "tgwebproxy": {
+        "hint": "Этот web-proxy обслуживает telemt за TLS панели на порту 443; посторонние видят публичный сайт. Клиенты, подключённые к входящему, получают свой профиль и ссылку.",
+        "hostname": "Публичное имя",
+        "publicIp": "Публичный IP",
+        "certFile": "Файл сертификата (fullchain)",
+        "keyFile": "Файл закрытого ключа",
+        "carrier": "Транспорт",
+        "carrierHttps": "HTTPS (работает на iOS)",
+        "carrierAuto": "Автоматически",
+        "baseProfile": "Базовый профиль",
+        "baseProfileHint": "Личный профиль каждого подключённого клиента копирует транспорт и лимиты этого профиля. Если не выбран, панель создаст профиль default.",
+        "telemtOnly": "работает только на telemt"
+      }
     },
     "clients": {
       "tabBasics": "Основные",
@@ -2080,7 +2093,8 @@
       "exactActiveConnection": "Точное активное подключение",
       "exactActiveConnectionDesc": "Держит access-лог Xray включённым, чтобы страница «Клиенты» точно показывала, через какое входящее подключён клиент. Xray записывает туда каждое соединение, включая адрес назначения. Лог лежит в папке логов панели, обрезается на 64 МБ и очищается раз в сутки. При переключении Xray перезапускается.",
       "portalEnabled": "Личный кабинет клиентов",
-      "portalEnabledDesc": "Клиенты входят на сервере подписки по паролю или LDAP, скрывают ненужные ключи и входят в We1ssConnect. При выключении все сессии завершаются."
+      "portalEnabledDesc": "Клиенты входят на сервере подписки по паролю или LDAP, скрывают ненужные ключи и входят в We1ssConnect. При выключении все сессии завершаются.",
+      "publicSite": "Публичный сайт"
     },
     "xray": {
       "importRules": "Импорт правил",
@@ -2754,7 +2768,6 @@
         "profiles": "Профили",
         "config": "Конфигурация релея",
         "logs": "Журналы",
-        "publicSite": "Public site",
         "users": "Пользователи"
       },
       "yes": "Да",
@@ -2950,6 +2963,32 @@
         "pickProfile": "Сначала выберите профиль для привязки",
         "noProfiles": "На этом релее пока нет профилей",
         "noRelays": "Ни на этой панели, ни на узлах релей пока не установлен"
+      },
+      "engine": {
+        "title": "Движок MTProto и web-proxy",
+        "current": "Текущий движок",
+        "legacy": "mtg-multi + tproxy-server",
+        "telemt": "telemt (встроенный)",
+        "version": "telemt {version}",
+        "unavailable": "telemt не может работать на этом сервере: {error}",
+        "backup": "Бэкап базы: {path}",
+        "switchToTelemt": "Перейти на telemt",
+        "switchToLegacy": "Вернуть mtg-multi + tproxy-server",
+        "confirmTitle": "Сменить движок?",
+        "confirmTelemt": "Панель сначала сделает бэкап базы, затем остановит mtg-multi и службы tproxy-server и запустит telemt. Клиенты MTProto и web-proxy переподключатся сами.",
+        "confirmLegacy": "telemt остановится, а mtg-multi и службы tproxy-server, которые работали раньше, запустятся снова. Клиенты переподключатся сами."
+      },
+      "telemt": {
+        "statusTitle": "Web-proxy на telemt",
+        "state": "Состояние",
+        "running": "Работает",
+        "stopped": "Остановлен",
+        "portBusy": "Порт 443 уже занят: web-proxy не может запуститься.",
+        "hostname": "Публичное имя",
+        "waiting": "Ждёт профиль",
+        "noProfiles": "Web-proxy запустится, когда появится профиль. Добавьте профиль на вкладке «Профили».",
+        "openInbound": "Открыть входящий web-proxy",
+        "createInbound": "Создать входящий web-proxy"
       }
     }
   },

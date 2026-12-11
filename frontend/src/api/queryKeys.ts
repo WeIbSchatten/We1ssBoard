@@ -19,6 +19,7 @@ export const keys = {
     publicSite: () => ['tgWebProxy', 'publicSite'] as const,
     bindings: () => ['tgWebProxy', 'bindings'] as const,
     logs: (unit: string, lines: number) => ['tgWebProxy', 'logs', unit, lines] as const,
+    engine: () => ['tgWebProxy', 'engine'] as const,
   },
   hosts: {
     root: () => ['hosts'] as const,

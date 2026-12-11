@@ -10,6 +10,10 @@ import {
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
 import type { MtprotoClient, MtprotoInboundSettings } from '@/schemas/protocols/inbound/mtproto';
+import {
+  TgWebProxyInboundSettingsSchema,
+  type TgWebProxyInboundSettings,
+} from '@/schemas/protocols/inbound/tgwebproxy';
 import type {
   ShadowsocksClient,
   ShadowsocksInboundSettings,
@@ -384,7 +388,8 @@ export type AnyInboundSettings =
   | MtprotoInboundSettings
   | AmneziawgInboundSettings
   | TuicInboundSettings
-  | MasqueInboundSettings;
+  | MasqueInboundSettings
+  | TgWebProxyInboundSettings;
 
 export function createDefaultInboundSettings(protocol: string): AnyInboundSettings | null {
   switch (protocol) {
@@ -416,6 +421,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultTuicInboundSettings();
     case 'masque':
       return createDefaultMasqueInboundSettings();
+    case 'tgwebproxy':
+      return TgWebProxyInboundSettingsSchema.parse({});
     default:
       return null;
   }
