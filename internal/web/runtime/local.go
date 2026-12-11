@@ -54,7 +54,7 @@ func (l *Local) AddInbound(_ context.Context, ib *model.Inbound) error {
 		if !ok {
 			return nil
 		}
-		return mtproto.GetManager().Ensure(inst)
+		return mtproto.Active().Ensure(inst)
 	}
 	if ib.Protocol == model.AmneziaWG {
 		inst, ok := amneziawg.InstanceFromInbound(ib)
@@ -107,7 +107,7 @@ func (l *Local) AddInbound(_ context.Context, ib *model.Inbound) error {
 
 func (l *Local) DelInbound(_ context.Context, ib *model.Inbound) error {
 	if ib.Protocol == model.MTProto {
-		mtproto.GetManager().Remove(ib.Id)
+		mtproto.Active().Remove(ib.Id)
 		return nil
 	}
 	if ib.Protocol == model.AmneziaWG {
@@ -157,7 +157,7 @@ func (l *Local) UpdateInbound(ctx context.Context, oldIb, newIb *model.Inbound) 
 // different protocol.
 func (l *Local) updateMtprotoInbound(ctx context.Context, oldIb, newIb *model.Inbound) error {
 	if oldIb.Protocol == model.MTProto && newIb.Protocol != model.MTProto {
-		mtproto.GetManager().Remove(oldIb.Id)
+		mtproto.Active().Remove(oldIb.Id)
 		if !newIb.Enable {
 			return nil
 		}
@@ -167,15 +167,15 @@ func (l *Local) updateMtprotoInbound(ctx context.Context, oldIb, newIb *model.In
 		_ = l.DelInbound(ctx, oldIb)
 	}
 	if !newIb.Enable {
-		mtproto.GetManager().Remove(newIb.Id)
+		mtproto.Active().Remove(newIb.Id)
 		return nil
 	}
 	inst, ok := mtproto.InstanceFromInbound(newIb)
 	if !ok {
-		mtproto.GetManager().Remove(newIb.Id)
+		mtproto.Active().Remove(newIb.Id)
 		return nil
 	}
-	return mtproto.GetManager().Ensure(inst)
+	return mtproto.Active().Ensure(inst)
 }
 
 // updateAmneziaWGInbound mirrors updateMtprotoInbound: it skips the

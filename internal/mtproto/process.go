@@ -113,6 +113,8 @@ type Process struct {
 	cmd             *exec.Cmd
 	done            chan struct{}
 	configPath      string
+	binary          string
+	args            []string
 	logWriter       *procLogWriter
 	exitErr         error
 	intentionalStop atomic.Bool
@@ -124,6 +126,14 @@ func newProcess(configPath, label string) *Process {
 		logWriter:  &procLogWriter{label: label},
 	}
 }
+
+// NewCommandProcess supervises another sidecar binary (telemt) with the same lifecycle as mtg.
+func NewCommandProcess(binary string, args []string, label string) *Process {
+	return &Process{binary: binary, args: args, logWriter: &procLogWriter{label: label}}
+}
+
+// LastLine exposes the sidecar's last log line for status pages.
+func (p *Process) LastLine() string { return p.logWriter.LastLine() }
 
 // IsRunning reports whether the mtg process is currently running.
 func (p *Process) IsRunning() bool {
@@ -162,7 +172,11 @@ func (p *Process) Start() error {
 	if p.IsRunning() {
 		return errors.New("mtg is already running")
 	}
-	cmd := exec.CommandContext(context.Background(), GetBinaryPath(), "run", p.configPath)
+	binary, args := GetBinaryPath(), []string{"run", p.configPath}
+	if p.binary != "" {
+		binary, args = p.binary, p.args
+	}
+	cmd := exec.CommandContext(context.Background(), binary, args...)
 	cmd.Stdout = p.logWriter
 	cmd.Stderr = p.logWriter
 	done := make(chan struct{})

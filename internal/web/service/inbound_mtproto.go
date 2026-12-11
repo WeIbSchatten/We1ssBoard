@@ -101,7 +101,7 @@ func (s *InboundService) resetMtprotoClientQuota(email string) {
 // resetMtprotoClientQuotas zeroes the sidecar's own quota counter for each local
 // MTProto client in emails, or it keeps blocking a client the panel just reset.
 func (s *InboundService) resetMtprotoClientQuotas(emails []string) {
-	mgr := mtproto.GetManager()
+	mgr := mtproto.Active()
 	if !mgr.HasRunning() || len(emails) == 0 {
 		return
 	}
@@ -139,7 +139,7 @@ func (s *InboundService) resetMtprotoClientQuotas(emails []string) {
 }
 
 func (s *InboundService) resetAllMtprotoQuotas() {
-	mgr := mtproto.GetManager()
+	mgr := mtproto.Active()
 	if !mgr.HasRunning() {
 		return
 	}

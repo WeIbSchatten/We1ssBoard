@@ -33,10 +33,11 @@ type User struct {
 	Enabled     bool
 }
 
-// Octets are per-user byte counters: Up is from the client, Down is to the client.
+// Octets are per-user counters: Up is from the client, Down is to the client.
 type Octets struct {
-	Up   int64
-	Down int64
+	Up          int64
+	Down        int64
+	Connections int64
 }
 
 type apiError struct {
@@ -166,7 +167,8 @@ func (c *Client) UserOctets(ctx context.Context, metricsURL string) (map[string]
 		line := scanner.Text()
 		up := strings.HasPrefix(line, `telemt_user_octets_from_client_total{user="`)
 		down := strings.HasPrefix(line, `telemt_user_octets_to_client_total{user="`)
-		if !up && !down {
+		conns := strings.HasPrefix(line, `telemt_user_connections_current{user="`)
+		if !up && !down && !conns {
 			continue
 		}
 		start := strings.Index(line, `"`) + 1
@@ -180,10 +182,13 @@ func (c *Client) UserOctets(ctx context.Context, metricsURL string) (map[string]
 			continue
 		}
 		o := out[name]
-		if up {
+		switch {
+		case up:
 			o.Up = value
-		} else {
+		case down:
 			o.Down = value
+		default:
+			o.Connections = value
 		}
 		out[name] = o
 	}

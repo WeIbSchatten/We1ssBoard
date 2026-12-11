@@ -110,7 +110,7 @@ telemt_uptime_seconds 12
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]Octets{"alice": {Up: 100, Down: 2500}, "a_x-bd39e6fe": {Up: 7}}
+	want := map[string]Octets{"alice": {Up: 100, Down: 2500, Connections: 3}, "a_x-bd39e6fe": {Up: 7}}
 	if len(got) != len(want) || got["alice"] != want["alice"] || got["a_x-bd39e6fe"] != want["a_x-bd39e6fe"] {
 		t.Fatalf("UserOctets = %+v, want %+v", got, want)
 	}

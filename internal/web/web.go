@@ -796,7 +796,7 @@ func (s *Server) stop(stopXray bool, stopTgBot bool) error {
 			logger.Warning("persist final TUIC traffic on shutdown failed:", err)
 			err2 = err
 		}
-		mtproto.GetManager().StopAll()
+		mtproto.Active().StopAll()
 		amneziawgnet.GetManager().StopAll()
 		amneziawgnet.GetOutboundManager().StopAll()
 	}

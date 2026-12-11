@@ -38,7 +38,7 @@ func (j *MtprotoJob) Run() {
 		}
 	}
 
-	mgr := mtproto.GetManager()
+	mgr := mtproto.Active()
 	mgr.Reconcile(desired)
 
 	deltas, onlineEmails := mgr.CollectTraffic()

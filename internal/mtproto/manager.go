@@ -84,11 +84,11 @@ func (inst Instance) bindTo() string {
 	return fmt.Sprintf("%s:%d", listen, inst.Port)
 }
 
-// structuralFingerprint changes whenever a value outside the [secrets] section
+// StructuralFingerprint changes whenever a value outside the [secrets] section
 // of the generated TOML changes. Such a change can only be applied by
 // restarting mtg, unlike a secrets-only change, which a reload-capable mtg can
 // absorb in place.
-func (inst Instance) structuralFingerprint() string {
+func (inst Instance) StructuralFingerprint() string {
 	parts := []string{
 		inst.bindTo(),
 		strconv.FormatBool(inst.Debug),
@@ -107,12 +107,12 @@ func (inst Instance) structuralFingerprint() string {
 	return strings.Join(parts, "|")
 }
 
-// secretsFingerprint identifies the reloadable secret config regardless of
+// SecretsFingerprint identifies the reloadable secret config regardless of
 // client order, so a reordered clients array in the stored settings does not
 // read as a change. It moves whenever a client is added, removed, disabled,
 // re-keyed, re-tagged, or re-limited (quota/expiry) — all of which mtg applies
 // in place without dropping connections.
-func (inst Instance) secretsFingerprint() string {
+func (inst Instance) SecretsFingerprint() string {
 	pairs := make([]string, 0, len(inst.Secrets))
 	for _, e := range inst.Secrets {
 		pairs = append(pairs, fmt.Sprintf("%s=%s;tag=%s;q=%d;exp=%d;ips=%d", e.Name, e.Secret, e.AdTag, e.QuotaBytes, e.ExpiresUnix, e.MaxIPs))
@@ -307,8 +307,8 @@ func ensureActionFor(running bool, curStructFP, curSecretsFP, newStructFP, newSe
 }
 
 func (m *Manager) ensureLocked(inst Instance) error {
-	structFP := inst.structuralFingerprint()
-	secFP := inst.secretsFingerprint()
+	structFP := inst.StructuralFingerprint()
+	secFP := inst.SecretsFingerprint()
 	if cur, ok := m.procs[inst.Id]; ok {
 		switch ensureActionFor(cur.proc.IsRunning(), cur.structuralFP, cur.secretsFP, structFP, secFP) {
 		case ensureNoop:
