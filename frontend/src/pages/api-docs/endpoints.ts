@@ -3357,21 +3357,6 @@ export const sections: readonly Section[] = [
         body: '{\n  "specs": [\n    {\n      "email": "alice",\n      "base": "default",\n      "secret": "aabbccddeeff00112233445566778899",\n      "backend": "127.0.0.1:31234"\n    }\n  ]\n}',
         responseSchema: 'RelayApplyResult',
       },
-      {
-        method: 'GET',
-        path: '/panel/api/tgWebProxy/telemt',
-        summary:
-          'Web-proxy settings used only by the telemt engine: public hostname and IP, certificate files for the panel TLS frontend on 443, carrier and the outbound to route through.',
-        responseSchema: 'TgWebProxyTelemtSettings',
-      },
-      {
-        method: 'POST',
-        path: '/panel/api/tgWebProxy/telemt',
-        summary:
-          'Save the telemt web-proxy settings. Setting an outbound allocates a loopback SOCKS bridge in Xray; when telemt is the active engine the web-proxy is restarted with the new settings.',
-        body: '{\n  "hostname": "proxy.example.com",\n  "publicIp": "203.0.113.5",\n  "certFile": "/root/cert/proxy.example.com/fullchain.pem",\n  "keyFile": "/root/cert/proxy.example.com/privkey.pem",\n  "carrier": "https",\n  "routeOutbound": "warp"\n}',
-        responseSchema: 'TgWebProxyTelemtSettings',
-      },
     ],
   },
 

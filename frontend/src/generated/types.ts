@@ -1463,16 +1463,6 @@ export interface TgWebProxySyncDedicatedRequest {
   specs: DedicatedSpec[];
 }
 
-export interface TgWebProxyTelemtSettings {
-  carrier: string;
-  certFile: string;
-  hostname: string;
-  keyFile: string;
-  publicIp: string;
-  routeOutbound: string;
-  socksPort: number;
-}
-
 export interface TgWebProxyUnbindRequest {
   email: string;
 }

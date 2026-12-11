@@ -14,6 +14,8 @@ var ErrNotNeededWithTelemt = errors.New("TG Web Proxy runs on the bundled telemt
 
 // TelemtSettings are the panel settings the telemt web-proxy needs beyond its profiles.
 type TelemtSettings struct {
+	Enabled   bool
+	Tag       string
 	Hostname  string
 	PublicIP  string
 	CertFile  string
@@ -72,7 +74,7 @@ func (m *Manager) activeStore(ctx context.Context) (*Store, error) {
 	}
 	settings := TelemtSettingsSource()
 	if settings.Hostname == "" {
-		return nil, errors.New("set the web-proxy hostname in the telemt settings first")
+		return nil, errors.New("create the TG Web Proxy inbound first")
 	}
 	cfg := NewRelayConfig()
 	cfg.PublicHostname = settings.Hostname
@@ -95,6 +97,10 @@ func (m *Manager) activeStore(ctx context.Context) (*Store, error) {
 
 // ApplyTelemt (re)starts the telemt web-proxy from the current profiles and settings.
 func (m *Manager) ApplyTelemt(ctx context.Context) error {
+	if !TelemtSettingsSource().Enabled {
+		m.StopTelemt()
+		return nil
+	}
 	store, err := m.activeStore(ctx)
 	if err != nil {
 		return err

@@ -14,7 +14,6 @@ import PublicSiteTab from './PublicSiteTab';
 import LogsTab from './LogsTab';
 import EngineCard from './EngineCard';
 import TelemtOverview from './TelemtOverview';
-import TelemtSettingsTab from './TelemtSettingsTab';
 import './TgWebProxyPage.css';
 
 export default function TgWebProxyPage() {
@@ -94,11 +93,6 @@ export default function TgWebProxyPage() {
                             modal={modal}
                           />
                         ),
-                      },
-                      {
-                        key: 'telemt',
-                        label: t('pages.tgWebProxy.tabs.telemt'),
-                        children: <TelemtSettingsTab />,
                       },
                       {
                         key: 'publicSite',

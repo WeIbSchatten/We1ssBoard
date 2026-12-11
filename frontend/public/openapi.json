@@ -3515,7 +3515,8 @@
               "mtproto",
               "amneziawg",
               "tuic",
-              "masque"
+              "masque",
+              "tgwebproxy"
             ],
             "example": "vless",
             "type": "string"
@@ -6327,49 +6328,6 @@
         },
         "required": [
           "specs"
-        ],
-        "type": "object"
-      },
-      "TgWebProxyTelemtSettings": {
-        "description": "TgWebProxyTelemtSettings is the web-proxy configuration that only the telemt engine uses.",
-        "properties": {
-          "carrier": {
-            "example": "https",
-            "type": "string"
-          },
-          "certFile": {
-            "example": "/root/cert/proxy.example.com/fullchain.pem",
-            "type": "string"
-          },
-          "hostname": {
-            "example": "proxy.example.com",
-            "type": "string"
-          },
-          "keyFile": {
-            "example": "/root/cert/proxy.example.com/privkey.pem",
-            "type": "string"
-          },
-          "publicIp": {
-            "example": "203.0.113.5",
-            "type": "string"
-          },
-          "routeOutbound": {
-            "example": "warp",
-            "type": "string"
-          },
-          "socksPort": {
-            "example": 31777,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "carrier",
-          "certFile",
-          "hostname",
-          "keyFile",
-          "publicIp",
-          "routeOutbound",
-          "socksPort"
         ],
         "type": "object"
       },
@@ -20991,110 +20949,6 @@
                     "caddyWarning": "",
                     "restartError": "",
                     "restarted": true
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/panel/api/tgWebProxy/telemt": {
-      "get": {
-        "tags": [
-          "Telegram WEB Proxy"
-        ],
-        "summary": "Web-proxy settings used only by the telemt engine: public hostname and IP, certificate files for the panel TLS frontend on 443, carrier and the outbound to route through.",
-        "operationId": "get_panel_api_tgWebProxy_telemt",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    },
-                    "msg": {
-                      "type": "string"
-                    },
-                    "obj": {
-                      "$ref": "#/components/schemas/TgWebProxyTelemtSettings"
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "obj": {
-                    "carrier": "https",
-                    "certFile": "/root/cert/proxy.example.com/fullchain.pem",
-                    "hostname": "proxy.example.com",
-                    "keyFile": "/root/cert/proxy.example.com/privkey.pem",
-                    "publicIp": "203.0.113.5",
-                    "routeOutbound": "warp",
-                    "socksPort": 31777
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Telegram WEB Proxy"
-        ],
-        "summary": "Save the telemt web-proxy settings. Setting an outbound allocates a loopback SOCKS bridge in Xray; when telemt is the active engine the web-proxy is restarted with the new settings.",
-        "operationId": "post_panel_api_tgWebProxy_telemt",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {
-                "hostname": "proxy.example.com",
-                "publicIp": "203.0.113.5",
-                "certFile": "/root/cert/proxy.example.com/fullchain.pem",
-                "keyFile": "/root/cert/proxy.example.com/privkey.pem",
-                "carrier": "https",
-                "routeOutbound": "warp"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    },
-                    "msg": {
-                      "type": "string"
-                    },
-                    "obj": {
-                      "$ref": "#/components/schemas/TgWebProxyTelemtSettings"
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "obj": {
-                    "carrier": "https",
-                    "certFile": "/root/cert/proxy.example.com/fullchain.pem",
-                    "hostname": "proxy.example.com",
-                    "keyFile": "/root/cert/proxy.example.com/privkey.pem",
-                    "publicIp": "203.0.113.5",
-                    "routeOutbound": "warp",
-                    "socksPort": 31777
                   }
                 }
               }

@@ -2,6 +2,7 @@ package service
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -72,4 +73,17 @@ func validateTgWebProxyInbound(db *gorm.DB, ib *model.Inbound) error {
 		return common.NewError("certificate and key files are required")
 	}
 	return nil
+}
+
+// localTgWebProxyInbound returns this panel's TG Web Proxy inbound, or nil when there is none.
+func localTgWebProxyInbound(db *gorm.DB) (*model.Inbound, error) {
+	var ib model.Inbound
+	err := db.Where("protocol = ? AND node_id IS NULL", model.TgWebProxy).First(&ib).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &ib, nil
 }

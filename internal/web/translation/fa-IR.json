@@ -2755,8 +2755,7 @@
         "config": "Relay config",
         "logs": "Logs",
         "publicSite": "Public site",
-        "users": "کاربران",
-        "telemt": "telemt settings"
+        "users": "کاربران"
       },
       "yes": "Yes",
       "no": "No",
@@ -2972,18 +2971,7 @@
         "running": "Running",
         "stopped": "Stopped",
         "portBusy": "Port 443 is already in use: the web-proxy cannot start.",
-        "hint": "Telegram Desktop requires port 443. The panel accepts TLS with these certificate files and passes requests to telemt; anyone else sees the public site.",
         "hostname": "Public hostname",
-        "publicIp": "Public IP",
-        "certFile": "Certificate file (fullchain)",
-        "keyFile": "Private key file",
-        "carrier": "Transport",
-        "carrierHttps": "HTTPS (works on iOS)",
-        "carrierAuto": "Automatic",
-        "routeOutbound": "Route through outbound",
-        "routeDirect": "Direct",
-        "save": "Save",
-        "saved": "telemt web-proxy settings saved",
         "waiting": "Waiting for a profile",
         "noProfiles": "The web-proxy starts once it has a profile. Add a profile on the Profiles tab."
       }

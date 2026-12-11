@@ -874,7 +874,7 @@ export const InboundSchema = z.object({
   nodeId: z.number().int().nullable().optional(),
   originNodeGuid: z.string().optional(),
   port: z.number().int().min(0).max(65535),
-  protocol: z.enum(['vmess', 'vless', 'trojan', 'shadowsocks', 'wireguard', 'hysteria', 'http', 'mixed', 'tunnel', 'tun', 'mtproto', 'amneziawg', 'tuic', 'masque']),
+  protocol: z.enum(['vmess', 'vless', 'trojan', 'shadowsocks', 'wireguard', 'hysteria', 'http', 'mixed', 'tunnel', 'tun', 'mtproto', 'amneziawg', 'tuic', 'masque', 'tgwebproxy']),
   remark: z.string(),
   settings: z.unknown(),
   shareAddr: z.string(),
@@ -1575,17 +1575,6 @@ export const TgWebProxySyncDedicatedRequestSchema = z.object({
   specs: z.array(z.lazy(() => DedicatedSpecSchema)),
 });
 export type TgWebProxySyncDedicatedRequest = z.infer<typeof TgWebProxySyncDedicatedRequestSchema>;
-
-export const TgWebProxyTelemtSettingsSchema = z.object({
-  carrier: z.string(),
-  certFile: z.string(),
-  hostname: z.string(),
-  keyFile: z.string(),
-  publicIp: z.string(),
-  routeOutbound: z.string(),
-  socksPort: z.number().int(),
-});
-export type TgWebProxyTelemtSettings = z.infer<typeof TgWebProxyTelemtSettingsSchema>;
 
 export const TgWebProxyUnbindRequestSchema = z.object({
   email: z.string(),

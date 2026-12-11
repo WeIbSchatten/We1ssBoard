@@ -135,7 +135,6 @@ func run(root, outDir string) error {
 				"TgWebProxyUnbindRequest",
 				"EngineStatus",
 				"MtprotoEngineSwitchRequest",
-				"TgWebProxyTelemtSettings",
 			),
 		},
 		{

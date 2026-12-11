@@ -23,7 +23,7 @@ func newTelemtRig(t *testing.T) *telemtRig {
 	stopTelemtWeb = func() {}
 	TelemtStateDir = filepath.Join(dir, "telemt")
 	TelemtSettingsSource = func() TelemtSettings {
-		return TelemtSettings{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", CertFile: "/c", KeyFile: "/k", Carrier: "https", SocksPort: 31777}
+		return TelemtSettings{Enabled: true, Hostname: "proxy.example.com", PublicIP: "203.0.113.5", CertFile: "/c", KeyFile: "/k", Carrier: "https", SocksPort: 31777}
 	}
 	applyTelemtWeb = func(in telemt.WebInput, _ telemt.FrontendConfig) error {
 		r.applied = append(r.applied, in)
@@ -124,5 +124,22 @@ func TestSnapshotFollowsTheActiveEngine(t *testing.T) {
 	snap, err = r.m.Snapshot(context.Background())
 	if err != nil || len(snap.Profiles) != 0 {
 		t.Fatalf("legacy snapshot = %+v, %v; want the untouched legacy store", snap, err)
+	}
+}
+
+// Switching the inbound off in the list must take the web-proxy and its public site down.
+func TestDisabledInboundStopsWebProxy(t *testing.T) {
+	r := newTelemtRig(t)
+	if _, err := r.m.AddProfile(context.Background(), RelayProfile{Name: "default", Secret: plainSecret, Backend: "127.0.0.1:2398"}); err != nil {
+		t.Fatal(err)
+	}
+	stops := 0
+	stopTelemtWeb = func() { stops++ }
+	TelemtSettingsSource = func() TelemtSettings { return TelemtSettings{Enabled: false, Hostname: "proxy.example.com"} }
+	if err := r.m.ApplyTelemt(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.applied) != 1 || stops != 1 {
+		t.Fatalf("after disabling: applied %d (want still 1), stopped %d (want 1)", len(r.applied), stops)
 	}
 }

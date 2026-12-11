@@ -54,21 +54,6 @@ func (a *TgWebProxyController) initRouter(g *gin.RouterGroup) {
 	g.POST("/bindings/bindMany", a.bindClients)
 	g.POST("/bindings/unbind", a.unbindClient)
 	g.POST("/syncDedicated", a.syncDedicated)
-	g.GET("/telemt", a.getTelemt)
-	g.POST("/telemt", a.saveTelemt)
-}
-
-func (a *TgWebProxyController) getTelemt(c *gin.Context) {
-	jsonObj(c, service.LoadTgWebProxyTelemtSettings(), nil)
-}
-
-func (a *TgWebProxyController) saveTelemt(c *gin.Context) {
-	req, ok := middleware.BindJSONAndValidate[service.TgWebProxyTelemtSettings](c)
-	if !ok {
-		return
-	}
-	saved, err := service.SaveTgWebProxyTelemtSettings(*req)
-	jsonObj(c, saved, err)
 }
 
 func (a *TgWebProxyController) syncDedicated(c *gin.Context) {

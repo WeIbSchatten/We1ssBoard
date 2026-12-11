@@ -3489,7 +3489,8 @@ export const SCHEMAS: Record<string, unknown> = {
           "mtproto",
           "amneziawg",
           "tuic",
-          "masque"
+          "masque",
+          "tgwebproxy"
         ],
         "example": "vless",
         "type": "string"
@@ -6301,49 +6302,6 @@ export const SCHEMAS: Record<string, unknown> = {
     },
     "required": [
       "specs"
-    ],
-    "type": "object"
-  },
-  "TgWebProxyTelemtSettings": {
-    "description": "TgWebProxyTelemtSettings is the web-proxy configuration that only the telemt engine uses.",
-    "properties": {
-      "carrier": {
-        "example": "https",
-        "type": "string"
-      },
-      "certFile": {
-        "example": "/root/cert/proxy.example.com/fullchain.pem",
-        "type": "string"
-      },
-      "hostname": {
-        "example": "proxy.example.com",
-        "type": "string"
-      },
-      "keyFile": {
-        "example": "/root/cert/proxy.example.com/privkey.pem",
-        "type": "string"
-      },
-      "publicIp": {
-        "example": "203.0.113.5",
-        "type": "string"
-      },
-      "routeOutbound": {
-        "example": "warp",
-        "type": "string"
-      },
-      "socksPort": {
-        "example": 31777,
-        "type": "integer"
-      }
-    },
-    "required": [
-      "carrier",
-      "certFile",
-      "hostname",
-      "keyFile",
-      "publicIp",
-      "routeOutbound",
-      "socksPort"
     ],
     "type": "object"
   },

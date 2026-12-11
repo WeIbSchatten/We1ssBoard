@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { keys } from '@/api/queryKeys';
-import { EngineStatusSchema, TgWebProxyTelemtSettingsSchema } from '@/generated/zod';
-import type { EngineStatus, TgWebProxyTelemtSettings } from '@/generated/types';
+import { EngineStatusSchema } from '@/generated/zod';
+import type { EngineStatus } from '@/generated/types';
 import { HttpUtil } from '@/utils';
 import { parseMsg } from '@/utils/zodValidate';
 
@@ -29,33 +29,6 @@ export function useSwitchMtprotoEngine() {
     onSuccess: (msg) => {
       if (msg?.success && msg.obj) queryClient.setQueryData(keys.tgWebProxy.engine(), msg.obj);
       void queryClient.invalidateQueries({ queryKey: keys.tgWebProxy.root() });
-    },
-  });
-}
-
-async function fetchTelemtSettings(): Promise<TgWebProxyTelemtSettings> {
-  const msg = await HttpUtil.get('/panel/api/tgWebProxy/telemt', undefined, { silent: true });
-  if (!msg?.success) throw new Error(msg?.msg || 'Failed to fetch telemt web-proxy settings');
-  const validated = parseMsg(msg, TgWebProxyTelemtSettingsSchema, 'tgWebProxy/telemt');
-  if (!validated.obj) throw new Error('Empty telemt web-proxy settings');
-  return validated.obj;
-}
-
-export function useTelemtSettings() {
-  return useQuery({ queryKey: keys.tgWebProxy.telemt(), queryFn: fetchTelemtSettings });
-}
-
-export function useSaveTelemtSettings() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (settings: TgWebProxyTelemtSettings) =>
-      HttpUtil.post<TgWebProxyTelemtSettings>(
-        '/panel/api/tgWebProxy/telemt',
-        settings,
-        JSON_HEADERS,
-      ),
-    onSuccess: (msg) => {
-      if (msg?.success) void queryClient.invalidateQueries({ queryKey: keys.tgWebProxy.root() });
     },
   });
 }

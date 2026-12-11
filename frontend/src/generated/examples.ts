@@ -1753,15 +1753,6 @@ export const EXAMPLES: Record<string, unknown> = {
       }
     ]
   },
-  "TgWebProxyTelemtSettings": {
-    "carrier": "https",
-    "certFile": "/root/cert/proxy.example.com/fullchain.pem",
-    "hostname": "proxy.example.com",
-    "keyFile": "/root/cert/proxy.example.com/privkey.pem",
-    "publicIp": "203.0.113.5",
-    "routeOutbound": "warp",
-    "socksPort": 31777
-  },
   "TgWebProxyUnbindRequest": {
     "email": "alice"
   },

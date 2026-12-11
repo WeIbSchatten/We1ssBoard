@@ -48,16 +48,6 @@ function mockPage(status: unknown) {
         telemtVersion: '3.5.17',
         lastBackup: '',
       });
-    if (url.endsWith('/tgWebProxy/telemt'))
-      return new Msg(true, '', {
-        hostname: 'proxy.example.com',
-        publicIp: '',
-        certFile: '',
-        keyFile: '',
-        carrier: 'https',
-        routeOutbound: '',
-        socksPort: 0,
-      });
     return new Msg(true, '', {
       config: {},
       configExists: true,
@@ -71,7 +61,8 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('TG Web Proxy page on telemt', () => {
   // telemt ships with the panel: offering to install tproxy-server there would undo the switch.
-  it('shows the telemt settings and no install controls when telemt is active', async () => {
+  // Web-proxy setup lives in its inbound now; the page keeps profiles, links and the engine switch.
+  it('shows the telemt overview without settings or install controls when telemt is active', async () => {
     mockPage({
       ...baseStatus,
       telemt: {
@@ -85,8 +76,8 @@ describe('TG Web Proxy page on telemt', () => {
       },
     });
     renderWithProviders(<TgWebProxyPage />);
-    expect(await screen.findByRole('tab', { name: 'telemt settings' })).toBeTruthy();
-    expect(screen.getByText(/Port 443 is already in use/)).toBeTruthy();
+    expect(await screen.findByText(/Port 443 is already in use/)).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'telemt settings' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Install/ })).toBeNull();
   });
 
