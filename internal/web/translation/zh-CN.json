@@ -919,7 +919,20 @@
         "peerNumberConfig": "Peer {n} 配置"
       },
       "sniffingDestOverride": "目标覆盖",
-      "advancedTitle": "高级设置"
+      "advancedTitle": "高级设置",
+      "tgwebproxy": {
+        "hint": "telemt serves this web-proxy behind the panel's TLS on port 443; anyone else sees the public site. Clients attached here get their own profile and link.",
+        "hostname": "Public hostname",
+        "publicIp": "Public IP",
+        "certFile": "Certificate file (fullchain)",
+        "keyFile": "Private key file",
+        "carrier": "Transport",
+        "carrierHttps": "HTTPS (works on iOS)",
+        "carrierAuto": "Automatic",
+        "baseProfile": "Base profile",
+        "baseProfileHint": "Each attached client's own profile copies the transport and limits of this profile. Left empty, the panel creates one named default.",
+        "telemtOnly": "works only on telemt"
+      }
     },
     "clients": {
       "tabBasics": "基本",

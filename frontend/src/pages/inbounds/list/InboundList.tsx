@@ -32,7 +32,8 @@ import { activateOnKey } from '@/utils/a11y';
 import { buildRowActionsMenu } from './RowActions';
 import { useColumnVisibility } from '@/components/table/ColumnPicker';
 import { useElementWidth } from '@/hooks/useElementWidth';
-import { useInboundColumns } from './useInboundColumns';
+import { isInertTgWebProxy, useInboundColumns } from './useInboundColumns';
+import { useMtprotoEngine } from '@/api/queries/useMtprotoEngine';
 import { buildHostRemarksByInboundId, formatHostRemarksLabel } from './helpers';
 import InboundStatsModal from './InboundStatsModal';
 import type { DBInboundRecord, GeneralAction, InboundListProps, RowAction } from './types';
@@ -72,6 +73,7 @@ export default function InboundList({
   onBulkDelete,
 }: InboundListProps) {
   const { t } = useTranslation();
+  const engine = useMtprotoEngine().data?.engine;
   const [statsRecord, setStatsRecord] = useState<DBInboundRecord | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
   const location = useLocation();
@@ -307,6 +309,7 @@ export default function InboundList({
                         <Switch
                           checked={record.enable}
                           size="small"
+                          disabled={isInertTgWebProxy(record, engine)}
                           onChange={(next) => onSwitchEnable(record, next)}
                         />
                         <Dropdown

@@ -10,6 +10,7 @@ import {
   HysteriaClientSchema,
   MasqueClientSchema,
   MtprotoClientSchema,
+  TgWebProxyClientSchema,
   ShadowsocksClientSchema,
   TrojanClientSchema,
   TuicClientSchema,
@@ -295,6 +296,8 @@ function clientSchemaForProtocol(protocol: string): z.ZodType | null {
       return TuicClientSchema;
     case 'masque':
       return MasqueClientSchema;
+    case 'tgwebproxy':
+      return TgWebProxyClientSchema;
     default:
       return null;
   }

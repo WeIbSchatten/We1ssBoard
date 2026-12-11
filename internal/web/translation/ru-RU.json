@@ -919,7 +919,20 @@
         "peerNumber": "Peer {n}",
         "peerNumberConfig": "Конфиг Peer {n}"
       },
-      "sniffingDestOverride": "Переопределение назначения"
+      "sniffingDestOverride": "Переопределение назначения",
+      "tgwebproxy": {
+        "hint": "Этот web-proxy обслуживает telemt за TLS панели на порту 443; посторонние видят публичный сайт. Клиенты, подключённые к входящему, получают свой профиль и ссылку.",
+        "hostname": "Публичное имя",
+        "publicIp": "Публичный IP",
+        "certFile": "Файл сертификата (fullchain)",
+        "keyFile": "Файл закрытого ключа",
+        "carrier": "Транспорт",
+        "carrierHttps": "HTTPS (работает на iOS)",
+        "carrierAuto": "Автоматически",
+        "baseProfile": "Базовый профиль",
+        "baseProfileHint": "Личный профиль каждого подключённого клиента копирует транспорт и лимиты этого профиля. Если не выбран, панель создаст профиль default.",
+        "telemtOnly": "работает только на telemt"
+      }
     },
     "clients": {
       "tabBasics": "Основные",

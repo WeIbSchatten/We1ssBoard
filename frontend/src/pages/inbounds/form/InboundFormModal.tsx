@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -75,6 +75,7 @@ import {
   MixedFields,
   MtprotoFields,
   ShadowsocksFields,
+  TgWebProxyFields,
   TuicFields,
   TunFields,
   TunnelFields,
@@ -98,6 +99,7 @@ import SniffingTab from './SniffingTab';
 
 import type { DBInbound } from '@/models/dbinbound';
 import type { NodeRecord } from '@/api/queries/useNodesQuery';
+import { useMtprotoEngine } from '@/api/queries/useMtprotoEngine';
 
 /* Render a field label with a hover tooltip icon instead of an `extra` help line below. */
 const labelWithHint = (label: string, hint: string) => (
@@ -110,6 +112,7 @@ const labelWithHint = (label: string, hint: string) => (
 );
 
 const PROTOCOL_OPTIONS = Object.values(Protocols).map((p) => ({ value: p, label: p }));
+const TG_WEB_PROXY_PORT = 443;
 const SHARE_ADDR_STRATEGIES = ['node', 'listen', 'custom'] as const;
 const SHARE_ADDR_HOSTNAME_RE =
   /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/;
@@ -264,6 +267,17 @@ export default function InboundFormModal({
 
   const selectableNodes = (availableNodes || []).filter((n) => n.enable);
   const protocol = (useWatch({ control, name: 'protocol' }) ?? '') as string;
+  const engine = useMtprotoEngine();
+  // Only one TG Web Proxy inbound, and only on telemt: it is the web-proxy on port 443.
+  const protocolOptions = useMemo(() => {
+    const offerTgWebProxy =
+      (mode === 'edit' && protocol === Protocols.TGWEBPROXY) ||
+      (engine.data?.engine === 'telemt' &&
+        !dbInbounds.some((ib) => ib.protocol === Protocols.TGWEBPROXY));
+    return offerTgWebProxy
+      ? PROTOCOL_OPTIONS
+      : PROTOCOL_OPTIONS.filter((o) => o.value !== Protocols.TGWEBPROXY);
+  }, [mode, protocol, engine.data?.engine, dbInbounds]);
   const isNodeEligible = !!NODE_ELIGIBLE_PROTOCOLS[protocol];
   /*
    * The `node` share-address strategy only means something when the inbound can
@@ -511,7 +525,7 @@ export default function InboundFormModal({
     if (!open) return;
     if (!protocol) return;
     const current = getV('shareAddrStrategy') as InboundFormValues['shareAddrStrategy'] | undefined;
-    if (protocol === Protocols.MTPROTO) {
+    if (protocol === Protocols.MTPROTO || protocol === Protocols.TGWEBPROXY) {
       if (current !== 'listen') setV('shareAddrStrategy', 'listen');
       if (getV('shareAddr')) setV('shareAddr', '');
       return;
@@ -537,6 +551,7 @@ export default function InboundFormModal({
       const next = getV('protocol') as string;
       const settings = createDefaultInboundSettings(next) ?? undefined;
       setV('settings', settings);
+      if (next === Protocols.TGWEBPROXY) setV('port', TG_WEB_PROXY_PORT);
       if (!NODE_ELIGIBLE_PROTOCOLS[next]) {
         setV('nodeId', null);
       }
@@ -663,7 +678,7 @@ export default function InboundFormModal({
       )}
 
       <FormField name="protocol" label={t('pages.inbounds.protocol')}>
-        <Select id="protocol" disabled={mode === 'edit'} options={PROTOCOL_OPTIONS} />
+        <Select id="protocol" disabled={mode === 'edit'} options={protocolOptions} />
       </FormField>
 
       <FormField
@@ -673,7 +688,7 @@ export default function InboundFormModal({
         <Input placeholder={t('pages.inbounds.monitorDesc')} />
       </FormField>
 
-      {protocol !== Protocols.MTPROTO && (
+      {protocol !== Protocols.MTPROTO && protocol !== Protocols.TGWEBPROXY && (
         <>
           <FormField
             name="shareAddrStrategy"
@@ -750,7 +765,11 @@ export default function InboundFormModal({
         label={t('pages.inbounds.port')}
         rules={{ validate: rhfZodValidate(InboundFormBaseSchema.shape.port) }}
       >
-        <InputNumber min={isUdsListen ? 0 : 1} max={65535} />
+        <InputNumber
+          min={isUdsListen ? 0 : 1}
+          max={65535}
+          disabled={protocol === Protocols.TGWEBPROXY}
+        />
       </FormField>
 
       <Form.Item
@@ -843,6 +862,8 @@ export default function InboundFormModal({
       {protocol === Protocols.MIXED && <MixedFields mixedUdpOn={mixedUdpOn} />}
 
       {protocol === Protocols.MTPROTO && <MtprotoFields />}
+
+      {protocol === Protocols.TGWEBPROXY && <TgWebProxyFields />}
 
       {protocol === Protocols.SHADOWSOCKS && <ShadowsocksFields isSSWith2022={isSSWith2022} />}
 
@@ -1194,6 +1215,7 @@ export default function InboundFormModal({
                     Protocols.TUN,
                     Protocols.WIREGUARD,
                     Protocols.MTPROTO,
+                    Protocols.TGWEBPROXY,
                     Protocols.AMNEZIAWG,
                     Protocols.TUIC,
                     Protocols.MASQUE,
