@@ -9,6 +9,17 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
+## [Unreleased]
+
+### Added
+- telemt engine for MTProto and TG Web Proxy, bundled with the panel (Linux amd64 and arm64): one telemt process per MTProto inbound and one for the web-proxy, with no separate install. New panels on those platforms run it by default; existing panels stay on mtg-multi and tproxy-server until you press **Switch to telemt** on the TG Web Proxy page, which backs up the database first. **Switch back** brings the old services up again.
+- TG Web Proxy inbound: on telemt the web-proxy is set up in **Inbounds** like any other proxy (hostname, public IP, certificate files, transport, route through an outbound). Attach a client to it and the client gets its own web-proxy profile and link in its subscription; detach or delete the client and the profile goes away.
+- Web-proxy clients are metered like MTProto ones: their traffic counts towards their limit, they show as online, and an exhausted or expired client loses access until it is renewed.
+- **Settings → Public site**: the page strangers see on the web-proxy address is edited here now, for both engines.
+
+### Fixed
+- The public site behind the telemt web-proxy lost its styles and fonts: telemt's built-in file server forces a strict content policy, so the panel now serves the site itself.
+
 ## [1.11.1] - 2026-12-05
 
 ### Changed
