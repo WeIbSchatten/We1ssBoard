@@ -55,6 +55,8 @@ type Store struct {
 	paths Paths
 	run   commandRunner
 	mu    sync.Mutex
+	// skipCheck: telemt reads these files, there is no tproxy-server to validate them.
+	skipCheck bool
 }
 
 func NewStore(paths Paths, run commandRunner) *Store {
@@ -118,11 +120,11 @@ func (s *Store) SaveConfig(ctx context.Context, cfg RelayConfig, initial *RelayP
 		return err
 	}
 	profiles := snap.Profiles
-	if len(profiles) == 0 {
-		if initial == nil {
-			return errors.New("profiles.json is empty; provide an initial profile")
-		}
+	if len(profiles) == 0 && initial != nil {
 		profiles = []RelayProfile{*initial}
+	}
+	if len(profiles) == 0 && !s.skipCheck {
+		return errors.New("profiles.json is empty; provide an initial profile")
 	}
 	return s.applyLocked(ctx, cfg, profiles)
 }
@@ -153,6 +155,9 @@ func (s *Store) Check(ctx context.Context) error {
 }
 
 func (s *Store) checkLocked(ctx context.Context, configPath, profilesPath string) error {
+	if s.skipCheck {
+		return nil
+	}
 	if _, err := os.Stat(s.paths.Binary); err != nil {
 		return ErrBinaryMissing
 	}
@@ -178,8 +183,10 @@ func (s *Store) applyLocked(ctx context.Context, cfg RelayConfig, profiles []Rel
 	if err := cfg.Validate(); err != nil {
 		return err
 	}
-	if err := ValidateProfiles(profiles, cfg.Limits); err != nil {
-		return err
+	if len(profiles) > 0 || !s.skipCheck {
+		if err := ValidateProfiles(profiles, cfg.Limits); err != nil {
+			return err
+		}
 	}
 	previous, err := os.ReadFile(s.paths.ConfigFile)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {

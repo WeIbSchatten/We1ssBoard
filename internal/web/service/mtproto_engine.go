@@ -41,6 +41,7 @@ type engineDeps struct {
 	telemt    func() mtproto.Engine
 	backupDir string
 	stopWeb   func()
+	startWeb  func()
 	systemctl func(ctx context.Context, args ...string) (string, error)
 }
 
@@ -57,6 +58,7 @@ var engineHooks = engineDeps{
 	telemt:    func() mtproto.Engine { return telemt.MTProtoManager() },
 	backupDir: "/etc/we1ssboard/backups",
 	stopWeb:   func() {},
+	startWeb:  func() {},
 	systemctl: runSystemctl,
 }
 
@@ -104,6 +106,9 @@ func (s *MtprotoEngineService) ApplyStored() {
 		}
 	}
 	activate(engine)
+	if engine == EngineTelemt {
+		engineHooks.startWeb()
+	}
 }
 
 // Switch moves every MTProto inbound and TG Web Proxy to target; switching to telemt backs the DB up first.
@@ -157,6 +162,10 @@ func (s *MtprotoEngineService) Switch(target string) (EngineStatus, error) {
 	if desired, err := s.inboundService.DesiredMtprotoInstances(); err == nil {
 		mtproto.Active().Reconcile(desired)
 	}
+	if target == EngineTelemt {
+		engineHooks.startWeb()
+	}
+	(&XrayService{}).SetToNeedRestart()
 	return s.Status(), nil
 }
 

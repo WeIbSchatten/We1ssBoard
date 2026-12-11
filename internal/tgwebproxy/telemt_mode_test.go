@@ -1,0 +1,100 @@
+package tgwebproxy
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"testing"
+
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
+)
+
+type telemtRig struct {
+	m       *Manager
+	applied []telemt.WebInput
+}
+
+func newTelemtRig(t *testing.T) *telemtRig {
+	t.Helper()
+	dir := t.TempDir()
+	r := &telemtRig{}
+	prevDir, prevSettings, prevApply := TelemtStateDir, TelemtSettingsSource, applyTelemtWeb
+	TelemtStateDir = filepath.Join(dir, "telemt")
+	TelemtSettingsSource = func() TelemtSettings {
+		return TelemtSettings{Hostname: "proxy.example.com", PublicIP: "203.0.113.5", CertFile: "/c", KeyFile: "/k", Carrier: "https", SocksPort: 31777}
+	}
+	applyTelemtWeb = func(in telemt.WebInput, _ telemt.FrontendConfig) error {
+		r.applied = append(r.applied, in)
+		return nil
+	}
+	paths := Paths{ConfigFile: filepath.Join(dir, "legacy", "config.json"), ProfilesFile: filepath.Join(dir, "legacy", "profiles.json"),
+		Binary: filepath.Join(dir, "missing-tproxy-server"), JobDir: filepath.Join(dir, "jobs")}
+	r.m = NewManager(paths, func(context.Context, string, ...string) ([]byte, error) { return nil, nil })
+	r.m.supported = func() bool { return true }
+	telemt.SetActive(true)
+	t.Cleanup(func() {
+		TelemtStateDir, TelemtSettingsSource, applyTelemtWeb = prevDir, prevSettings, prevApply
+		telemt.SetActive(false)
+	})
+	return r
+}
+
+const plainSecret = "000102030405060708090a0b0c0d0e0f"
+
+// On telemt there is no tproxy-server binary; adding a profile must still work and reach telemt.
+func TestProfileAddAppliesTelemtConfig(t *testing.T) {
+	r := newTelemtRig(t)
+	if _, err := r.m.AddProfile(context.Background(), RelayProfile{Name: "default", Secret: plainSecret, Backend: "127.0.0.1:2398"}); err != nil {
+		t.Fatalf("AddProfile on telemt: %v", err)
+	}
+	if len(r.applied) != 1 {
+		t.Fatalf("telemt applied %d times, want 1", len(r.applied))
+	}
+	in := r.applied[0]
+	if in.Hostname != "proxy.example.com" || in.PublicIP != "203.0.113.5" || in.SocksPort != 31777 || in.Carrier != "https" {
+		t.Fatalf("WebInput settings = %+v", in)
+	}
+	if len(in.Profiles) != 1 || in.Profiles[0].Name != "default" || in.Profiles[0].Secret != plainSecret {
+		t.Fatalf("WebInput profiles = %+v, want the new profile", in.Profiles)
+	}
+	if in.DecoyDir != publicSiteDir {
+		t.Fatalf("decoy dir = %q, want the public-site directory %q", in.DecoyDir, publicSiteDir)
+	}
+}
+
+func TestShareUsesTelemtLinkFormat(t *testing.T) {
+	r := newTelemtRig(t)
+	if _, err := r.m.AddProfile(context.Background(), RelayProfile{Name: "default", Secret: plainSecret, Backend: "127.0.0.1:2398"}); err != nil {
+		t.Fatal(err)
+	}
+	info, err := r.m.Share("default")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "tg://webproxy?server=proxy.example.com&secret=" + plainSecret; info.DeepLink != want {
+		t.Fatalf("deep link = %q, want %q", info.DeepLink, want)
+	}
+}
+
+func TestInstallRefusedOnTelemt(t *testing.T) {
+	r := newTelemtRig(t)
+	if _, err := r.m.StartInstall(context.Background(), RelayInstallRequest{}); !errors.Is(err, ErrNotNeededWithTelemt) {
+		t.Fatalf("StartInstall error = %v, want ErrNotNeededWithTelemt", err)
+	}
+	if _, err := r.m.StartUpdate(context.Background()); !errors.Is(err, ErrNotNeededWithTelemt) {
+		t.Fatalf("StartUpdate error = %v, want ErrNotNeededWithTelemt", err)
+	}
+}
+
+// The legacy relay's files stay untouched so switching back finds them as they were.
+func TestTelemtProfilesLeaveLegacyFilesAlone(t *testing.T) {
+	r := newTelemtRig(t)
+	if _, err := r.m.AddProfile(context.Background(), RelayProfile{Name: "default", Secret: plainSecret, Backend: "127.0.0.1:2398"}); err != nil {
+		t.Fatal(err)
+	}
+	telemt.SetActive(false)
+	snap, err := r.m.Store().Load()
+	if err != nil || snap.ConfigExists || len(snap.Profiles) != 0 {
+		t.Fatalf("legacy store after a telemt edit = %+v, %v; want it untouched", snap, err)
+	}
+}

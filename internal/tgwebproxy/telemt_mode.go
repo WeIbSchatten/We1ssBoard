@@ -1,0 +1,121 @@
+package tgwebproxy
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path/filepath"
+
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
+)
+
+// ErrNotNeededWithTelemt: telemt is bundled with the panel, there is no relay to install or update.
+var ErrNotNeededWithTelemt = errors.New("TG Web Proxy runs on the bundled telemt; nothing to install or update")
+
+// TelemtSettings are the panel settings the telemt web-proxy needs beyond its profiles.
+type TelemtSettings struct {
+	Hostname  string
+	PublicIP  string
+	CertFile  string
+	KeyFile   string
+	Carrier   string
+	SocksPort int
+}
+
+// Set by the service layer, which owns settings; tgwebproxy cannot import it.
+var (
+	TelemtSettingsSource = func() TelemtSettings { return TelemtSettings{} }
+	TelemtStateDir       = telemt.StateDir
+	TelemtFrontendAddr   = ":443"
+	applyTelemtWeb       = func(in telemt.WebInput, fc telemt.FrontendConfig) error {
+		return telemt.WebManager().Apply(in, fc)
+	}
+)
+
+// RelayTelemtStatus is the telemt web-proxy state shown instead of the systemd units.
+type RelayTelemtStatus struct {
+	Active      bool   `json:"active" example:"true"`
+	Running     bool   `json:"running" example:"true"`
+	Error       string `json:"error" example:""`
+	Hostname    string `json:"hostname" example:"proxy.example.com"`
+	Port443Busy bool   `json:"port443Busy" example:"false"`
+	LastLog     string `json:"lastLog" example:""`
+}
+
+func telemtStorePaths() Paths {
+	return Paths{
+		ConfigFile:   filepath.Join(TelemtStateDir, "web-relay.json"),
+		ProfilesFile: filepath.Join(TelemtStateDir, "web-profiles.json"),
+	}
+}
+
+// activeStore is the legacy relay's store, or the telemt one seeded from it on first use.
+func (m *Manager) activeStore(ctx context.Context) (*Store, error) {
+	if !telemt.IsActive() {
+		return m.store, nil
+	}
+	m.telemtMu.Lock()
+	defer m.telemtMu.Unlock()
+	if m.telemtStore == nil || m.telemtStore.paths != telemtStorePaths() {
+		s := NewStore(telemtStorePaths(), m.run)
+		s.skipCheck = true
+		m.telemtStore = s
+	}
+	snap, err := m.telemtStore.Load()
+	if err != nil {
+		return nil, err
+	}
+	if snap.ConfigExists {
+		return m.telemtStore, nil
+	}
+	settings := TelemtSettingsSource()
+	if settings.Hostname == "" {
+		return nil, errors.New("set the web-proxy hostname in the telemt settings first")
+	}
+	cfg := NewRelayConfig()
+	cfg.PublicHostname = settings.Hostname
+	var seed *RelayProfile
+	if legacy, err := m.store.Load(); err == nil && len(legacy.Profiles) > 0 {
+		seed = &legacy.Profiles[0]
+	}
+	if err := m.telemtStore.SaveConfig(ctx, cfg, seed); err != nil {
+		return nil, fmt.Errorf("prepare telemt web-proxy profiles: %w", err)
+	}
+	if legacy, err := m.store.Load(); err == nil && len(legacy.Profiles) > 1 {
+		if err := m.telemtStore.MutateProfiles(ctx, func([]RelayProfile) ([]RelayProfile, error) {
+			return legacy.Profiles, nil
+		}); err != nil {
+			return nil, err
+		}
+	}
+	return m.telemtStore, nil
+}
+
+// ApplyTelemt (re)starts the telemt web-proxy from the current profiles and settings.
+func (m *Manager) ApplyTelemt(ctx context.Context) error {
+	store, err := m.activeStore(ctx)
+	if err != nil {
+		return err
+	}
+	snap, err := store.Load()
+	if err != nil {
+		return err
+	}
+	settings := TelemtSettingsSource()
+	in := telemt.WebInput{Hostname: settings.Hostname, PublicIP: settings.PublicIP, Carrier: settings.Carrier,
+		DecoyDir: publicSiteDir, SocksPort: settings.SocksPort}
+	for _, p := range snap.Profiles {
+		wp := telemt.WebProfile{Name: p.Name, Secret: p.Secret}
+		if p.Limits != nil {
+			wp.MaxSessions, wp.MaxStreams, wp.MaxStreamsPerSession = p.Limits.MaxSessions, p.Limits.MaxStreams, p.Limits.MaxStreamsPerSession
+		}
+		in.Profiles = append(in.Profiles, wp)
+	}
+	return applyTelemtWeb(in, telemt.FrontendConfig{Addr: TelemtFrontendAddr, CertFile: settings.CertFile, KeyFile: settings.KeyFile})
+}
+
+func (m *Manager) telemtStatus() *RelayTelemtStatus {
+	st := telemt.WebManager().Status()
+	return &RelayTelemtStatus{Active: true, Running: st.Running, Error: st.Error, Hostname: st.Hostname,
+		Port443Busy: st.Port443Busy, LastLog: st.LastLog}
+}

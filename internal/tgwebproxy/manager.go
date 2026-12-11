@@ -7,6 +7,8 @@ import (
 	"os"
 	"runtime"
 	"sync"
+
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
 )
 
 var errUnsupported = errors.New("tg-web-proxy management requires Linux with systemd")
@@ -26,6 +28,9 @@ type Manager struct {
 	backendFirewallErr    string
 	legacyFirewallDropped bool
 	lastBackends          RelayBackendsStatus
+
+	telemtMu    sync.Mutex
+	telemtStore *Store
 }
 
 func NewManager(paths Paths, run commandRunner) *Manager {
@@ -58,6 +63,7 @@ type RelayStatus struct {
 	Hostname        string              `json:"hostname" example:"proxy.example.com"`
 	BasePath        string              `json:"basePath" example:""`
 	ConfigError     string              `json:"configError" example:""`
+	Telemt          *RelayTelemtStatus  `json:"telemt,omitempty"`
 	Units           []RelayUnitStatus   `json:"units"`
 	Admin           *RelayAdminProbe    `json:"admin"`
 	Job             RelayJobStatus      `json:"job"`
@@ -77,6 +83,9 @@ func (m *Manager) Status(ctx context.Context) RelayStatus {
 		ProfilesMode: FileMode(paths.ProfilesFile),
 		Units:        []RelayUnitStatus{},
 		Backends:     RelayBackendsStatus{Managed: []RelayManagedBackend{}},
+	}
+	if telemt.IsActive() {
+		st.Telemt = m.telemtStatus()
 	}
 	if _, err := os.Stat(paths.Binary); err == nil {
 		st.BinaryInstalled = true
@@ -137,6 +146,14 @@ type RelayApplyResult struct {
 // afterCommit restarts a running relay: it reads its config only at start-up.
 func (m *Manager) afterCommit(ctx context.Context) RelayApplyResult {
 	res := RelayApplyResult{}
+	if telemt.IsActive() {
+		if err := m.ApplyTelemt(ctx); err != nil {
+			res.RestartError = err.Error()
+		} else {
+			res.Restarted = true
+		}
+		return res
+	}
 	res = m.maybeWarnOrPatchCaddy(ctx, res)
 	res.BackendError = m.ReconcileBackends(ctx).Error
 	if !m.supported() || !m.relayActive(ctx) {
@@ -214,7 +231,11 @@ func (m *Manager) AddProfile(ctx context.Context, p RelayProfile) (RelayApplyRes
 	if IsManagedProfileName(p.Name) {
 		return RelayApplyResult{}, fmt.Errorf("profile names starting with %q are reserved for client bindings", DedicatedPrefix)
 	}
-	err := m.store.MutateProfiles(ctx, func(list []RelayProfile) ([]RelayProfile, error) {
+	store, err := m.activeStore(ctx)
+	if err != nil {
+		return RelayApplyResult{}, err
+	}
+	err = store.MutateProfiles(ctx, func(list []RelayProfile) ([]RelayProfile, error) {
 		for _, existing := range list {
 			if existing.Name == p.Name {
 				return nil, fmt.Errorf("profile %q already exists", p.Name)
@@ -236,7 +257,11 @@ func (m *Manager) UpdateProfile(ctx context.Context, name string, p RelayProfile
 	if IsManagedProfileName(p.Name) {
 		return RelayApplyResult{}, fmt.Errorf("profile names starting with %q are reserved for client bindings", DedicatedPrefix)
 	}
-	err := m.store.MutateProfiles(ctx, func(list []RelayProfile) ([]RelayProfile, error) {
+	store, err := m.activeStore(ctx)
+	if err != nil {
+		return RelayApplyResult{}, err
+	}
+	err = store.MutateProfiles(ctx, func(list []RelayProfile) ([]RelayProfile, error) {
 		for i := range list {
 			if list[i].Name == name {
 				list[i] = p
@@ -255,7 +280,11 @@ func (m *Manager) DeleteProfile(ctx context.Context, name string) (RelayApplyRes
 	if IsManagedProfileName(name) {
 		return RelayApplyResult{}, errManagedProfile(name)
 	}
-	err := m.store.MutateProfiles(ctx, func(list []RelayProfile) ([]RelayProfile, error) {
+	store, err := m.activeStore(ctx)
+	if err != nil {
+		return RelayApplyResult{}, err
+	}
+	err = store.MutateProfiles(ctx, func(list []RelayProfile) ([]RelayProfile, error) {
 		for i := range list {
 			if list[i].Name == name {
 				return append(list[:i], list[i+1:]...), nil
@@ -270,7 +299,11 @@ func (m *Manager) DeleteProfile(ctx context.Context, name string) (RelayApplyRes
 }
 
 func (m *Manager) Share(name string) (RelayShareInfo, error) {
-	snap, err := m.store.Load()
+	store, err := m.activeStore(context.Background())
+	if err != nil {
+		return RelayShareInfo{}, err
+	}
+	snap, err := store.Load()
 	if err != nil {
 		return RelayShareInfo{}, err
 	}
@@ -289,7 +322,11 @@ func (m *Manager) Share(name string) (RelayShareInfo, error) {
 // Names the relay does not have, or a host with no usable config, are omitted.
 func (m *Manager) ShareProfiles(names []string) (map[string]RelayShareInfo, error) {
 	out := make(map[string]RelayShareInfo, len(names))
-	snap, err := m.store.Load()
+	store, err := m.activeStore(context.Background())
+	if err != nil {
+		return out, nil
+	}
+	snap, err := store.Load()
 	if err != nil {
 		return nil, err
 	}
@@ -314,6 +351,9 @@ func (m *Manager) ShareProfiles(names []string) (map[string]RelayShareInfo, erro
 }
 
 func (m *Manager) StartInstall(ctx context.Context, req RelayInstallRequest) (RelayJobStatus, error) {
+	if telemt.IsActive() {
+		return RelayJobStatus{}, ErrNotNeededWithTelemt
+	}
 	if !m.supported() {
 		return RelayJobStatus{}, errUnsupported
 	}
@@ -321,6 +361,9 @@ func (m *Manager) StartInstall(ctx context.Context, req RelayInstallRequest) (Re
 }
 
 func (m *Manager) StartUpdate(ctx context.Context) (RelayJobStatus, error) {
+	if telemt.IsActive() {
+		return RelayJobStatus{}, ErrNotNeededWithTelemt
+	}
 	if !m.supported() {
 		return RelayJobStatus{}, errUnsupported
 	}

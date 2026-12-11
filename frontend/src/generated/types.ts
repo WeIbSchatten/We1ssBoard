@@ -1291,8 +1291,18 @@ export interface RelayStatus {
   profilesModeOk: boolean;
   profilesPath: string;
   supported: boolean;
+  telemt?: RelayTelemtStatus | null;
   units: RelayUnitStatus[];
   usesWebSocket: boolean;
+}
+
+export interface RelayTelemtStatus {
+  active: boolean;
+  error: string;
+  hostname: string;
+  lastLog: string;
+  port443Busy: boolean;
+  running: boolean;
 }
 
 export interface RelayTimeouts {
@@ -1450,6 +1460,16 @@ export interface TgWebProxyRelaySummary {
 
 export interface TgWebProxySyncDedicatedRequest {
   specs: DedicatedSpec[];
+}
+
+export interface TgWebProxyTelemtSettings {
+  carrier: string;
+  certFile: string;
+  hostname: string;
+  keyFile: string;
+  publicIp: string;
+  routeOutbound: string;
+  socksPort: number;
 }
 
 export interface TgWebProxyUnbindRequest {

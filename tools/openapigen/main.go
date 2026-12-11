@@ -135,6 +135,7 @@ func run(root, outDir string) error {
 				"TgWebProxyUnbindRequest",
 				"EngineStatus",
 				"MtprotoEngineSwitchRequest",
+				"TgWebProxyTelemtSettings",
 			),
 		},
 		{
@@ -169,6 +170,7 @@ func run(root, outDir string) error {
 				"RelayAdminProbe",
 				"RelayUnitStatus",
 				"RelayStatus",
+				"RelayTelemtStatus",
 				"RelayApplyResult",
 				"RelayJobStatus",
 				"RelayInstallRequest",

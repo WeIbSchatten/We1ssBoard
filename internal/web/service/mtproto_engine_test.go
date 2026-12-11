@@ -46,6 +46,7 @@ func newEngineRig(t *testing.T) *engineRig {
 		telemt:    func() mtproto.Engine { return r.telemt },
 		backupDir: r.backups,
 		stopWeb:   func() {},
+		startWeb:  func() {},
 		systemctl: func(_ context.Context, args ...string) (string, error) {
 			r.systemctl = append(r.systemctl, strings.Join(args, " "))
 			if args[0] != "is-active" {

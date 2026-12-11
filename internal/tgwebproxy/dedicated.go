@@ -200,7 +200,11 @@ func normalizedAll(list []RelayProfile) []RelayProfile {
 // SyncDedicatedProfiles makes owner's managed (prefixed) profiles match specs,
 // leaving other owners' alone, and restarts the relay only on a real change.
 func (m *Manager) SyncDedicatedProfiles(ctx context.Context, owner string, specs []DedicatedSpec) (RelayApplyResult, error) {
-	snap, err := m.store.Load()
+	store, err := m.activeStore(ctx)
+	if err != nil {
+		return RelayApplyResult{}, err
+	}
+	snap, err := store.Load()
 	if err != nil {
 		return RelayApplyResult{}, err
 	}
@@ -208,7 +212,7 @@ func (m *Manager) SyncDedicatedProfiles(ctx context.Context, owner string, specs
 		return RelayApplyResult{}, nil
 	}
 	var problems []string
-	changed, err := m.store.mutateDedicated(ctx, func(list []RelayProfile, own *dedicatedOwners) ([]RelayProfile, bool, error) {
+	changed, err := store.mutateDedicated(ctx, func(list []RelayProfile, own *dedicatedOwners) ([]RelayProfile, bool, error) {
 		next, diff, skipped, serr := syncDedicated(list, specs, owner, own, dedicatedNow())
 		problems = skipped
 		return next, diff, serr

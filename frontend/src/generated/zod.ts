@@ -1387,10 +1387,21 @@ export const RelayStatusSchema = z.object({
   profilesModeOk: z.boolean(),
   profilesPath: z.string(),
   supported: z.boolean(),
+  telemt: z.lazy(() => RelayTelemtStatusSchema).nullable().optional(),
   units: z.array(z.lazy(() => RelayUnitStatusSchema)),
   usesWebSocket: z.boolean(),
 });
 export type RelayStatus = z.infer<typeof RelayStatusSchema>;
+
+export const RelayTelemtStatusSchema = z.object({
+  active: z.boolean(),
+  error: z.string(),
+  hostname: z.string(),
+  lastLog: z.string(),
+  port443Busy: z.boolean(),
+  running: z.boolean(),
+});
+export type RelayTelemtStatus = z.infer<typeof RelayTelemtStatusSchema>;
 
 export const RelayTimeoutsSchema = z.object({
   backend_dial: z.string(),
@@ -1563,6 +1574,17 @@ export const TgWebProxySyncDedicatedRequestSchema = z.object({
   specs: z.array(z.lazy(() => DedicatedSpecSchema)),
 });
 export type TgWebProxySyncDedicatedRequest = z.infer<typeof TgWebProxySyncDedicatedRequestSchema>;
+
+export const TgWebProxyTelemtSettingsSchema = z.object({
+  carrier: z.string(),
+  certFile: z.string(),
+  hostname: z.string(),
+  keyFile: z.string(),
+  publicIp: z.string(),
+  routeOutbound: z.string(),
+  socksPort: z.number().int(),
+});
+export type TgWebProxyTelemtSettings = z.infer<typeof TgWebProxyTelemtSettingsSchema>;
 
 export const TgWebProxyUnbindRequestSchema = z.object({
   email: z.string(),

@@ -16,6 +16,7 @@ import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/config"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/tuic"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/util/json_util"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/util/maskcompat"
@@ -438,6 +439,7 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		}
 		injectMtprotoEgress(xrayConfig, inbound)
 	}
+	injectTgWebEgress(xrayConfig, LoadTgWebProxyTelemtSettings(), telemt.IsActive())
 
 	// Every AmneziaWG inbound is embedded (internal/amneziawgnet: amneziawg-go
 	// over a gVisor netstack, no kernel module) and relays every peer's

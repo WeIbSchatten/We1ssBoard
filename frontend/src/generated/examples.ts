@@ -1518,6 +1518,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "profilesModeOk": true,
     "profilesPath": "/etc/tproxy-server/profiles.json",
     "supported": true,
+    "telemt": null,
     "units": [
       {
         "activeState": "active",
@@ -1530,6 +1531,14 @@ export const EXAMPLES: Record<string, unknown> = {
       }
     ],
     "usesWebSocket": false
+  },
+  "RelayTelemtStatus": {
+    "active": true,
+    "error": "",
+    "hostname": "proxy.example.com",
+    "lastLog": "",
+    "port443Busy": false,
+    "running": true
   },
   "RelayTimeouts": {
     "backend_dial": "5s",
@@ -1742,6 +1751,15 @@ export const EXAMPLES: Record<string, unknown> = {
         "suspended": false
       }
     ]
+  },
+  "TgWebProxyTelemtSettings": {
+    "carrier": "https",
+    "certFile": "/root/cert/proxy.example.com/fullchain.pem",
+    "hostname": "proxy.example.com",
+    "keyFile": "/root/cert/proxy.example.com/privkey.pem",
+    "publicIp": "203.0.113.5",
+    "routeOutbound": "warp",
+    "socksPort": 31777
   },
   "TgWebProxyUnbindRequest": {
     "email": "alice"
