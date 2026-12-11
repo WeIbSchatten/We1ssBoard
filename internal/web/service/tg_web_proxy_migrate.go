@@ -19,6 +19,15 @@ const telemtWebMigration = "TelemtWebSettingsToInbound"
 // MigrateTelemtWebSettings turns the first telemt build's telemtWeb* settings into the TG Web Proxy inbound, once.
 func MigrateTelemtWebSettings() error {
 	db := database.GetDB()
+	admin, err := adminUserID(db)
+	if err != nil {
+		return err
+	}
+	// 1.12.0 created the inbound without an owner, which hid it from the admin's Inbounds list.
+	if err := db.Model(&model.Inbound{}).Where("protocol = ? AND user_id = ?", model.TgWebProxy, 0).
+		Update("user_id", admin).Error; err != nil {
+		return err
+	}
 	var done int64
 	if err := db.Model(&model.HistoryOfSeeders{}).Where("seeder_name = ?", telemtWebMigration).Count(&done).Error; err != nil {
 		return err
@@ -44,6 +53,7 @@ func MigrateTelemtWebSettings() error {
 		if inbound, err = inboundFromTelemtWeb(db, old); err != nil {
 			return err
 		}
+		inbound.UserId = admin
 		if err := tgBindingRows(db).Where("b.dedicated = ? AND b.node_id IS NULL", true).Scan(&attach).Error; err != nil {
 			return err
 		}
@@ -51,7 +61,7 @@ func MigrateTelemtWebSettings() error {
 			return err
 		}
 	}
-	return db.Transaction(func(tx *gorm.DB) error {
+	if err := db.Transaction(func(tx *gorm.DB) error {
 		if inbound != nil {
 			if err := tx.Create(inbound).Error; err != nil {
 				return err
@@ -71,7 +81,22 @@ func MigrateTelemtWebSettings() error {
 			return err
 		}
 		return tx.Create(&model.HistoryOfSeeders{SeederName: telemtWebMigration}).Error
-	})
+	}); err != nil {
+		return err
+	}
+	if inbound != nil {
+		// Xray may already run without this inbound's egress bridge.
+		(&XrayService{}).SetToNeedRestart()
+	}
+	return nil
+}
+
+func adminUserID(db *gorm.DB) (int, error) {
+	var u model.User
+	if err := db.Order("id ASC").Limit(1).Find(&u).Error; err != nil {
+		return 0, err
+	}
+	return u.Id, nil
 }
 
 func inboundFromTelemtWeb(db *gorm.DB, old map[string]string) (*model.Inbound, error) {

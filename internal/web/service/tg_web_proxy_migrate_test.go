@@ -123,3 +123,50 @@ func TestNoSettingsNoInbound(t *testing.T) {
 		t.Fatalf("migration created %+v without any telemtWeb settings", ib)
 	}
 }
+
+func firstUserID(t *testing.T) int {
+	t.Helper()
+	var u model.User
+	if err := database.GetDB().Order("id ASC").First(&u).Error; err != nil {
+		t.Fatal(err)
+	}
+	return u.Id
+}
+
+// The Inbounds list shows only the admin's rows, and Xray was already running when the inbound appeared.
+func TestMigratedInboundIsListedAndRouted(t *testing.T) {
+	seedBridgeBeforeUpgrade(t)
+	(&XrayService{}).IsNeedRestartAndSetFalse()
+	if err := MigrateTelemtWebSettings(); err != nil {
+		t.Fatal(err)
+	}
+	listed, err := (&InboundService{}).GetInbounds(firstUserID(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(listed) != 1 || listed[0].Protocol != model.TgWebProxy {
+		t.Fatalf("admin's inbound list = %d rows, want the migrated TG Web Proxy inbound", len(listed))
+	}
+	if !(&XrayService{}).IsNeedRestartAndSetFalse() {
+		t.Fatal("migration did not ask Xray to restart for the new egress bridge")
+	}
+}
+
+// 1.12.0 already created the inbound without an owner on upgraded panels; startup must hand it to the admin.
+func TestOwnerlessWebProxyInboundIsRepaired(t *testing.T) {
+	setupBulkDB(t)
+	orphan := newTgWebInbound(443, tgWebSettingsJSON)
+	if err := database.GetDB().Create(orphan).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := database.GetDB().Create(&model.HistoryOfSeeders{SeederName: telemtWebMigration}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := MigrateTelemtWebSettings(); err != nil {
+		t.Fatal(err)
+	}
+	listed, _ := (&InboundService{}).GetInbounds(firstUserID(t))
+	if len(listed) != 1 || listed[0].Id != orphan.Id {
+		t.Fatalf("admin's inbound list = %+v, want the repaired web-proxy inbound", listed)
+	}
+}
