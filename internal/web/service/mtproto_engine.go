@@ -20,6 +20,7 @@ const (
 	mtprotoEngineUnitsKey = "mtprotoEngineStoppedUnits"
 	EngineLegacy          = "legacy"
 	EngineTelemt          = "telemt"
+	EngineAuto            = "auto"
 )
 
 // legacyWebUnits are the TG Web Proxy services telemt replaces; they are stopped, never removed.
@@ -69,11 +70,21 @@ type MtprotoEngineService struct {
 	lastBackup     string
 }
 
-func (s *MtprotoEngineService) stored() string {
-	if v, err := s.settingService.getString(mtprotoEngineKey); err == nil && v == EngineTelemt {
-		return EngineTelemt
+// resolveEngine turns the stored choice into the engine that runs; only "auto" depends on telemt being usable.
+func resolveEngine(stored string, availErr error) string {
+	switch stored {
+	case EngineTelemt, EngineLegacy:
+		return stored
 	}
-	return EngineLegacy
+	if availErr != nil {
+		return EngineLegacy
+	}
+	return EngineTelemt
+}
+
+func (s *MtprotoEngineService) stored() string {
+	v, _ := s.settingService.getString(mtprotoEngineKey)
+	return resolveEngine(v, engineHooks.available())
 }
 
 func (s *MtprotoEngineService) Status() EngineStatus {

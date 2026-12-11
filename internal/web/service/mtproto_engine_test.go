@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/mtproto"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/telemt"
 )
@@ -60,6 +62,9 @@ func newEngineRig(t *testing.T) *engineRig {
 	}
 	mtproto.SetActive(r.legacy)
 	telemt.SetActive(false)
+	if err := (&SettingService{}).setString(mtprotoEngineKey, EngineLegacy); err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(func() {
 		engineHooks = prev
 		mtproto.SetActive(mtproto.GetManager())
@@ -170,5 +175,60 @@ func TestStartupStopsLegacyUnitsAgainBeforeWeb(t *testing.T) {
 	want := []string{"is-active tproxy-server", "stop tproxy-server", "startWeb"}
 	if !slices.Equal(r.systemctl, want) {
 		t.Fatalf("startup calls = %v, want %v", r.systemctl, want)
+	}
+}
+
+func TestResolveEngine(t *testing.T) {
+	noBinary := errors.New("telemt binary not found")
+	for _, c := range []struct {
+		stored string
+		avail  error
+		want   string
+	}{
+		{"auto", nil, EngineTelemt},
+		{"auto", noBinary, EngineLegacy},
+		{"", nil, EngineTelemt},
+		{"legacy", nil, EngineLegacy},
+		{"telemt", noBinary, EngineTelemt},
+	} {
+		if got := resolveEngine(c.stored, c.avail); got != c.want {
+			t.Errorf("resolveEngine(%q, %v) = %q, want %q", c.stored, c.avail, got, c.want)
+		}
+	}
+}
+
+// A new panel on a supported host has no stored choice and must come up on telemt.
+func TestFreshInstallStartsOnTelemt(t *testing.T) {
+	r := newEngineRig(t)
+	forgetStoredEngine(t)
+	(&MtprotoEngineService{}).ApplyStored()
+	if mtproto.Active() != mtproto.Engine(r.telemt) || !telemt.IsActive() {
+		t.Fatal("a fresh install did not start on telemt")
+	}
+	if st := (&MtprotoEngineService{}).Status(); st.Engine != EngineTelemt {
+		t.Fatalf("status engine = %q, want telemt", st.Engine)
+	}
+}
+
+// From the default, going back to mtg must stop telemt and remember the explicit choice.
+func TestSwitchFromAutoToLegacy(t *testing.T) {
+	r := newEngineRig(t)
+	forgetStoredEngine(t)
+	(&MtprotoEngineService{}).ApplyStored()
+	if _, err := (&MtprotoEngineService{}).Switch(EngineLegacy); err != nil {
+		t.Fatal(err)
+	}
+	if r.telemt.stopped != 1 || mtproto.Active() != mtproto.Engine(r.legacy) {
+		t.Fatalf("telemt stopped %d times, active legacy=%v; want 1 and true", r.telemt.stopped, mtproto.Active() == mtproto.Engine(r.legacy))
+	}
+	if got, _ := (&SettingService{}).getString(mtprotoEngineKey); got != EngineLegacy {
+		t.Fatalf("stored engine = %q, want legacy", got)
+	}
+}
+
+func forgetStoredEngine(t *testing.T) {
+	t.Helper()
+	if err := database.GetDB().Where("key = ?", mtprotoEngineKey).Delete(&model.Setting{}).Error; err != nil {
+		t.Fatal(err)
 	}
 }

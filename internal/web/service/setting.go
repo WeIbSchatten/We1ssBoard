@@ -54,7 +54,7 @@ const (
 )
 
 var defaultValueMap = map[string]string{
-	"mtprotoEngine":             "legacy",
+	"mtprotoEngine":             "auto",
 	"mtprotoEngineStoppedUnits": "",
 	"xrayTemplateConfig":        xrayTemplateConfig,
 	"webListen":                 "",
