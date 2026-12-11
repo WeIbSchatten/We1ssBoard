@@ -9,7 +9,7 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
-## [Unreleased]
+## [1.12.0] - 2026-12-11
 
 ### Added
 - telemt engine for MTProto and TG Web Proxy, bundled with the panel (Linux amd64 and arm64): one telemt process per MTProto inbound and one for the web-proxy, with no separate install. New panels on those platforms run it by default; existing panels stay on mtg-multi and tproxy-server until you press **Switch to telemt** on the TG Web Proxy page, which backs up the database first. **Switch back** brings the old services up again.
