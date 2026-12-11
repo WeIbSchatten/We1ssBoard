@@ -9,6 +9,11 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
+## [1.12.1] - 2026-12-11
+
+### Fixed
+- After updating to 1.12.0, a panel that already ran the web-proxy on telemt did not show the TG Web Proxy inbound in **Inbounds** (it was created without an owner, and adding it again failed with "only one TG Web Proxy inbound is allowed"), and the web-proxy could not go out through its outbound until Xray restarted. The inbound now shows up after the update and Xray picks up its route right away.
+
 ## [1.12.0] - 2026-12-11
 
 ### Added
