@@ -48,7 +48,7 @@ With the setting on, such a client:
 
 - gets no subscription link, QR code or key list in the portal and the Telegram bot;
 - finds its old link answering like an unknown one in every format;
-- receives the subscription only in a signed-in We1ssConnect that supports this mode, without
+- receives the subscription only in a signed-in We1ssConnect 1.14.0 or later, without
   Telegram proxy links.
 
 Hiddify, Incy, OpenWrt and older We1ssConnect versions stop getting the subscription of these
@@ -189,5 +189,5 @@ If your LDAP server itself checks a second factor, turn on **The directory provi
 factor** in the LDAP settings: the portal then asks for no code after a directory password. A password
 issued in the panel still needs it.
 
-We1ssConnect asks for the code too, starting with the version that supports it. Older versions cannot
+We1ssConnect asks for the code too, starting with version 1.14.0. Older versions cannot
 sign in to an account with a second factor; devices that are already signed in keep working.
