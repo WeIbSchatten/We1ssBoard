@@ -40,6 +40,7 @@ export interface AllSetting {
   ldapDefaultTotalGB: number;
   ldapEnable: boolean;
   ldapFlagField: string;
+  ldapHandlesMfa: boolean;
   ldapHost: string;
   ldapInboundTags: string;
   ldapInsecureSkipVerify: boolean;
@@ -236,6 +237,7 @@ export interface AllSettingView {
   ldapDefaultTotalGB: number;
   ldapEnable: boolean;
   ldapFlagField: string;
+  ldapHandlesMfa: boolean;
   ldapHost: string;
   ldapInboundTags: string;
   ldapInsecureSkipVerify: boolean;
@@ -514,6 +516,7 @@ export interface ClientPortalAccess {
   portalUrl: string;
   restricted: boolean;
   status: string;
+  twoFactor: string;
 }
 
 export interface ClientPortalPassword {

@@ -127,6 +127,9 @@
           "ldapFlagField": {
             "type": "string"
           },
+          "ldapHandlesMfa": {
+            "type": "boolean"
+          },
           "ldapHost": {
             "type": "string"
           },
@@ -653,6 +656,7 @@
           "ldapDefaultTotalGB",
           "ldapEnable",
           "ldapFlagField",
+          "ldapHandlesMfa",
           "ldapHost",
           "ldapInboundTags",
           "ldapInsecureSkipVerify",
@@ -935,6 +939,9 @@
           },
           "ldapFlagField": {
             "type": "string"
+          },
+          "ldapHandlesMfa": {
+            "type": "boolean"
           },
           "ldapHost": {
             "type": "string"
@@ -1470,6 +1477,7 @@
           "ldapDefaultTotalGB",
           "ldapEnable",
           "ldapFlagField",
+          "ldapHandlesMfa",
           "ldapHost",
           "ldapInboundTags",
           "ldapInsecureSkipVerify",
@@ -2154,6 +2162,10 @@
           "status": {
             "example": "temporary",
             "type": "string"
+          },
+          "twoFactor": {
+            "example": "totp",
+            "type": "string"
           }
         },
         "required": [
@@ -2163,7 +2175,8 @@
           "portalEnabled",
           "portalUrl",
           "restricted",
-          "status"
+          "status",
+          "twoFactor"
         ],
         "type": "object"
       },
@@ -12658,7 +12671,7 @@
         "tags": [
           "Clients"
         ],
-        "summary": "Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices, whether the portal is on, and whether the client comes from the directory and is restricted to We1ssConnect.",
+        "summary": "Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices, the second factor (totp, email or empty), whether the portal is on, and whether the client comes from the directory and is restricted to We1ssConnect.",
         "operationId": "get_panel_api_clients_portal_email",
         "parameters": [
           {
@@ -12699,7 +12712,8 @@
                     "portalEnabled": true,
                     "portalUrl": "https://vpn.example.com:2096/portal",
                     "restricted": false,
-                    "status": "temporary"
+                    "status": "temporary",
+                    "twoFactor": "totp"
                   }
                 }
               }
@@ -12765,6 +12779,47 @@
         ],
         "summary": "Remove the client's own portal password and log out every device and session. An LDAP client can still log in with the directory password.",
         "operationId": "post_panel_api_clients_portalRevoke_email",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "description": "Client email.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/clients/portal2faReset/{email}": {
+      "post": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Turn a client's portal second factor off and drop its secret and recovery codes, for a client who lost them. Signed-in devices and sessions stay.",
+        "operationId": "post_panel_api_clients_portal2faReset_email",
         "parameters": [
           {
             "name": "email",

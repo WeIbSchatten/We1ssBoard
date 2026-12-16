@@ -1223,7 +1223,8 @@
         "loginLabel": "نام کاربری",
         "passwordLabel": "رمز عبور",
         "copyForClient": "کپی برای مشتری",
-        "credentials": "پورتال مشتری: {url}\nنام کاربری: {login}\nرمز موقت: {password}"
+        "credentials": "پورتال مشتری: {url}\nنام کاربری: {login}\nرمز موقت: {password}",
+        "twoFactorResetDone": "مرحله دوم بازنشانی شد"
       }
     },
     "groups": {

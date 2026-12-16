@@ -31,6 +31,7 @@ type Access struct {
 	Devices    int
 	Directory  bool
 	Restricted bool
+	TwoFactor  string
 }
 
 func newTemporaryPassword() (string, error) {
@@ -87,7 +88,7 @@ func (s *Service) AccessOf(clientID int) (Access, error) {
 	if err != nil {
 		return Access{}, err
 	}
-	access := Access{Directory: rec.DirectoryManaged, Restricted: restricted}
+	access := Access{Directory: rec.DirectoryManaged, Restricted: restricted, TwoFactor: rec.Portal2faMethod}
 	switch {
 	case rec.PortalPasswordHash != "" && rec.PortalMustChange:
 		access.Status = AccessTemporary

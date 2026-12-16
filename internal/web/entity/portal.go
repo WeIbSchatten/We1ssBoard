@@ -8,6 +8,7 @@ type ClientPortalAccess struct {
 	PortalEnabled bool   `json:"portalEnabled" example:"true"`
 	Directory     bool   `json:"directory" example:"true"`
 	Restricted    bool   `json:"restricted" example:"false"`
+	TwoFactor     string `json:"twoFactor" example:"totp"`
 	PortalURL     string `json:"portalUrl" example:"https://vpn.example.com:2096/portal"`
 }
 

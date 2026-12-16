@@ -1223,7 +1223,8 @@
         "loginLabel": "Login",
         "passwordLabel": "Senha",
         "copyForClient": "Copiar para o cliente",
-        "credentials": "Portal do cliente: {url}\nLogin: {login}\nSenha temporária: {password}"
+        "credentials": "Portal do cliente: {url}\nLogin: {login}\nSenha temporária: {password}",
+        "twoFactorResetDone": "Segundo fator redefinido"
       }
     },
     "groups": {

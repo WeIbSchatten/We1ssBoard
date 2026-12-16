@@ -1223,7 +1223,8 @@
         "loginLabel": "ログイン名",
         "passwordLabel": "パスワード",
         "copyForClient": "クライアント用にコピー",
-        "credentials": "クライアントポータル: {url}\nログイン名: {login}\n仮パスワード: {password}"
+        "credentials": "クライアントポータル: {url}\nログイン名: {login}\n仮パスワード: {password}",
+        "twoFactorResetDone": "2 段階認証をリセットしました"
       }
     },
     "groups": {

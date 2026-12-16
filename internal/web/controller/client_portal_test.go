@@ -111,3 +111,36 @@ func TestClientDirectoryClear(t *testing.T) {
 		t.Fatal("clearing an unknown client succeeded")
 	}
 }
+
+func TestClientPortal2faReset(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "we1ssboard.db"))
+	db := database.GetDB()
+	rec := &model.ClientRecord{Email: "alice", SubID: "s1", Enable: true, Portal2faMethod: "totp", Portal2faSecret: "JBSWY3DPEHPK3PXP"}
+	if err := db.Create(rec).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&model.ClientPortalRecoveryCode{ClientId: rec.Id, CodeHash: "x"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	router := gin.New()
+	NewClientController(router.Group("/panel/api/clients"))
+	const accessPath = "/panel/api/clients/portal/alice"
+	if got := callPortal[entity.ClientPortalAccess](t, router, http.MethodGet, accessPath); got.Obj.TwoFactor != "totp" {
+		t.Fatalf("twoFactor = %q, want totp", got.Obj.TwoFactor)
+	}
+	if got := callPortal[any](t, router, http.MethodPost, "/panel/api/clients/portal2faReset/alice"); !got.Success {
+		t.Fatalf("reset failed: %+v", got)
+	}
+	if got := callPortal[entity.ClientPortalAccess](t, router, http.MethodGet, accessPath); got.Obj.TwoFactor != "" {
+		t.Fatalf("twoFactor after the reset = %q", got.Obj.TwoFactor)
+	}
+	var codes int64
+	db.Model(&model.ClientPortalRecoveryCode{}).Count(&codes)
+	if codes != 0 {
+		t.Fatalf("%d recovery codes left", codes)
+	}
+	if got := callPortal[any](t, router, http.MethodPost, "/panel/api/clients/portal2faReset/ghost"); got.Success {
+		t.Fatal("resetting an unknown client succeeded")
+	}
+}

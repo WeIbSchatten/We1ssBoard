@@ -31,6 +31,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "ldapDefaultTotalGB": 0,
     "ldapEnable": false,
     "ldapFlagField": "",
+    "ldapHandlesMfa": false,
     "ldapHost": "",
     "ldapInboundTags": "",
     "ldapInsecureSkipVerify": false,
@@ -226,6 +227,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "ldapDefaultTotalGB": 0,
     "ldapEnable": false,
     "ldapFlagField": "",
+    "ldapHandlesMfa": false,
     "ldapHost": "",
     "ldapInboundTags": "",
     "ldapInsecureSkipVerify": false,
@@ -577,7 +579,8 @@ export const EXAMPLES: Record<string, unknown> = {
     "portalEnabled": true,
     "portalUrl": "https://vpn.example.com:2096/portal",
     "restricted": false,
-    "status": "temporary"
+    "status": "temporary",
+    "twoFactor": "totp"
   },
   "ClientPortalPassword": {
     "password": "k7QmN2pXa9Rz",

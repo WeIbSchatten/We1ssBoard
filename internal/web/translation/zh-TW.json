@@ -1223,7 +1223,8 @@
         "loginLabel": "登入名稱",
         "passwordLabel": "密碼",
         "copyForClient": "複製給客戶",
-        "credentials": "客戶入口網站：{url}\n登入名稱：{login}\n臨時密碼：{password}"
+        "credentials": "客戶入口網站：{url}\n登入名稱：{login}\n臨時密碼：{password}",
+        "twoFactorResetDone": "雙重驗證已重設"
       }
     },
     "groups": {

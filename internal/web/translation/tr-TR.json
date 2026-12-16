@@ -1223,7 +1223,8 @@
         "loginLabel": "Kullanıcı adı",
         "passwordLabel": "Parola",
         "copyForClient": "Müşteri için kopyala",
-        "credentials": "Müşteri portalı: {url}\nKullanıcı adı: {login}\nGeçici parola: {password}"
+        "credentials": "Müşteri portalı: {url}\nKullanıcı adı: {login}\nGeçici parola: {password}",
+        "twoFactorResetDone": "İkinci adım sıfırlandı"
       }
     },
     "groups": {

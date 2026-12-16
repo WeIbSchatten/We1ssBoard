@@ -1665,7 +1665,7 @@ export const sections: readonly Section[] = [
         method: 'GET',
         path: '/panel/api/clients/portal/:email',
         summary:
-          'Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices, whether the portal is on, and whether the client comes from the directory and is restricted to We1ssConnect.',
+          'Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices, the second factor (totp, email or empty), whether the portal is on, and whether the client comes from the directory and is restricted to We1ssConnect.',
         params: [{ name: 'email', in: 'path', type: 'string', desc: 'Client email.' }],
         responseSchema: 'ClientPortalAccess',
       },
@@ -1682,6 +1682,13 @@ export const sections: readonly Section[] = [
         path: '/panel/api/clients/portalRevoke/:email',
         summary:
           "Remove the client's own portal password and log out every device and session. An LDAP client can still log in with the directory password.",
+        params: [{ name: 'email', in: 'path', type: 'string', desc: 'Client email.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/clients/portal2faReset/:email',
+        summary:
+          "Turn a client's portal second factor off and drop its secret and recovery codes, for a client who lost them. Signed-in devices and sessions stay.",
         params: [{ name: 'email', in: 'path', type: 'string', desc: 'Client email.' }],
       },
       {

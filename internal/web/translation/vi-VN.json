@@ -1223,7 +1223,8 @@
         "loginLabel": "Tên đăng nhập",
         "passwordLabel": "Mật khẩu",
         "copyForClient": "Sao chép cho khách hàng",
-        "credentials": "Cổng khách hàng: {url}\nTên đăng nhập: {login}\nMật khẩu tạm thời: {password}"
+        "credentials": "Cổng khách hàng: {url}\nTên đăng nhập: {login}\nMật khẩu tạm thời: {password}",
+        "twoFactorResetDone": "Đã đặt lại yếu tố thứ hai"
       }
     },
     "groups": {

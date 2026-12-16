@@ -1223,7 +1223,8 @@
         "loginLabel": "Логин",
         "passwordLabel": "Пароль",
         "copyForClient": "Скопировать для клиента",
-        "credentials": "Личный кабинет: {url}\nЛогин: {login}\nВременный пароль: {password}"
+        "credentials": "Личный кабинет: {url}\nЛогин: {login}\nВременный пароль: {password}",
+        "twoFactorResetDone": "Второй фактор сброшен"
       }
     },
     "groups": {

@@ -1223,7 +1223,8 @@
         "loginLabel": "اسم الدخول",
         "passwordLabel": "كلمة المرور",
         "copyForClient": "نسخ للعميل",
-        "credentials": "بوابة العميل: {url}\nاسم الدخول: {login}\nكلمة المرور المؤقتة: {password}"
+        "credentials": "بوابة العميل: {url}\nاسم الدخول: {login}\nكلمة المرور المؤقتة: {password}",
+        "twoFactorResetDone": "تمت إعادة تعيين العامل الثاني"
       }
     },
     "groups": {

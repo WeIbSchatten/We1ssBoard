@@ -1223,7 +1223,8 @@
         "loginLabel": "登录名",
         "passwordLabel": "密码",
         "copyForClient": "复制给客户",
-        "credentials": "客户门户：{url}\n登录名：{login}\n临时密码：{password}"
+        "credentials": "客户门户：{url}\n登录名：{login}\n临时密码：{password}",
+        "twoFactorResetDone": "双重验证已重置"
       }
     },
     "groups": {

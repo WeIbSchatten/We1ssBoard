@@ -1223,7 +1223,8 @@
         "loginLabel": "Login",
         "passwordLabel": "Kata sandi",
         "copyForClient": "Salin untuk klien",
-        "credentials": "Portal klien: {url}\nLogin: {login}\nKata sandi sementara: {password}"
+        "credentials": "Portal klien: {url}\nLogin: {login}\nKata sandi sementara: {password}",
+        "twoFactorResetDone": "Faktor kedua telah diatur ulang"
       }
     },
     "groups": {
