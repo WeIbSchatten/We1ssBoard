@@ -37,6 +37,40 @@ function LocationProbe() {
 }
 
 describe('SubscriptionGeneralTab', () => {
+  it('does not lift the directory restriction when the portal is switched off', () => {
+    const updateSetting = vi.fn();
+    renderWithProviders(
+      <MemoryRouter>
+        <SubscriptionGeneralTab
+          allSetting={new AllSetting({ portalEnabled: true, portalRestrictDirectory: true })}
+          updateSetting={updateSetting}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('switch', { name: 'Client portal' }));
+    expect(updateSetting).toHaveBeenLastCalledWith({ portalEnabled: false });
+  });
+
+  it.each([
+    { restricted: true, disabled: false },
+    { restricted: false, disabled: true },
+  ])('with the portal off and restriction $restricted the switch is disabled: $disabled', (c) => {
+    renderWithProviders(
+      <MemoryRouter>
+        <SubscriptionGeneralTab
+          allSetting={
+            new AllSetting({ portalEnabled: false, portalRestrictDirectory: c.restricted })
+          }
+          updateSetting={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+    const toggle = screen.getByRole('switch', {
+      name: 'Directory clients connect only through We1ssConnect',
+    }) as HTMLButtonElement;
+    expect(toggle.disabled).toBe(c.disabled);
+  });
+
   it('switches profile modes without losing the custom URL and warns only for the built-in page', () => {
     const storedUrl = 'https://example.com/profile/{{SUB_ID}}';
     const editedUrl = 'https://example.com/account/{{SUB_ID}}';

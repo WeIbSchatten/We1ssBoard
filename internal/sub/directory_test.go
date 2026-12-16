@@ -190,3 +190,24 @@ func TestDropTelegramLinks(t *testing.T) {
 		t.Fatalf("dropTelegramLinks = %q", got)
 	}
 }
+
+// The unmarked client's subscription carries the directory client's keys, so the portal must close it too.
+func TestPortal_SharedSubIDIsRestricted(t *testing.T) {
+	env := newPortalEnv(t, true)
+	if err := database.GetDB().Create(&model.ClientRecord{Email: "d.volkov", SubID: "s1", Enable: true}).Error; err != nil {
+		t.Fatal(err)
+	}
+	restrictClient(t, "d.volkov")
+	token := env.loginApp(t)
+	if w := env.do(appRequest(token, "raw", "")); w.Code != http.StatusForbidden || errorCode(w) != "app_update_required" {
+		t.Errorf("shared subscription for an old app = %d %s, want 403 app_update_required", w.Code, w.Body)
+	}
+	w := env.do(portalReq{method: "GET", path: "/portal/api/me", header: bearer(token)})
+	var me PortalProfile
+	if err := json.Unmarshal(w.Body.Bytes(), &me); err != nil {
+		t.Fatal(err)
+	}
+	if !me.Restricted || me.SubURL != "" || len(me.Keys) != 0 {
+		t.Errorf("profile on a shared subscription = %s, want it restricted", w.Body)
+	}
+}

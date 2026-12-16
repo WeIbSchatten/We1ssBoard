@@ -56,35 +56,24 @@ func markDirectoryLogin(rec *model.ClientRecord) error {
 	return nil
 }
 
-// Restricted tells whether the client may use its subscription only inside We1ssConnect.
+// Restricted tells whether the client may use its subscription only inside We1ssConnect. A client sharing
+// a directory client's subId is restricted too: that subscription carries the directory client's keys.
 func (s *Service) Restricted(rec *model.ClientRecord) (bool, error) {
-	if !rec.DirectoryManaged {
+	if rec.DirectoryManaged {
+		return s.Settings.GetPortalRestrictDirectory()
+	}
+	if rec.SubID == "" {
 		return false, nil
 	}
-	return s.Settings.GetPortalRestrictDirectory()
+	return s.RestrictedSubID(rec.SubID)
 }
 
-// RestrictedSubID tells whether any client of the subscription is restricted.
+// RestrictedSubID tells whether the subscription belongs to a restricted directory client.
 func (s *Service) RestrictedSubID(subID string) (bool, error) {
-	ids, err := s.restrictedIDs(subID)
-	return len(ids) > 0, err
-}
-
-func (s *Service) restrictedIDs(subID string) (map[int]struct{}, error) {
-	var recs []model.ClientRecord
-	if err := database.GetDB().Select("id", "directory_managed").
-		Where("sub_id = ? AND directory_managed = ?", subID, true).Find(&recs).Error; err != nil {
-		return nil, err
+	var marked int64
+	if err := database.GetDB().Model(&model.ClientRecord{}).
+		Where("sub_id = ? AND directory_managed = ?", subID, true).Count(&marked).Error; err != nil || marked == 0 {
+		return false, err
 	}
-	ids := map[int]struct{}{}
-	for i := range recs {
-		restricted, err := s.Restricted(&recs[i])
-		if err != nil {
-			return nil, err
-		}
-		if restricted {
-			ids[recs[i].Id] = struct{}{}
-		}
-	}
-	return ids, nil
+	return s.Settings.GetPortalRestrictDirectory()
 }

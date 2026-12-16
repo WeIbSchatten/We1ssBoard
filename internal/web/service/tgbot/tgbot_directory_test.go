@@ -42,6 +42,19 @@ func TestDirectoryClientGetsNoLinks(t *testing.T) {
 	}
 }
 
+// An old database can hold an unmarked client on a directory client's subId; its links carry the same keys.
+func TestDirectoryClientGetsNoLinksThroughSharedSubID(t *testing.T) {
+	env := newRestrictedBot(t, false)
+	marked := &model.ClientRecord{Email: "dir.user", SubID: "sub-owned", Enable: true, DirectoryManaged: true}
+	if err := database.GetDB().Create(marked).Error; err != nil {
+		t.Fatal(err)
+	}
+	tapClientLinks(t, env.tb, ownerTgID, "client_sub_links "+ownerMail)
+	if texts := env.texts(); len(texts) != 1 || strings.Contains(texts[0], "sub-owned") || !strings.Contains(texts[0], "We1ssConnect") {
+		t.Fatalf("messages = %q, want only the We1ssConnect address", texts)
+	}
+}
+
 func TestDirectoryRestrictionKeepsOtherBotLinks(t *testing.T) {
 	t.Run("ordinary client", func(t *testing.T) {
 		env := newRestrictedBot(t, false)

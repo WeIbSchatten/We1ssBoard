@@ -199,7 +199,7 @@ func TestRestricted(t *testing.T) {
 
 - [ ] **Step 3: Реализация**
 
-`Restricted` не читает настройку для клиента без признака. `loadHiddenKeys` сейчас создаёт `&portal.Service{}` без `Settings`; заменить на `portal.New(&service.SettingService{})`. Из `HiddenBySubID` исключаются только ограниченные клиенты: у обычного соседа по `subId` скрытые ключи остаются.
+`Restricted` не читает настройку для клиента без признака. `loadHiddenKeys` сейчас создаёт `&portal.Service{}` без `Settings`; заменить на `portal.New(&service.SettingService{})`. Ограничение действует на всю подписку: сосед по `subId` ограничен тоже, поэтому `HiddenBySubID` возвращает пустой набор для всех её клиентов.
 
 - [ ] **Step 4: Зелёные** — `go test ./internal/web/service/... ./internal/web/entity ./internal/sub`, PASS.
 
@@ -382,7 +382,7 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 
 - [ ] **Step 3: Реализация**
 
-Переключатель ограничения — сразу под `portalEnabled`, неактивен при выключенном кабинете; выключение кабинета выключает и его. Поле `ldapMailAttr` — под `ldapUserAttr`. Тип настроек и Zod-схемы получают оба поля.
+Переключатель ограничения — сразу под `portalEnabled`, при выключенном кабинете его можно только выключить; выключение кабинета его не сбрасывает, сохранение отклоняет `CheckValid`. Поле `ldapMailAttr` — под `ldapUserAttr`. Тип настроек и Zod-схемы получают оба поля.
 
 - [ ] **Step 4: Зелёные** — `cd frontend && npm run typecheck && npm test`, PASS, включая `i18n-dead-keys`.
 

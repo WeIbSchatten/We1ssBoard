@@ -143,14 +143,14 @@ func TestHiddenBySubID_RestrictedClient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if set.Has("a.smirnova", key) || !set.Has("d.volkov", key) {
-		t.Fatalf("set = %v: only the restricted client's hidden keys come back", set)
+	if len(set) != 0 {
+		t.Fatalf("set = %v: nobody on a restricted subscription can manage keys, so none stay hidden", set)
 	}
 
 	if err := f.svc.ClearDirectory(f.client.Id); err != nil {
 		t.Fatal(err)
 	}
-	if set, _ = f.svc.HiddenBySubID(f.client.SubID); !set.Has("a.smirnova", key) {
-		t.Fatal("the hidden key did not return once the restriction was lifted")
+	if set, _ = f.svc.HiddenBySubID(f.client.SubID); !set.Has("a.smirnova", key) || !set.Has("d.volkov", key) {
+		t.Fatalf("set = %v: the hidden keys did not return once the restriction was lifted", set)
 	}
 }
