@@ -5,13 +5,14 @@ import (
 
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/portal"
 )
 
 // loadHiddenKeys returns the keys clients of subId hid in the portal; nil keeps the
 // subscription whole when the lookup fails, since a broken filter must not empty it.
 func loadHiddenKeys(subId string) portal.HiddenSet {
-	set, err := (&portal.Service{}).HiddenBySubID(subId)
+	set, err := portal.New(&service.SettingService{}).HiddenBySubID(subId)
 	if err != nil {
 		logger.Warning("SubService - hidden keys:", err)
 		return nil

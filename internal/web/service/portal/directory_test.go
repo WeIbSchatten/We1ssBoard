@@ -1,6 +1,7 @@
 package portal
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database"
@@ -79,5 +80,77 @@ func TestAuthenticate_LDAPMarksDirectory(t *testing.T) {
 	}
 	if storedClient(t, own.Id).DirectoryManaged {
 		t.Fatal("a login with the client's own password marked it as a directory client")
+	}
+}
+
+func restrict(t *testing.T, svc *Service, login string) {
+	t.Helper()
+	if err := svc.MarkDirectory(map[string]string{login: ""}); err != nil {
+		t.Fatal(err)
+	}
+	setSetting(t, "portalRestrictDirectory", "true")
+}
+
+func TestRestricted(t *testing.T) {
+	for _, tc := range []struct {
+		name                string
+		directory, switchOn bool
+		want                bool
+	}{
+		{"directory client, switch on", true, true, true},
+		{"directory client, switch off", true, false, false},
+		{"ordinary client, switch on", false, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			initPortalDB(t)
+			svc := New(&service.SettingService{})
+			rec := addClient(t, "user", "")
+			if tc.directory {
+				if err := svc.MarkDirectory(map[string]string{"user": ""}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			setSetting(t, "portalRestrictDirectory", fmt.Sprint(tc.switchOn))
+			stored := storedClient(t, rec.Id)
+			if got, err := svc.Restricted(&stored); err != nil || got != tc.want {
+				t.Fatalf("Restricted = %v, %v; want %v", got, err, tc.want)
+			}
+			if got, err := svc.RestrictedSubID(rec.SubID); err != nil || got != tc.want {
+				t.Fatalf("RestrictedSubID = %v, %v; want %v", got, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestHiddenBySubID_RestrictedClient(t *testing.T) {
+	f := newKeysFixture(t)
+	neighbour := &model.ClientRecord{Email: "d.volkov", SubID: f.client.SubID, Enable: true}
+	if err := database.GetDB().Create(neighbour).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, ib := range []*model.Inbound{f.a, f.b} {
+		attach(t, neighbour.Id, ib.Id, 0)
+	}
+	key := Key{f.a.Id, 0}
+	for _, id := range []int{f.client.Id, neighbour.Id} {
+		if err := f.svc.ReplaceHidden(id, []Key{key}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	restrict(t, f.svc, "a.smirnova")
+
+	set, err := f.svc.HiddenBySubID(f.client.SubID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if set.Has("a.smirnova", key) || !set.Has("d.volkov", key) {
+		t.Fatalf("set = %v: only the restricted client's hidden keys come back", set)
+	}
+
+	if err := f.svc.ClearDirectory(f.client.Id); err != nil {
+		t.Fatal(err)
+	}
+	if set, _ = f.svc.HiddenBySubID(f.client.SubID); !set.Has("a.smirnova", key) {
+		t.Fatal("the hidden key did not return once the restriction was lifted")
 	}
 }

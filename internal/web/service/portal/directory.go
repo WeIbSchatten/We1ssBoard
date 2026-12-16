@@ -55,3 +55,36 @@ func markDirectoryLogin(rec *model.ClientRecord) error {
 	rec.DirectoryManaged = true
 	return nil
 }
+
+// Restricted tells whether the client may use its subscription only inside We1ssConnect.
+func (s *Service) Restricted(rec *model.ClientRecord) (bool, error) {
+	if !rec.DirectoryManaged {
+		return false, nil
+	}
+	return s.Settings.GetPortalRestrictDirectory()
+}
+
+// RestrictedSubID tells whether any client of the subscription is restricted.
+func (s *Service) RestrictedSubID(subID string) (bool, error) {
+	ids, err := s.restrictedIDs(subID)
+	return len(ids) > 0, err
+}
+
+func (s *Service) restrictedIDs(subID string) (map[int]struct{}, error) {
+	var recs []model.ClientRecord
+	if err := database.GetDB().Select("id", "directory_managed").
+		Where("sub_id = ? AND directory_managed = ?", subID, true).Find(&recs).Error; err != nil {
+		return nil, err
+	}
+	ids := map[int]struct{}{}
+	for i := range recs {
+		restricted, err := s.Restricted(&recs[i])
+		if err != nil {
+			return nil, err
+		}
+		if restricted {
+			ids[recs[i].Id] = struct{}{}
+		}
+	}
+	return ids, nil
+}

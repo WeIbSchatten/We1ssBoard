@@ -65,6 +65,7 @@ var defaultValueMap = map[string]string{
 	"secret":                    random.Seq(32),
 	"portalSecret":              random.Seq(32),
 	"portalEnabled":             "false",
+	"portalRestrictDirectory":   "false",
 	"panelGuid":                 uuid.NewString(),
 	"apiToken":                  "",
 	// Node mTLS material (opt-in). All default empty: the CA + master client
@@ -1488,6 +1489,11 @@ func (s *SettingService) GetLdapConfig() (ldaputil.Config, bool, error) {
 // GetPortalEnabled reports whether the client portal is served on the subscription server.
 func (s *SettingService) GetPortalEnabled() (bool, error) {
 	return s.getBool("portalEnabled")
+}
+
+// GetPortalRestrictDirectory reports whether directory clients get their subscription only in We1ssConnect.
+func (s *SettingService) GetPortalRestrictDirectory() (bool, error) {
+	return s.getBool("portalRestrictDirectory")
 }
 
 // GetPortalSecret signs portal web sessions; it is separate from the panel's session secret.

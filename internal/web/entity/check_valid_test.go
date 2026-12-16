@@ -103,3 +103,16 @@ func TestCheckValidSchedules(t *testing.T) {
 		}
 	}
 }
+
+// Without the portal a restricted client has neither a link nor a way to log in.
+func TestCheckValidRestrictDirectoryNeedsPortal(t *testing.T) {
+	s := &AllSetting{WebPort: 2053, SubPort: 2096, PortalRestrictDirectory: true}
+	err := s.CheckValid()
+	if err == nil || !strings.Contains(err.Error(), "directory clients can only be restricted while the client portal is on") {
+		t.Fatalf("restriction without the portal: err = %v", err)
+	}
+	s.PortalEnabled = true
+	if err := s.CheckValid(); err != nil {
+		t.Fatalf("restriction with the portal on: %v", err)
+	}
+}
