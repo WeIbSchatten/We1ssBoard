@@ -44,6 +44,39 @@ var smtpDeadline = 30 * time.Second
 
 // Send sends an HTML email to all configured recipients.
 func (s *EmailService) Send(subject, body string) error {
+	toStr, _ := s.settingService.GetSmtpTo()
+	recipients := parseRecipients(toStr)
+	if len(recipients) == 0 {
+		return fmt.Errorf("no recipients configured")
+	}
+	return s.send(recipients, subject, body)
+}
+
+// SendTo sends an HTML email to one address and to nobody else.
+func (s *EmailService) SendTo(to, subject, body string) error {
+	parsed, err := mail.ParseAddress(to)
+	if err != nil || parsed.Address != to {
+		return fmt.Errorf("not an email address")
+	}
+	return s.send([]string{to}, subject, body)
+}
+
+// Configured reports whether there is a server and a sender to send from.
+func (s *EmailService) Configured() bool {
+	host, err := s.settingService.GetSmtpHost()
+	return err == nil && host != "" && s.sender() != ""
+}
+
+// sender is the From address: its own setting, else the SMTP login.
+func (s *EmailService) sender() string {
+	if from, _ := s.settingService.GetSmtpFrom(); from != "" {
+		return from
+	}
+	username, _ := s.settingService.GetSmtpUsername()
+	return username
+}
+
+func (s *EmailService) send(recipients []string, subject, body string) error {
 	host, err := s.settingService.GetSmtpHost()
 	if err != nil || host == "" {
 		return fmt.Errorf("smtp host not configured")
@@ -54,24 +87,14 @@ func (s *EmailService) Send(subject, body string) error {
 	}
 	username, _ := s.settingService.GetSmtpUsername()
 	password, _ := s.settingService.GetSmtpPassword()
-	fromAddr, _ := s.settingService.GetSmtpFrom()
 	fromName, _ := s.settingService.GetSmtpFromName()
-	toStr, _ := s.settingService.GetSmtpTo()
 	encryptionType, _ := s.settingService.GetSmtpEncryptionType()
 
-	from := fromAddr
-	if from == "" {
-		from = username
-	}
+	from := s.sender()
 	if from == "" {
 		return fmt.Errorf("smtp from not configured")
 	}
 	from, fromName = resolveFrom(from, fromName)
-
-	recipients := parseRecipients(toStr)
-	if len(recipients) == 0 {
-		return fmt.Errorf("no recipients configured")
-	}
 
 	addr := net.JoinHostPort(host, fmt.Sprintf("%d", port))
 	msg := buildMessage(from, fromName, recipients, subject, body)
