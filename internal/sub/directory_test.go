@@ -1,6 +1,7 @@
 package sub
 
 import (
+	"encoding/json"
 	"net/http"
 	"reflect"
 	"strings"
@@ -81,5 +82,111 @@ func TestRestrictedClient_SharedSubIDStaysClosed(t *testing.T) {
 	restrictClient(t, "d.volkov")
 	if w := env.do(portalReq{method: "GET", path: "/sub/s1"}); w.Code != http.StatusNotFound || strings.Contains(w.Body.String(), "://") {
 		t.Fatalf("shared subscription = %d %q, want an empty 404", w.Code, w.Body)
+	}
+}
+
+// newRestrictablePortal adds an MTProto key to the fixture client and serves the raw body as plain text.
+func newRestrictablePortal(t *testing.T) portalEnv {
+	t.Helper()
+	env := newPortalEnv(t, true)
+	env.ctrl.sub.subEncrypt = false
+	env.ctrl.sub.subProfileMode = service.SubProfileModeCustom
+	env.ctrl.sub.subProfileUrl = "https://vpn.example.com/sub/{{SUB_ID}}"
+	db := database.GetDB()
+	ib := &model.Inbound{
+		UserId: 1, Tag: "tg", Enable: true, Listen: "203.0.113.5", Port: 4603, Protocol: model.MTProto, Remark: "tg",
+		Settings:       `{"clients":[{"email":"a.smirnova","subId":"s1","enable":true,"secret":"` + mtprotoTestSecret + `"}]}`,
+		StreamSettings: "{}",
+	}
+	if err := db.Create(ib).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&model.ClientInbound{ClientId: env.client.Id, InboundId: ib.Id}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Model(env.client).Update("secret", mtprotoTestSecret).Error; err != nil {
+		t.Fatal(err)
+	}
+	return env
+}
+
+func appRequest(token, format, features string) portalReq {
+	header := bearer(token)
+	if features != "" {
+		header["X-We1ssConnect-Features"] = features
+	}
+	return portalReq{method: "GET", path: "/portal/api/sub?format=" + format, header: header}
+}
+
+func TestPortalSub_Restricted(t *testing.T) {
+	env := newRestrictablePortal(t)
+	token := env.loginApp(t)
+
+	ordinary := env.do(appRequest(token, "raw", "auto-only"))
+	if ordinary.Code != http.StatusOK || ordinary.Header().Get("X-We1ssBoard-Policy") != "" ||
+		!strings.Contains(ordinary.Body.String(), "tg://") || !strings.Contains(ordinary.Header().Get("Profile-Web-Page-Url"), "/sub/s1") {
+		t.Fatalf("ordinary client = %d %v %q", ordinary.Code, ordinary.Header(), ordinary.Body)
+	}
+
+	restrictClient(t, "a.smirnova")
+	for _, tc := range []struct{ format, features, code string }{
+		{"raw", "", "app_update_required"},
+		{"json", "", "app_update_required"},
+		{"json", "auto-only", "directory_restricted"},
+		{"clash", "auto-only", "directory_restricted"},
+	} {
+		if w := env.do(appRequest(token, tc.format, tc.features)); w.Code != http.StatusForbidden || errorCode(w) != tc.code {
+			t.Errorf("%s with features %q = %d %s, want 403 %s", tc.format, tc.features, w.Code, w.Body, tc.code)
+		}
+	}
+
+	w := env.do(appRequest(token, "raw", "other, Auto-Only"))
+	body := w.Body.String()
+	if w.Code != http.StatusOK || w.Header().Get("X-We1ssBoard-Policy") != "auto-only" {
+		t.Fatalf("restricted app = %d %v", w.Code, w.Header())
+	}
+	if !strings.Contains(body, "vless://") || !strings.Contains(body, "trojan://") || strings.Contains(body, "tg://") {
+		t.Fatalf("restricted body = %q, want the servers without Telegram proxies", body)
+	}
+	for name, values := range w.Header() {
+		if strings.Contains(strings.Join(values, " "), "/sub/s1") {
+			t.Errorf("header %s = %q reveals the subscription link", name, values)
+		}
+	}
+}
+
+func TestPortalMe_Restricted(t *testing.T) {
+	env := newPortalEnv(t, true)
+	env.loginApp(t)
+	restrictClient(t, "a.smirnova")
+	web := env.loginWeb(t, portalPassword)
+
+	w := env.do(web.req("GET", "/portal/api/me", nil))
+	var me PortalProfile
+	if err := json.Unmarshal(w.Body.Bytes(), &me); err != nil {
+		t.Fatal(err)
+	}
+	if !me.Restricted || me.SubURL != "" || len(me.Keys) != 0 || strings.Contains(w.Body.String(), "/sub/s1") {
+		t.Fatalf("restricted profile = %s", w.Body)
+	}
+	if len(me.Devices) != 1 || me.Devices[0].Name != "Pixel 8" {
+		t.Fatalf("devices = %+v, want the signed-in Pixel 8", me.Devices)
+	}
+
+	w = env.do(web.req("PUT", "/portal/api/hidden", map[string]any{"keys": []portal.Key{{InboundID: env.trojan.Id}}}))
+	if w.Code != http.StatusForbidden || errorCode(w) != "directory_restricted" {
+		t.Fatalf("hiding a key = %d %s, want 403 directory_restricted", w.Code, w.Body)
+	}
+	var rows int64
+	database.GetDB().Model(&model.ClientSubHidden{}).Count(&rows)
+	if rows != 0 {
+		t.Fatalf("the refused request stored %d hidden keys", rows)
+	}
+}
+
+func TestDropTelegramLinks(t *testing.T) {
+	in := "vless://a\ntg://proxy?server=x\nhttps://t.me/webproxy?server=y\nhttps://t.me/proxy?server=z\ntrojan://b"
+	if got := dropTelegramLinks(in); got != "vless://a\ntrojan://b" {
+		t.Fatalf("dropTelegramLinks = %q", got)
 	}
 }

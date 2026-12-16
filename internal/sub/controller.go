@@ -485,11 +485,12 @@ func (a *SUBController) subs(c *gin.Context) {
 		return
 	}
 	logSubscriptionRoute(userAgent, "raw")
-	a.serveRawBody(c)
+	a.serveRawBody(c, false)
 }
 
 // serveRawBody writes the raw subscription for the request's :subid and records the fetch.
-func (a *SUBController) serveRawBody(c *gin.Context) {
+// autoOnly leaves out what a directory client must not see: Telegram proxies and the profile link.
+func (a *SUBController) serveRawBody(c *gin.Context, autoOnly bool) {
 	userAgent := c.GetHeader("User-Agent")
 	subId := c.Param("subid")
 	scheme, host, hostWithPort, _ := a.subService.ResolveRequest(c)
@@ -501,6 +502,11 @@ func (a *SUBController) serveRawBody(c *gin.Context) {
 	} else {
 		var result strings.Builder
 		for _, sub := range subs {
+			if autoOnly {
+				if sub = dropTelegramLinks(sub); sub == "" {
+					continue
+				}
+			}
 			result.WriteString(sub)
 			result.WriteString("\n")
 		}
@@ -508,6 +514,10 @@ func (a *SUBController) serveRawBody(c *gin.Context) {
 		// Add headers
 		header := subReq.subscriptionUserinfo(traffic)
 		metadata := a.metadataForSubRequest(func() *SubService { return subReq }, subId, builtinProfileURL(c, scheme, hostWithPort))
+		if autoOnly {
+			metadata.ProfileURL = ""
+			c.Header(policyHeader, policyAutoOnly)
+		}
 		a.ApplyCommonHeaders(c, header, a.updateInterval, metadata.Title, metadata.SupportURL, metadata.ProfileURL, metadata.Announce, a.subEnableRouting, a.subRoutingRules, a.subHideSettings)
 
 		// Incy's profile rides the raw body; other clients must not see that line (#6062).
