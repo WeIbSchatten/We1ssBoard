@@ -3430,6 +3430,10 @@
       "hint": "安装应用并使用工作账号和密码登录。应用会自动选择服务器。",
       "server": "服务器地址",
       "download": "下载 We1ssConnect"
+    },
+    "twoFactor": {
+      "mailSubject": "您的登录验证码",
+      "mailText": "请在客户门户或 We1ssConnect 中输入此验证码。有效期为 {{ .Minutes }} 分钟。如果不是您本人请求的，请修改密码。"
     }
   }
 }

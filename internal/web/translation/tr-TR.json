@@ -3430,6 +3430,10 @@
       "hint": "Uygulamayı yükleyin ve iş kullanıcı adınız ile parolanızla oturum açın. Sunucuyu uygulama seçer.",
       "server": "Sunucu adresi",
       "download": "We1ssConnect'i indir"
+    },
+    "twoFactor": {
+      "mailSubject": "Giriş kodunuz",
+      "mailText": "Bu kodu müşteri portalına veya We1ssConnect'e girin. {{ .Minutes }} dakika geçerlidir. Siz istemediyseniz parolanızı değiştirin."
     }
   }
 }

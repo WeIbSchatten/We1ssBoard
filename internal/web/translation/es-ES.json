@@ -3430,6 +3430,10 @@
       "hint": "Instale la aplicación e inicie sesión con su usuario y contraseña del trabajo. La aplicación elige el servidor.",
       "server": "Dirección del servidor",
       "download": "Descargar We1ssConnect"
+    },
+    "twoFactor": {
+      "mailSubject": "Su código de acceso",
+      "mailText": "Introduzca este código en el portal del cliente o en We1ssConnect. Es válido durante {{ .Minutes }} minutos. Si no lo ha solicitado, cambie su contraseña."
     }
   }
 }

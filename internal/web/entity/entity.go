@@ -208,6 +208,7 @@ type AllSetting struct {
 	LdapUserFilter         string `json:"ldapUserFilter" form:"ldapUserFilter"`
 	LdapUserAttr           string `json:"ldapUserAttr" form:"ldapUserAttr"`
 	LdapMailAttr           string `json:"ldapMailAttr" form:"ldapMailAttr"`
+	LdapHandlesMfa         bool   `json:"ldapHandlesMfa" form:"ldapHandlesMfa"`
 	LdapVlessField         string `json:"ldapVlessField" form:"ldapVlessField"`
 	LdapSyncCron           string `json:"ldapSyncCron" form:"ldapSyncCron"`
 	LdapFlagField          string `json:"ldapFlagField" form:"ldapFlagField"`

@@ -3430,6 +3430,10 @@
       "hint": "Install the app and sign in with your work login and password. The app picks the server itself.",
       "server": "Server address",
       "download": "Download We1ssConnect"
+    },
+    "twoFactor": {
+      "mailSubject": "Your sign-in code",
+      "mailText": "Enter this code in the client portal or in We1ssConnect. It works for {{ .Minutes }} minutes. If you did not ask for it, change your password."
     }
   }
 }

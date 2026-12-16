@@ -44,30 +44,32 @@ type PortalController struct {
 	svc      *portal.Service
 	settings *service.SettingService
 	limiter  *loginlimit.Limiter
+	factor   *portal.TwoFactor
 	readPage func() ([]byte, error)
 }
 
 // PortalProfile is what GET /portal/api/me returns.
 type PortalProfile struct {
-	Email      string           `json:"email"`
-	Enable     bool             `json:"enable"`
-	ExpiryTime int64            `json:"expiryTime"`
-	TotalGB    int64            `json:"totalGB"`
-	Up         int64            `json:"up"`
-	Down       int64            `json:"down"`
-	Group      string           `json:"group"`
-	SubURL     string           `json:"subUrl"`
-	MustChange bool             `json:"mustChange"`
-	LastOnline int64            `json:"lastOnline"`
-	LDAP       bool             `json:"ldap"`
-	Restricted bool             `json:"restricted"`
-	Keys       []portal.KeyInfo `json:"keys"`
-	Devices    []portal.Device  `json:"devices"`
-	CSRFToken  string           `json:"csrfToken,omitempty"`
+	Email      string                 `json:"email"`
+	Enable     bool                   `json:"enable"`
+	ExpiryTime int64                  `json:"expiryTime"`
+	TotalGB    int64                  `json:"totalGB"`
+	Up         int64                  `json:"up"`
+	Down       int64                  `json:"down"`
+	Group      string                 `json:"group"`
+	SubURL     string                 `json:"subUrl"`
+	MustChange bool                   `json:"mustChange"`
+	LastOnline int64                  `json:"lastOnline"`
+	LDAP       bool                   `json:"ldap"`
+	Restricted bool                   `json:"restricted"`
+	Keys       []portal.KeyInfo       `json:"keys"`
+	Devices    []portal.Device        `json:"devices"`
+	TwoFactor  portal.TwoFactorStatus `json:"twoFactor"`
+	CSRFToken  string                 `json:"csrfToken,omitempty"`
 }
 
-func NewPortalController(g *gin.RouterGroup, sub *SUBController, svc *portal.Service, settings *service.SettingService) *PortalController {
-	a := &PortalController{sub: sub, svc: svc, settings: settings, limiter: loginlimit.New(loginlimit.MaxFailures, loginlimit.Window, loginlimit.Cooldown)}
+func NewPortalController(g *gin.RouterGroup, sub *SUBController, svc *portal.Service, settings *service.SettingService, mailer portal.Mailer) *PortalController {
+	a := &PortalController{sub: sub, svc: svc, settings: settings, limiter: loginlimit.New(loginlimit.MaxFailures, loginlimit.Window, loginlimit.Cooldown), factor: portal.NewTwoFactor(svc, mailer)}
 	secret, err := settings.GetPortalSecret()
 	if err != nil {
 		logger.Warning("portal: session secret:", err)
@@ -81,12 +83,20 @@ func NewPortalController(g *gin.RouterGroup, sub *SUBController, svc *portal.Ser
 
 	api := g.Group("/api")
 	api.POST("/login", a.login)
+	api.POST("/login/verify", a.verifyLogin)
+	api.POST("/login/resend", a.resendLoginCode)
 	authed := api.Group("", a.authenticate)
 	authed.POST("/logout", a.logout)
 	authed.POST("/password", a.requireCSRF, a.changePassword)
 	gated := authed.Group("", a.requirePasswordChanged)
 	gated.GET("/me", a.me)
 	gated.GET("/sub", a.subscription)
+	factor := gated.Group("/2fa", a.requireCSRF)
+	factor.POST("/setup", a.requireActiveClient, a.setupFactor)
+	factor.POST("/enable", a.requireActiveClient, a.enableFactor)
+	factor.POST("/disable", a.disableFactor)
+	factor.POST("/recovery", a.newRecoveryCodes)
+	factor.POST("/send", a.sendFactorCode)
 	writable := gated.Group("", a.requireCSRF, a.requireActiveClient)
 	writable.PUT("/hidden", a.requireUnrestricted, a.replaceHidden)
 	writable.DELETE("/devices/:id", a.revokeDevice)
@@ -126,20 +136,36 @@ func (a *PortalController) login(c *gin.Context) {
 		portalError(c, http.StatusTooManyRequests, "too_many_attempts")
 		return
 	}
-	rec, _, err := a.svc.Authenticate(req.Login, req.Password)
+	rec, method, err := a.svc.Authenticate(req.Login, req.Password)
 	if err != nil {
 		a.limiter.RegisterFailure(ip, req.Login)
 		portalError(c, http.StatusUnauthorized, "invalid_credentials")
 		return
 	}
-	a.limiter.RegisterSuccess(ip, req.Login)
+	login := portal.Login{App: req.Client == "app", Device: strings.TrimSpace(req.Device), Lang: c.GetHeader("Accept-Language")}
+	if login.App && rec.PortalMustChange {
+		a.limiter.RegisterSuccess(ip, req.Login)
+		portalError(c, http.StatusForbidden, "must_change_password")
+		return
+	}
+	second, err := a.factor.Required(rec, method)
+	if err != nil {
+		portalError(c, http.StatusInternalServerError, "internal")
+		return
+	}
+	if second {
+		// The failure count stays until the second step, or a known password would buy endless tries.
+		a.holdLogin(c, rec, login)
+		return
+	}
+	a.grantLogin(c, rec, login)
+}
 
-	if req.Client == "app" {
-		if rec.PortalMustChange {
-			portalError(c, http.StatusForbidden, "must_change_password")
-			return
-		}
-		token, err := a.svc.IssueToken(rec.Id, strings.TrimSpace(req.Device))
+// grantLogin gives a fully confirmed login its token or web session.
+func (a *PortalController) grantLogin(c *gin.Context, rec *model.ClientRecord, login portal.Login) {
+	a.limiter.RegisterSuccess(clientip.RemoteIP(c), rec.Email)
+	if login.App {
+		token, err := a.svc.IssueToken(rec.Id, login.Device)
 		if err != nil {
 			portalError(c, http.StatusInternalServerError, "internal")
 			return
@@ -315,6 +341,11 @@ func (a *PortalController) me(c *gin.Context) {
 		portalError(c, http.StatusInternalServerError, "internal")
 		return
 	}
+	factor, err := a.factor.Status(rec)
+	if err != nil {
+		portalError(c, http.StatusInternalServerError, "internal")
+		return
+	}
 	var traffic xray.ClientTraffic
 	database.GetDB().Where("email = ?", rec.Email).Limit(1).Find(&traffic)
 	subURL := ""
@@ -325,7 +356,7 @@ func (a *PortalController) me(c *gin.Context) {
 	profile := PortalProfile{
 		Email: rec.Email, Enable: rec.Enable, ExpiryTime: rec.ExpiryTime, TotalGB: rec.TotalGB,
 		Up: traffic.Up, Down: traffic.Down, LastOnline: traffic.LastOnline, Group: rec.Group, SubURL: subURL,
-		MustChange: rec.PortalMustChange, LDAP: rec.PortalPasswordHash == "", Restricted: restricted, Keys: keys, Devices: devices,
+		MustChange: rec.PortalMustChange, LDAP: rec.PortalPasswordHash == "", Restricted: restricted, Keys: keys, Devices: devices, TwoFactor: factor,
 	}
 	if !isBearer(c) {
 		profile.CSRFToken, _ = session.EnsureCSRFToken(c)

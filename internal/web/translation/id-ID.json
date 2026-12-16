@@ -3430,6 +3430,10 @@
       "hint": "Pasang aplikasi dan masuk dengan login dan kata sandi kerja Anda. Aplikasi memilih server sendiri.",
       "server": "Alamat server",
       "download": "Unduh We1ssConnect"
+    },
+    "twoFactor": {
+      "mailSubject": "Kode masuk Anda",
+      "mailText": "Masukkan kode ini di portal klien atau di We1ssConnect. Kode berlaku selama {{ .Minutes }} menit. Jika Anda tidak memintanya, ganti kata sandi Anda."
     }
   }
 }

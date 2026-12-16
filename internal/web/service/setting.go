@@ -229,6 +229,7 @@ var defaultValueMap = map[string]string{
 	"ldapUserFilter":         "(objectClass=person)",
 	"ldapUserAttr":           "mail",
 	"ldapMailAttr":           "mail",
+	"ldapHandlesMfa":         "false",
 	"ldapVlessField":         "vless_enabled",
 	"ldapSyncCron":           "@every 1m",
 	"ldapFlagField":          "",
@@ -1408,6 +1409,11 @@ func (s *SettingService) GetLdapUserFilter() (string, error) {
 
 func (s *SettingService) GetLdapUserAttr() (string, error) {
 	return s.getString("ldapUserAttr")
+}
+
+// GetLdapHandlesMfa reports whether the directory asks for a second factor at a login itself.
+func (s *SettingService) GetLdapHandlesMfa() (bool, error) {
+	return s.getBool("ldapHandlesMfa")
 }
 
 // GetLdapMailAttr names the attribute holding the address portal codes are sent to.

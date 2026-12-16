@@ -3430,6 +3430,10 @@
       "hint": "Cài ứng dụng và đăng nhập bằng tên đăng nhập và mật khẩu công việc. Ứng dụng tự chọn máy chủ.",
       "server": "Địa chỉ máy chủ",
       "download": "Tải We1ssConnect"
+    },
+    "twoFactor": {
+      "mailSubject": "Mã đăng nhập của bạn",
+      "mailText": "Nhập mã này trong cổng khách hàng hoặc trong We1ssConnect. Mã có hiệu lực trong {{ .Minutes }} phút. Nếu bạn không yêu cầu, hãy đổi mật khẩu."
     }
   }
 }
