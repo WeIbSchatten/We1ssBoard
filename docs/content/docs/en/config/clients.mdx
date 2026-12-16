@@ -32,6 +32,16 @@ inbounds** at once, with per-client traffic accounting.
   (`restartXrayOnClientDisable`, on by default).
 </Callout>
 
+## Clients from the directory
+
+The panel marks a client as **From the directory** when the LDAP sync finds its login or when the
+client signs in to the portal with a directory password. The mark is on the **Client portal** tab.
+
+The mark stays when the login disappears from LDAP, so leaving the company does not reopen the
+subscription link. **Remove the mark** clears it; if the login is still in LDAP, the next sync sets
+it again. What the mark changes is described in
+[Subscription](/docs/config/subscription#directory-ldap-clients).
+
 ## Limits and IP control
 
 - **Traffic / expiry** caps disable the client when hit; a **Reset** period
