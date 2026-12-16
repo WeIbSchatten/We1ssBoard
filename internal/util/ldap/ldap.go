@@ -18,6 +18,7 @@ type Config struct {
 	BaseDN             string
 	UserFilter         string
 	UserAttr           string
+	MailAttr           string
 	FlagField          string
 	TruthyVals         []string
 	Invert             bool
@@ -27,8 +28,14 @@ func tlsConfig(cfg Config) *tls.Config {
 	return &tls.Config{InsecureSkipVerify: cfg.InsecureSkipVerify}
 }
 
-// FetchVlessFlags returns map[email]enabled
-func FetchVlessFlags(cfg Config) (map[string]bool, error) {
+// User is one directory entry as the panel needs it.
+type User struct {
+	Enabled bool
+	Mail    string
+}
+
+// FetchUsers returns the directory's users by login (cfg.UserAttr).
+func FetchUsers(cfg Config) (map[string]User, error) {
 	addr := fmt.Sprintf("%s:%d", cfg.Host, cfg.Port)
 
 	scheme := "ldap"
@@ -65,12 +72,19 @@ func FetchVlessFlags(cfg Config) (map[string]bool, error) {
 	if cfg.FlagField == "" {
 		cfg.FlagField = "vless_enabled"
 	}
+	if cfg.MailAttr == "" {
+		cfg.MailAttr = "mail"
+	}
+	attributes := []string{cfg.UserAttr, cfg.FlagField}
+	if !slices.Contains(attributes, cfg.MailAttr) {
+		attributes = append(attributes, cfg.MailAttr)
+	}
 
 	req := ldap.NewSearchRequest(
 		cfg.BaseDN,
 		ldap.ScopeWholeSubtree, ldap.NeverDerefAliases, 0, 0, false,
 		cfg.UserFilter,
-		[]string{cfg.UserAttr, cfg.FlagField},
+		attributes,
 		nil,
 	)
 
@@ -79,8 +93,12 @@ func FetchVlessFlags(cfg Config) (map[string]bool, error) {
 		return nil, err
 	}
 
-	result := make(map[string]bool, len(res.Entries))
-	for _, e := range res.Entries {
+	return usersFromEntries(cfg, res.Entries), nil
+}
+
+func usersFromEntries(cfg Config, entries []*ldap.Entry) map[string]User {
+	result := make(map[string]User, len(entries))
+	for _, e := range entries {
 		user := e.GetAttributeValue(cfg.UserAttr)
 		if user == "" {
 			continue
@@ -90,9 +108,9 @@ func FetchVlessFlags(cfg Config) (map[string]bool, error) {
 		if cfg.Invert {
 			enabled = !enabled
 		}
-		result[user] = enabled
+		result[user] = User{Enabled: enabled, Mail: e.GetAttributeValue(cfg.MailAttr)}
 	}
-	return result, nil
+	return result
 }
 
 // AuthenticateUser searches user by cfg.UserAttr and attempts to bind with provided password.
