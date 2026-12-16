@@ -1017,6 +1017,10 @@ type ClientRecord struct {
 	// Set by the LDAP sync or a directory login; leaving the directory does not clear it.
 	DirectoryManaged bool   `json:"directoryManaged" gorm:"column:directory_managed;default:false"`
 	DirectoryEmail   string `json:"-" gorm:"column:directory_email;default:''"`
+	// The portal's second factor: "", "totp" or "email"; the last step stops a code from working twice.
+	Portal2faMethod   string `json:"-" gorm:"column:portal_2fa_method;default:''"`
+	Portal2faSecret   string `json:"-" gorm:"column:portal_2fa_secret;default:''"`
+	Portal2faLastStep int64  `json:"-" gorm:"column:portal_2fa_last_step;default:0"`
 }
 
 func (ClientRecord) TableName() string { return "clients" }
@@ -1032,6 +1036,16 @@ type ClientPortalToken struct {
 }
 
 func (ClientPortalToken) TableName() string { return "client_portal_tokens" }
+
+// ClientPortalRecoveryCode opens the portal once when the second factor is lost; only its SHA-256 is stored.
+type ClientPortalRecoveryCode struct {
+	Id        int    `json:"id" gorm:"primaryKey;autoIncrement"`
+	ClientId  int    `json:"clientId" gorm:"column:client_id;index;not null"`
+	CodeHash  string `json:"-" gorm:"column:code_hash;size:64;not null"`
+	CreatedAt int64  `json:"createdAt" gorm:"autoCreateTime:milli"`
+}
+
+func (ClientPortalRecoveryCode) TableName() string { return "client_portal_recovery_codes" }
 
 // ClientSubHidden is one subscription key (inbound + host, 0 = no host) a client hid from itself.
 type ClientSubHidden struct {

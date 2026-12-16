@@ -101,6 +101,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapFlagField": {
         "type": "string"
       },
+      "ldapHandlesMfa": {
+        "type": "boolean"
+      },
       "ldapHost": {
         "type": "string"
       },
@@ -627,6 +630,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapDefaultTotalGB",
       "ldapEnable",
       "ldapFlagField",
+      "ldapHandlesMfa",
       "ldapHost",
       "ldapInboundTags",
       "ldapInsecureSkipVerify",
@@ -909,6 +913,9 @@ export const SCHEMAS: Record<string, unknown> = {
       },
       "ldapFlagField": {
         "type": "string"
+      },
+      "ldapHandlesMfa": {
+        "type": "boolean"
       },
       "ldapHost": {
         "type": "string"
@@ -1444,6 +1451,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapDefaultTotalGB",
       "ldapEnable",
       "ldapFlagField",
+      "ldapHandlesMfa",
       "ldapHost",
       "ldapInboundTags",
       "ldapInsecureSkipVerify",
@@ -2128,6 +2136,10 @@ export const SCHEMAS: Record<string, unknown> = {
       "status": {
         "example": "temporary",
         "type": "string"
+      },
+      "twoFactor": {
+        "example": "totp",
+        "type": "string"
       }
     },
     "required": [
@@ -2137,7 +2149,8 @@ export const SCHEMAS: Record<string, unknown> = {
       "portalEnabled",
       "portalUrl",
       "restricted",
-      "status"
+      "status",
+      "twoFactor"
     ],
     "type": "object"
   },

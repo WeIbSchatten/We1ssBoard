@@ -58,6 +58,7 @@ export const AllSettingSchema = z.object({
   ldapDefaultTotalGB: z.number().int().min(0),
   ldapEnable: z.boolean(),
   ldapFlagField: z.string(),
+  ldapHandlesMfa: z.boolean(),
   ldapHost: z.string(),
   ldapInboundTags: z.string(),
   ldapInsecureSkipVerify: z.boolean(),
@@ -255,6 +256,7 @@ export const AllSettingViewSchema = z.object({
   ldapDefaultTotalGB: z.number().int().min(0),
   ldapEnable: z.boolean(),
   ldapFlagField: z.string(),
+  ldapHandlesMfa: z.boolean(),
   ldapHost: z.string(),
   ldapInboundTags: z.string(),
   ldapInsecureSkipVerify: z.boolean(),
@@ -546,6 +548,7 @@ export const ClientPortalAccessSchema = z.object({
   portalUrl: z.string(),
   restricted: z.boolean(),
   status: z.string(),
+  twoFactor: z.string(),
 });
 export type ClientPortalAccess = z.infer<typeof ClientPortalAccessSchema>;
 

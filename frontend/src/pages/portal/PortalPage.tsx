@@ -48,11 +48,12 @@ export default function PortalPage() {
   else if (code === 'unauthorized') body = <PortalLogin onLoggedIn={reload} />;
   else if (code === 'must_change_password')
     body = <PortalChangePassword temporary onDone={reload} onUnauthorized={reload} />;
-  else if (me.error) body = <Alert type="error" showIcon title={portalErrorText(t, me.error)} />;
+  // A failed refresh keeps the profile: its recovery codes are shown only once.
   else if (me.data)
     body = (
       <PortalProfileView profile={me.data} onChanged={() => me.refetch()} onUnauthorized={reload} />
     );
+  else if (me.error) body = <Alert type="error" showIcon title={portalErrorText(t, me.error)} />;
 
   const direction = RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr';
   const title = window.__PORTAL__?.subTitle || t('portal.title');

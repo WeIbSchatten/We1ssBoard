@@ -6,7 +6,8 @@ import { FormProvider } from 'react-hook-form';
 
 import { FormField, useZodForm } from '@/components/form/rhf';
 import { PortalLoginFormSchema } from '@/schemas/portal';
-import type { PortalLoginFormValues } from '@/schemas/portal';
+import type { PortalHeldLogin, PortalLoginFormValues } from '@/schemas/portal';
+import PortalSecondStep from './PortalSecondStep';
 import { portalApi } from './portalApi';
 import { portalErrorText } from './portalErrors';
 
@@ -17,13 +18,15 @@ export default function PortalLogin({ onLoggedIn }: { onLoggedIn: () => void }) 
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [held, setHeld] = useState<PortalHeldLogin>();
 
   const onSubmit = async (values: PortalLoginFormValues) => {
     setBusy(true);
     setError('');
     try {
-      await portalApi.login(values.login, values.password);
-      onLoggedIn();
+      const answer = await portalApi.login(values.login, values.password);
+      if (answer.held) setHeld(answer.held);
+      else onLoggedIn();
     } catch (err) {
       setError(portalErrorText(t, err));
     } finally {
@@ -31,6 +34,13 @@ export default function PortalLogin({ onLoggedIn }: { onLoggedIn: () => void }) 
     }
   };
 
+  const startAgain = (message = '') => {
+    setHeld(undefined);
+    setError(message);
+    methods.setValue('password', '');
+  };
+
+  if (held) return <PortalSecondStep held={held} onDone={onLoggedIn} onBack={startAgain} />;
   return (
     <div className="portal-form">
       <Typography.Title level={4}>{t('portal.login.title')}</Typography.Title>

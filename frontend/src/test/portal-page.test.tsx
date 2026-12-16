@@ -20,6 +20,13 @@ export const PROFILE: PortalProfile = {
   ldap: false,
   restricted: false,
   lastOnline: 0,
+  twoFactor: {
+    method: '',
+    available: ['totp'],
+    byDirectory: false,
+    emailHint: '',
+    recoveryLeft: 0,
+  },
   keys: [
     { inboundId: 1, hostId: 0, remark: 'VLESS REALITY', protocol: 'vless', hidden: false },
     { inboundId: 2, hostId: 0, remark: 'Trojan', protocol: 'trojan', hidden: false },
@@ -66,7 +73,7 @@ describe('PortalPage', () => {
       .mockRejectedValueOnce(unauthorized())
       .mockRejectedValueOnce(new PortalApiError('must_change_password', 403))
       .mockResolvedValue(PROFILE);
-    vi.spyOn(portalApi, 'login').mockResolvedValue({ mustChange: true });
+    vi.spyOn(portalApi, 'login').mockResolvedValue({});
     const change = vi.spyOn(portalApi, 'changePassword').mockResolvedValue();
     renderWithProviders(<PortalPage />);
 
@@ -109,6 +116,31 @@ describe('PortalPage', () => {
     renderWithProviders(<PortalPage />);
     await screen.findByText('Your password is temporary. Choose a new one to continue.');
     expect(screen.getByRole('button', { name: /Log out/ })).toBeTruthy();
+  });
+});
+
+describe('PortalPage with fresh recovery codes', () => {
+  it('keeps them on screen when reloading the profile fails', async () => {
+    vi.spyOn(portalApi, 'me')
+      .mockResolvedValueOnce(PROFILE)
+      .mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.spyOn(portalApi, 'setupFactor').mockResolvedValue({
+      secret: 'JBSWY3DP',
+      otpauthUrl: 'otpauth://totp/x',
+      emailHint: '',
+    });
+    vi.spyOn(portalApi, 'enableFactor').mockResolvedValue(['aaaa-bbbb-cccc']);
+    renderWithProviders(<PortalPage />);
+    fireEvent.click(await screen.findByRole('tab', { name: /Security/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Authenticator app' }));
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret-pass' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.change(await screen.findByLabelText('Code'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
+    await screen.findByText('aaaa-bbbb-cccc');
+    await waitFor(() => expect(portalApi.me).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByText('aaaa-bbbb-cccc')).toBeTruthy();
   });
 });
 

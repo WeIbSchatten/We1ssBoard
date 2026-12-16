@@ -1223,7 +1223,16 @@
         "loginLabel": "Usuario",
         "passwordLabel": "Contraseña",
         "copyForClient": "Copiar para el cliente",
-        "credentials": "Portal del cliente: {url}\nUsuario: {login}\nContraseña temporal: {password}"
+        "credentials": "Portal del cliente: {url}\nUsuario: {login}\nContraseña temporal: {password}",
+        "twoFactorResetDone": "Segundo factor restablecido",
+        "twoFactor": "Segundo factor",
+        "twoFactorMethod": {
+          "none": "Desactivado",
+          "totp": "Aplicación de autenticación",
+          "email": "Código por correo"
+        },
+        "twoFactorReset": "Restablecer el segundo factor",
+        "twoFactorResetConfirm": "Bastará con la contraseña hasta que el cliente vuelva a activarlo. ¿Restablecer?"
       }
     },
     "groups": {
@@ -1633,7 +1642,9 @@
         "autoDelete": "Eliminar clientes automáticamente",
         "defaultTotalGb": "Total por defecto (GB)",
         "defaultExpiryDays": "Caducidad por defecto (días)",
-        "defaultIpLimit": "Límite IP por defecto"
+        "defaultIpLimit": "Límite IP por defecto",
+        "handlesMfa": "El directorio se encarga del segundo factor",
+        "handlesMfaDesc": "El portal no pide un código cuando un cliente entra con la contraseña del directorio. Actívelo solo si el propio LDAP comprueba un segundo factor."
       },
       "subFormats": {
         "finalMask": "Final Mask",
@@ -3430,6 +3441,41 @@
       "hint": "Instale la aplicación e inicie sesión con su usuario y contraseña del trabajo. La aplicación elige el servidor.",
       "server": "Dirección del servidor",
       "download": "Descargar We1ssConnect"
+    },
+    "twoFactor": {
+      "mailSubject": "Su código de acceso",
+      "mailText": "Introduzca este código en el portal del cliente o en We1ssConnect. Es válido durante {{ .Minutes }} minutos. Si no lo ha solicitado, cambie su contraseña.",
+      "title": "Verificación en dos pasos",
+      "hint": "Después de la contraseña, el portal y We1ssConnect también piden un código.",
+      "off": "Desactivada",
+      "totp": "Aplicación de autenticación",
+      "email": "Código a {email}",
+      "byDirectory": "El directorio de su empresa se encarga del segundo factor.",
+      "passwordPrompt": "Introduzca su contraseña para continuar.",
+      "next": "Continuar",
+      "scan": "Escanee el código QR con una aplicación de autenticación o introduzca la clave a mano y escriba el código que muestra.",
+      "key": "Clave",
+      "mailed": "Hemos enviado un código a {email}.",
+      "code": "Código",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "recoveryTitle": "Códigos de recuperación",
+      "recoveryHint": "Cada código sustituye una vez al habitual si no puede obtenerlo. Guárdelos ahora: no se mostrarán de nuevo.",
+      "saved": "Los he guardado",
+      "recoveryLeft": "Códigos de recuperación restantes: {count}",
+      "newRecovery": "Nuevos códigos de recuperación",
+      "sendCode": "Enviar un código",
+      "resend": "Enviar de nuevo",
+      "stepTitle": "Confirme que es usted",
+      "stepTotp": "Introduzca el código de su aplicación de autenticación.",
+      "useRecovery": "Usar un código de recuperación",
+      "recoveryCode": "Código de recuperación",
+      "back": "Atrás",
+      "wrongCode": "Código incorrecto",
+      "expired": "Este intento de acceso ha terminado. Vuelva a introducir su contraseña.",
+      "emailUnavailable": "No se pudo enviar el código. Use un código de recuperación o consulte a su administrador.",
+      "mailFailed": "No se pudo enviar el código. Inténtelo más tarde o consulte a su administrador.",
+      "useCode": "Usar el código habitual"
     }
   }
 }

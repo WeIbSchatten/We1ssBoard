@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -26,7 +27,15 @@ type portalEnv struct {
 	router *gin.Engine
 	svc    *portal.Service
 	ctrl   *PortalController
+	mailer *fakeMailer
+	clock  *testClock
 }
+
+// testClock stands in the middle of a TOTP step, so a slow test run never crosses into the next one.
+type testClock struct{ at time.Time }
+
+func (c *testClock) add(d time.Duration) { c.at = c.at.Add(d) }
+func (c *testClock) now() time.Time      { return c.at }
 
 func newPortalEnv(t *testing.T, enabled bool) portalEnv {
 	t.Helper()
@@ -44,8 +53,10 @@ func newPortalEnv(t *testing.T, enabled bool) portalEnv {
 	sub := NewSUBController(router.Group("/"), WithSUBJsonEnabled(true), WithSUBClashEnabled(true))
 	settings := &service.SettingService{}
 	svc := portal.New(settings)
-	ctrl := NewPortalController(router.Group("/portal"), sub, svc, settings)
-	return portalEnv{hiddenFixture: f, router: router, svc: svc, ctrl: ctrl}
+	mailer, clock := &fakeMailer{}, &testClock{at: time.Now().Truncate(30 * time.Second).Add(15 * time.Second)}
+	ctrl := NewPortalController(router.Group("/portal"), sub, svc, settings, mailer)
+	ctrl.factor.SetClock(clock.now)
+	return portalEnv{hiddenFixture: f, router: router, svc: svc, ctrl: ctrl, mailer: mailer, clock: clock}
 }
 
 type portalReq struct {
@@ -92,7 +103,25 @@ func (e portalEnv) loginWeb(t *testing.T, password string) webSession {
 
 func (e portalEnv) loginApp(t *testing.T) string {
 	t.Helper()
-	w := e.do(portalReq{method: "POST", path: "/portal/api/login", body: map[string]string{"login": "a.smirnova", "password": portalPassword, "client": "app", "device": "Pixel 8"}})
+	return e.loginAppWith(t, portalPassword)
+}
+
+// loginWebHeld logs in with a mailed code as the second step.
+func (e portalEnv) loginWebHeld(t *testing.T) webSession {
+	t.Helper()
+	held := e.hold(t, "web")
+	w := e.do(portalReq{method: "POST", path: "/portal/api/login/verify", body: map[string]string{"challenge": held.Challenge, "code": e.mailer.last()}})
+	var resp struct{ CSRFToken string }
+	_ = json.Unmarshal(w.Body.Bytes(), &resp)
+	if w.Code != http.StatusOK || resp.CSRFToken == "" {
+		t.Fatalf("second step = %d %s", w.Code, w.Body)
+	}
+	return webSession{cookies: mergeCookies(nil, w.Result().Cookies()), csrf: resp.CSRFToken}
+}
+
+func (e portalEnv) loginAppWith(t *testing.T, password string) string {
+	t.Helper()
+	w := e.do(portalReq{method: "POST", path: "/portal/api/login", body: map[string]string{"login": "a.smirnova", "password": password, "client": "app", "device": "Pixel 8"}})
 	if w.Code != http.StatusOK {
 		t.Fatalf("app login = %d %s", w.Code, w.Body)
 	}

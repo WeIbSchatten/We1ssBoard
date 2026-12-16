@@ -1,8 +1,6 @@
 package portal
 
 import (
-	"crypto/rand"
-	"math/big"
 	"net/url"
 
 	"gorm.io/gorm"
@@ -33,19 +31,11 @@ type Access struct {
 	Devices    int
 	Directory  bool
 	Restricted bool
+	TwoFactor  string
 }
 
 func newTemporaryPassword() (string, error) {
-	out := make([]byte, temporaryPasswordLength)
-	limit := big.NewInt(int64(len(temporaryPasswordAlphabet)))
-	for i := range out {
-		n, err := rand.Int(rand.Reader, limit)
-		if err != nil {
-			return "", err
-		}
-		out[i] = temporaryPasswordAlphabet[n.Int64()]
-	}
-	return string(out), nil
+	return randomText(temporaryPasswordAlphabet, temporaryPasswordLength)
 }
 
 // IssueTemporaryPassword replaces the client's portal password with a one-time one the
@@ -98,7 +88,7 @@ func (s *Service) AccessOf(clientID int) (Access, error) {
 	if err != nil {
 		return Access{}, err
 	}
-	access := Access{Directory: rec.DirectoryManaged, Restricted: restricted}
+	access := Access{Directory: rec.DirectoryManaged, Restricted: restricted, TwoFactor: rec.Portal2faMethod}
 	switch {
 	case rec.PortalPasswordHash != "" && rec.PortalMustChange:
 		access.Status = AccessTemporary

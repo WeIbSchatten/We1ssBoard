@@ -26,6 +26,13 @@ const PROFILE: PortalProfile = {
   ldap: false,
   restricted: false,
   lastOnline: 0,
+  twoFactor: {
+    method: '',
+    available: ['totp'],
+    byDirectory: false,
+    emailHint: '',
+    recoveryLeft: 0,
+  },
   keys: [
     { inboundId: 1, hostId: 0, remark: 'VLESS REALITY', protocol: 'vless', hidden: false },
     { inboundId: 2, hostId: 5, remark: 'Trojan CDN', protocol: 'trojan', hidden: false },

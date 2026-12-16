@@ -26,6 +26,14 @@ export function portalErrorText(t: TFunction, err: unknown): string {
       return t('portal.readOnly');
     case 'directory_restricted':
       return t('portal.connect.hint');
+    case 'wrong_code':
+      return t('portal.twoFactor.wrongCode');
+    case 'login_expired':
+      return t('portal.twoFactor.expired');
+    case 'email_unavailable':
+      return t('portal.twoFactor.mailFailed');
+    case 'two_factor_by_directory':
+      return t('portal.twoFactor.byDirectory');
     case 'csrf':
       return t('portal.csrf');
     default:

@@ -156,6 +156,7 @@ export class AllSetting {
   ldapUserFilter = '(objectClass=person)';
   ldapUserAttr = 'mail';
   ldapMailAttr = 'mail';
+  ldapHandlesMfa = false;
   ldapVlessField = 'vless_enabled';
   ldapSyncCron = '@every 1m';
   ldapFlagField = '';

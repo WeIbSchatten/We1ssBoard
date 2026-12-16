@@ -45,10 +45,16 @@ export function useClientPortalMutations(email: string) {
     mutationFn: () => HttpUtil.post(`${BASE}/directoryClear/${encodeURIComponent(email)}`),
     onSuccess: invalidate,
   });
+  const resetTwoFactor = useMutation({
+    mutationFn: () => HttpUtil.post(`${BASE}/portal2faReset/${encodeURIComponent(email)}`),
+    onSuccess: invalidate,
+  });
   return {
+    resetTwoFactor: resetTwoFactor.mutateAsync,
     issuePassword: issue.mutateAsync,
     revokeAccess: revoke.mutateAsync,
     clearDirectory: clearDirectory.mutateAsync,
-    pending: issue.isPending || revoke.isPending || clearDirectory.isPending,
+    pending:
+      issue.isPending || revoke.isPending || clearDirectory.isPending || resetTwoFactor.isPending,
   };
 }

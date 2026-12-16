@@ -24,6 +24,42 @@
   margin-top: 28px;
 }
 
+.portal-2fa {
+  margin-top: 40px;
+}
+
+.portal-2fa-tag {
+  margin-inline-end: 8px;
+}
+
+.portal-code-input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.15em;
+}
+
+.portal-code-links {
+  margin-top: 8px;
+}
+
+.portal-code-links .ant-btn-link {
+  padding-inline: 4px;
+}
+
+.portal-qr {
+  margin: 0 auto 16px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.portal-recovery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
 .portal-form-inline {
   max-width: 420px;
 }

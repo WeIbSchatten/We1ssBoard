@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ZodError } from 'zod';
 
@@ -22,6 +23,13 @@ const PROFILE = {
   mustChange: false,
   ldap: false,
   lastOnline: 0,
+  twoFactor: {
+    method: '',
+    available: ['totp'],
+    byDirectory: false,
+    emailHint: '',
+    recoveryLeft: 0,
+  },
   keys: [{ inboundId: 1, hostId: 0, remark: 'VLESS', protocol: 'vless', hidden: false }],
   devices: null,
   csrfToken: 'csrf-from-me',
@@ -30,6 +38,14 @@ const PROFILE = {
 afterEach(() => vi.restoreAllMocks());
 
 describe('portalApi', () => {
+  it('asks for mails in the language chosen on the page', async () => {
+    document.cookie = 'subLang=ru-RU';
+    const http = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(204, undefined));
+    await portalApi.resendLoginCode('ch-1');
+    document.cookie = 'subLang=; max-age=0';
+    expect(new Headers(http.mock.calls[0][1]?.headers).get('Accept-Language')).toBe('ru-RU');
+  });
+
   it('logs in as a web client and sends the CSRF token on later writes', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')

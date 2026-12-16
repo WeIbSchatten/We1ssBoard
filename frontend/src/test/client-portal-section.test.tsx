@@ -18,6 +18,7 @@ function mockHttp(
       portalEnabled: true,
       directory: false,
       restricted: false,
+      twoFactor: '',
       portalUrl: 'https://vpn.example.com/portal',
       ...access,
     }),
@@ -87,6 +88,25 @@ describe('ClientPortalSection', () => {
     await screen.findByText('Own password');
     expect(screen.queryByText('From the directory')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove the mark' })).toBeNull();
+  });
+
+  it('resets the second factor after confirmation', async () => {
+    const { post } = mockHttp({ twoFactor: 'totp' });
+    renderWithProviders(<ClientPortalSection email="alice" />);
+    expect(await screen.findByText('Authenticator app')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset the second factor' }));
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
+    await waitFor(() =>
+      expect(post.mock.calls[0]?.[0]).toBe('/panel/api/clients/portal2faReset/alice'),
+    );
+  });
+
+  it('offers no reset while the second factor is off', async () => {
+    mockHttp({});
+    renderWithProviders(<ClientPortalSection email="alice" />);
+    expect(await screen.findByText('Second factor')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reset the second factor' })).toBeNull();
   });
 
   it('asks to save a new client first', () => {

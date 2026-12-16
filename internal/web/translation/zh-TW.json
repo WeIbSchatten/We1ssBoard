@@ -1223,7 +1223,16 @@
         "loginLabel": "登入名稱",
         "passwordLabel": "密碼",
         "copyForClient": "複製給客戶",
-        "credentials": "客戶入口網站：{url}\n登入名稱：{login}\n臨時密碼：{password}"
+        "credentials": "客戶入口網站：{url}\n登入名稱：{login}\n臨時密碼：{password}",
+        "twoFactorResetDone": "雙重驗證已重設",
+        "twoFactor": "雙重驗證",
+        "twoFactorMethod": {
+          "none": "已關閉",
+          "totp": "驗證器應用程式",
+          "email": "電子郵件驗證碼"
+        },
+        "twoFactorReset": "重設雙重驗證",
+        "twoFactorResetConfirm": "在客戶重新開啟之前，僅憑密碼即可登入。要重設嗎？"
       }
     },
     "groups": {
@@ -1633,7 +1642,9 @@
         "autoDelete": "自動刪除客戶端",
         "defaultTotalGb": "預設總流量 (GB)",
         "defaultExpiryDays": "預設到期 (天)",
-        "defaultIpLimit": "預設 IP 限制"
+        "defaultIpLimit": "預設 IP 限制",
+        "handlesMfa": "雙重驗證由目錄提供",
+        "handlesMfaDesc": "客戶使用目錄密碼登入時，入口不會要求驗證碼。僅當 LDAP 本身會檢查第二重驗證時才開啟。"
       },
       "subFormats": {
         "finalMask": "Final Mask",
@@ -3430,6 +3441,41 @@
       "hint": "安裝應用程式並使用工作帳號和密碼登入。應用程式會自動選擇伺服器。",
       "server": "伺服器位址",
       "download": "下載 We1ssConnect"
+    },
+    "twoFactor": {
+      "mailSubject": "您的登入驗證碼",
+      "mailText": "請在客戶入口或 We1ssConnect 中輸入此驗證碼。有效期為 {{ .Minutes }} 分鐘。如果不是您本人要求的，請變更密碼。",
+      "title": "雙重驗證",
+      "hint": "輸入密碼後，入口和 We1ssConnect 還會要求輸入驗證碼。",
+      "off": "已關閉",
+      "totp": "驗證器應用程式",
+      "email": "傳送驗證碼到 {email}",
+      "byDirectory": "第二重驗證由公司目錄提供。",
+      "passwordPrompt": "請輸入密碼以繼續。",
+      "next": "繼續",
+      "scan": "使用驗證器應用程式掃描 QR 碼或手動輸入金鑰，然後輸入顯示的驗證碼。",
+      "key": "金鑰",
+      "mailed": "驗證碼已傳送到 {email}。",
+      "code": "驗證碼",
+      "turnOn": "開啟",
+      "turnOff": "關閉",
+      "recoveryTitle": "復原碼",
+      "recoveryHint": "無法取得一般驗證碼時，每個復原碼可使用一次。請立即儲存，之後不會再顯示。",
+      "saved": "我已儲存",
+      "recoveryLeft": "剩餘復原碼：{count}",
+      "newRecovery": "產生新的復原碼",
+      "sendCode": "傳送驗證碼",
+      "resend": "重新傳送",
+      "stepTitle": "確認是您本人",
+      "stepTotp": "請輸入驗證器應用程式中的驗證碼。",
+      "useRecovery": "使用復原碼",
+      "recoveryCode": "復原碼",
+      "back": "返回",
+      "wrongCode": "驗證碼錯誤",
+      "expired": "本次登入已結束，請重新輸入密碼。",
+      "emailUnavailable": "無法傳送驗證碼。請使用復原碼或聯絡管理員。",
+      "mailFailed": "無法傳送驗證碼。請稍後再試或聯絡管理員。",
+      "useCode": "使用一般驗證碼"
     }
   }
 }

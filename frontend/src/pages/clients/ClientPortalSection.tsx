@@ -21,7 +21,8 @@ const CONFIRM_STYLES = { root: { maxWidth: 340 } };
 function Manage({ email }: { email: string }) {
   const { t } = useTranslation();
   const access = useClientPortalAccess(email);
-  const { issuePassword, revokeAccess, clearDirectory, pending } = useClientPortalMutations(email);
+  const { issuePassword, revokeAccess, clearDirectory, resetTwoFactor, pending } =
+    useClientPortalMutations(email);
   const [issued, setIssued] = useState<ClientPortalPassword>();
 
   if (access.isLoading) return <Spin />;
@@ -31,7 +32,7 @@ function Manage({ email }: { email: string }) {
   if (!access.data.portalEnabled) {
     return <Alert type="info" showIcon title={t('pages.clients.portal.disabled')} />;
   }
-  const { status, hiddenKeys, devices, portalUrl, directory, restricted } = access.data;
+  const { status, hiddenKeys, devices, portalUrl, directory, restricted, twoFactor } = access.data;
   const copyForClient = async (password: string) => {
     const text = t('pages.clients.portal.credentials', { url: portalUrl, login: email, password });
     if (await ClipboardManager.copyText(text)) getMessage().success(t('copied'));
@@ -59,6 +60,9 @@ function Manage({ email }: { email: string }) {
           {hiddenKeys}
         </Descriptions.Item>
         <Descriptions.Item label={t('pages.clients.portal.devices')}>{devices}</Descriptions.Item>
+        <Descriptions.Item label={t('pages.clients.portal.twoFactor')}>
+          {t(`pages.clients.portal.twoFactorMethod.${twoFactor || 'none'}`)}
+        </Descriptions.Item>
       </Descriptions>
       {issued && (
         <Alert
@@ -118,6 +122,18 @@ function Manage({ email }: { email: string }) {
             {t('pages.clients.portal.revoke')}
           </Button>
         </Popconfirm>
+        {twoFactor && (
+          <Popconfirm
+            placement="topLeft"
+            styles={CONFIRM_STYLES}
+            okText={t('confirm')}
+            cancelText={t('cancel')}
+            title={t('pages.clients.portal.twoFactorResetConfirm')}
+            onConfirm={() => resetTwoFactor()}
+          >
+            <Button disabled={pending}>{t('pages.clients.portal.twoFactorReset')}</Button>
+          </Popconfirm>
+        )}
         {directory && (
           <Popconfirm
             placement="topLeft"

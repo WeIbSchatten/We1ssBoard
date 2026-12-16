@@ -247,3 +247,50 @@ func TestClassifySMTPErrorReturnsUnprefixedKeys(t *testing.T) {
 		})
 	}
 }
+
+// Portal codes go to the client alone: a copy to the admins' address would let them log in as it.
+func TestSendToReachesOnlyTheGivenAddress(t *testing.T) {
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "we1ssboard.db"))
+	addr, recordedLines := startFakeSMTPServer(t)
+	host, portStr, _ := net.SplitHostPort(addr)
+	port, _ := strconv.Atoi(portStr)
+	settings := service.SettingService{}
+	mailer := NewEmailService(settings)
+	if mailer.Configured() {
+		t.Fatal("configured without a host")
+	}
+	for _, err := range []error{
+		settings.SetSmtpHost(host), settings.SetSmtpPort(port), settings.SetSmtpTo("admin@example.com"), settings.SetSmtpEncryptionType("none"),
+	} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if mailer.Configured() {
+		t.Fatal("configured without a sender")
+	}
+	if err := settings.SetSmtpFrom("panel@example.com"); err != nil {
+		t.Fatal(err)
+	}
+	if !mailer.Configured() {
+		t.Fatal("not configured with a host and a sender")
+	}
+
+	for _, bad := range []string{"", "ivanov", "a@corp.example, admin@example.com", "a@corp.example\r\nRCPT TO:<x@evil.example>"} {
+		if err := mailer.SendTo(bad, "s", "b"); err == nil {
+			t.Errorf("sent to %q", bad)
+		}
+	}
+	if err := mailer.SendTo("ivanov@corp.example", "code", "123456"); err != nil {
+		t.Fatal(err)
+	}
+	var recipients []string
+	for _, line := range recordedLines() {
+		if strings.HasPrefix(line, "RCPT TO:") || strings.HasPrefix(line, "To: ") {
+			recipients = append(recipients, line)
+		}
+	}
+	if got := strings.Join(recipients, " | "); got != "RCPT TO:<ivanov@corp.example> | To: ivanov@corp.example" {
+		t.Errorf("recipients = %s", got)
+	}
+}
