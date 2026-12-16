@@ -32,28 +32,30 @@
 
 ## Файлы
 
-| Файл | Ответственность |
-| --- | --- |
-| `internal/util/ldap/ldap.go` | Чтение адреса вместе с флагом |
-| `internal/web/service/portal/directory.go` (новый) | Пометка, снятие, `Restricted` |
-| `internal/sub/directory.go` (новый) | Обработчик маршрутов, фильтр Telegram-ссылок |
-| `internal/web/job/ldap_sync_job.go` | Вызов пометки |
-| `internal/sub/controller.go`, `portal_controller.go`, `portal_hidden.go` | Применение ограничения |
-| `internal/web/service/tgbot/tgbot_portal.go`, `tgbot_router.go` | Отказ боту |
-| `internal/web/controller/client_portal.go`, `client.go` | Карточка и снятие признака |
-| `frontend/src/pages/{settings,portal,clients}` | Интерфейс |
+| Файл                                                                     | Ответственность                              |
+| ------------------------------------------------------------------------ | -------------------------------------------- |
+| `internal/util/ldap/ldap.go`                                             | Чтение адреса вместе с флагом                |
+| `internal/web/service/portal/directory.go` (новый)                       | Пометка, снятие, `Restricted`                |
+| `internal/sub/directory.go` (новый)                                      | Обработчик маршрутов, фильтр Telegram-ссылок |
+| `internal/web/job/ldap_sync_job.go`                                      | Вызов пометки                                |
+| `internal/sub/controller.go`, `portal_controller.go`, `portal_hidden.go` | Применение ограничения                       |
+| `internal/web/service/tgbot/tgbot_portal.go`, `tgbot_router.go`          | Отказ боту                                   |
+| `internal/web/controller/client_portal.go`, `client.go`                  | Карточка и снятие признака                   |
+| `frontend/src/pages/{settings,portal,clients}`                           | Интерфейс                                    |
 
 ---
 
 ### Task 1: Признак «из каталога»
 
 **Files:**
+
 - Modify: `internal/database/model/model.go` (`ClientRecord`), `internal/util/ldap/ldap.go`, `internal/web/job/ldap_sync_job.go`, `internal/web/service/portal/auth.go`
 - Modify: `internal/web/service/setting.go`, `internal/web/entity/entity.go` (`ldapMailAttr`)
 - Create: `internal/web/service/portal/directory.go`
 - Test: `internal/util/ldap/ldap_test.go`, `internal/web/service/portal/directory_test.go`, `internal/web/job/ldap_directory_test.go`
 
 **Interfaces — Produces:**
+
 - `ClientRecord.DirectoryManaged bool` (`json:"directoryManaged"`, колонка `directory_managed`, default `false`)
 - `ClientRecord.DirectoryEmail string` (`json:"-"`, колонка `directory_email`, default `''`)
 - `ldaputil.Config.MailAttr string`; `type ldaputil.User struct { Enabled bool; Mail string }`
@@ -152,10 +154,12 @@ Expected: PASS.
 ### Task 2: Настройка и решение «ограничен»
 
 **Files:**
+
 - Modify: `internal/web/service/setting.go`, `internal/web/entity/entity.go` (`CheckValid`), `internal/web/service/portal/directory.go`, `hidden.go`, `internal/sub/portal_hidden.go`
 - Test: `internal/web/service/portal/directory_test.go`, `internal/web/entity/check_valid_test.go`
 
 **Interfaces:**
+
 - Consumes: `ClientRecord.DirectoryManaged` (задача 1)
 - Produces:
   - `AllSetting.PortalRestrictDirectory bool` (`json:"portalRestrictDirectory"`), `SettingService.GetPortalRestrictDirectory() (bool, error)`
@@ -210,11 +214,13 @@ func TestRestricted(t *testing.T) {
 ### Task 3: Публичные маршруты подписки
 
 **Files:**
+
 - Create: `internal/sub/directory.go`
 - Modify: `internal/sub/controller.go` (`initRouter`)
 - Test: `internal/sub/directory_test.go`
 
 **Interfaces:**
+
 - Consumes: `portal.Service.RestrictedSubID`
 - Produces: `(*SUBController).denyRestricted(c *gin.Context)`; тестовый помощник `restrictClient(t *testing.T, email string)`: помечает клиента и включает `portalRestrictDirectory`
 
@@ -250,10 +256,12 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 ### Task 4: API кабинета
 
 **Files:**
+
 - Modify: `internal/sub/portal_controller.go`, `internal/sub/controller.go` (`serveRawBody`), `internal/sub/directory.go`
 - Test: `internal/sub/directory_test.go`
 
 **Interfaces:**
+
 - Consumes: `portal.Service.Restricted`, `restrictClient`
 - Produces: `PortalProfile.Restricted bool` (`json:"restricted"`); `dropTelegramLinks(entry string) string`; `serveRawBody(c *gin.Context, autoOnly bool)`
 
@@ -261,12 +269,12 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 
 `TestPortalSub_Restricted` (токен из `loginApp`, клиент ограничен; в базе есть ещё MTProto-inbound этого клиента с секретом):
 
-| Запрос | Ожидание |
-| --- | --- |
-| `raw` без заголовка возможностей | 403 `app_update_required` |
+| Запрос                                       | Ожидание                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
+| `raw` без заголовка возможностей             | 403 `app_update_required`                                                         |
 | `raw` с `X-We1ssConnect-Features: auto-only` | 200, `X-We1ssBoard-Policy: auto-only`, есть `vless://` и `trojan://`, нет `tg://` |
-| то же, `format=json` и `format=clash` | 403 `directory_restricted` |
-| обычный клиент с заголовком | 200, нет `X-We1ssBoard-Policy`, есть `tg://` |
+| то же, `format=json` и `format=clash`        | 403 `directory_restricted`                                                        |
+| обычный клиент с заголовком                  | 200, нет `X-We1ssBoard-Policy`, есть `tg://`                                      |
 
 Ещё один случай: `subProfileUrl` настроен как `https://vpn.example.com/sub/{{SUB_ID}}` — ни один заголовок и тело ответа ограниченному клиенту не содержат `s1`-ссылки `/sub/s1`.
 
@@ -289,11 +297,13 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 ### Task 5: Telegram-бот
 
 **Files:**
+
 - Modify: `internal/web/service/tgbot/tgbot_portal.go`, `tgbot_router.go` (ветка `splitClientLinkCallback`)
 - Modify: 13 файлов `internal/web/translation/`
 - Test: `internal/web/service/tgbot/tgbot_directory_test.go`
 
 **Interfaces:**
+
 - Consumes: `portal.Service.Restricted`, `ClientByEmail`, `PageURL(host string) string`
 - Produces: `(t *Tgbot) refuseDirectoryLinks(chatID int64, email string) bool` — `true`, если сообщение об отказе отправлено
 - Ключ `tgbot.messages.directoryNoLinks`:
@@ -319,11 +329,13 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 ### Task 6: API панели
 
 **Files:**
+
 - Modify: `internal/web/entity/portal.go`, `internal/web/service/portal/admin.go` (`Access`), `internal/web/controller/client_portal.go`, `client.go`
 - Modify: `frontend/src/pages/api-docs/endpoints.ts`; сгенерированные файлы, `docs/public/openapi.json`, `docs/content/docs/en/reference/api/*`
 - Test: `internal/web/controller/client_portal_test.go`
 
 **Interfaces — Produces:**
+
 - `ClientPortalAccess.Directory bool` (`json:"directory" example:"true"`), `ClientPortalAccess.Restricted bool` (`json:"restricted" example:"false"`)
 - `POST /panel/api/clients/directoryClear/:email`, ответ без `obj`, сообщение `pages.clients.portal.directoryCleared`
 
@@ -344,6 +356,7 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 ### Task 7: Интерфейс
 
 **Files:**
+
 - Modify: `frontend/src/models/setting.ts`, `frontend/src/schemas/setting.ts`, `frontend/src/schemas/portal.ts`
 - Modify: `frontend/src/pages/settings/SubscriptionGeneralTab.tsx`, `GeneralTab.tsx`
 - Modify: `frontend/src/pages/portal/PortalProfile.tsx`, `portalErrors.ts`; create `PortalConnectApp.tsx`
@@ -352,25 +365,26 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 - Test: `frontend/src/test/portal-profile.test.tsx`, `client-portal-section.test.tsx`
 
 **Interfaces:**
+
 - Consumes: поля задач 2, 4, 6
 - Produces: `PortalConnectApp({ server }: { server: string })`; `clearDirectory()` в `useClientPortalMutations`; `restricted: z.boolean().default(false)` в `PortalProfileSchema`
 
 Тексты (en / ru), остальные 11 локалей переводятся по смыслу:
 
-| Ключ | en | ru |
-| --- | --- | --- |
-| `pages.settings.portalRestrictDirectory` | Directory clients connect only through We1ssConnect | Клиенты каталога подключаются только через We1ssConnect |
+| Ключ                                         | en                                                                                                                                                                                               | ru                                                                                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pages.settings.portalRestrictDirectory`     | Directory clients connect only through We1ssConnect                                                                                                                                              | Клиенты каталога подключаются только через We1ssConnect                                                                                                                                     |
 | `pages.settings.portalRestrictDirectoryDesc` | Clients from LDAP lose the subscription link, QR codes and the key list. Hiddify, Incy, OpenWrt and older We1ssConnect versions stop getting their subscription. Other clients are not affected. | Клиенты из LDAP не видят ссылку подписки, QR-коды и список ключей. Hiddify, Incy, OpenWrt и старые версии We1ssConnect перестанут получать их подписку. Остальных клиентов это не касается. |
-| `pages.settings.ldap.mailAttr` | Email attribute | Атрибут почты |
-| `portal.connect.title` | Connect with We1ssConnect | Подключение через We1ssConnect |
-| `portal.connect.hint` | Install the app and sign in with your work login and password. The app picks the server itself. | Установите приложение и войдите с рабочим логином и паролем. Сервер приложение выберет само. |
-| `portal.connect.server` | Server address | Адрес сервера |
-| `portal.connect.download` | Download We1ssConnect | Скачать We1ssConnect |
-| `pages.clients.portal.directory` | From the directory | Из каталога |
-| `pages.clients.portal.directoryRestricted` | This client's subscription link does not work: they connect only through We1ssConnect. | Ссылка подписки этого клиента не работает: он подключается только через We1ssConnect. |
-| `pages.clients.portal.directoryClear` | Remove the mark | Снять признак |
-| `pages.clients.portal.directoryClearConfirm` | If the login is still in LDAP, the next sync marks the client again. Remove the mark? | Если логин ещё есть в LDAP, следующая синхронизация вернёт признак. Снять? |
-| `pages.clients.portal.directoryCleared` | The client is no longer marked as a directory client | Признак «Из каталога» снят |
+| `pages.settings.ldap.mailAttr`               | Email attribute                                                                                                                                                                                  | Атрибут почты                                                                                                                                                                               |
+| `portal.connect.title`                       | Connect with We1ssConnect                                                                                                                                                                        | Подключение через We1ssConnect                                                                                                                                                              |
+| `portal.connect.hint`                        | Install the app and sign in with your work login and password. The app picks the server itself.                                                                                                  | Установите приложение и войдите с рабочим логином и паролем. Сервер приложение выберет само.                                                                                                |
+| `portal.connect.server`                      | Server address                                                                                                                                                                                   | Адрес сервера                                                                                                                                                                               |
+| `portal.connect.download`                    | Download We1ssConnect                                                                                                                                                                            | Скачать We1ssConnect                                                                                                                                                                        |
+| `pages.clients.portal.directory`             | From the directory                                                                                                                                                                               | Из каталога                                                                                                                                                                                 |
+| `pages.clients.portal.directoryRestricted`   | This client's subscription link does not work: they connect only through We1ssConnect.                                                                                                           | Ссылка подписки этого клиента не работает: он подключается только через We1ssConnect.                                                                                                       |
+| `pages.clients.portal.directoryClear`        | Remove the mark                                                                                                                                                                                  | Снять признак                                                                                                                                                                               |
+| `pages.clients.portal.directoryClearConfirm` | If the login is still in LDAP, the next sync marks the client again. Remove the mark?                                                                                                            | Если логин ещё есть в LDAP, следующая синхронизация вернёт признак. Снять?                                                                                                                  |
+| `pages.clients.portal.directoryCleared`      | The client is no longer marked as a directory client                                                                                                                                             | Признак «Из каталога» снят                                                                                                                                                                  |
 
 - [ ] **Step 1: Тесты**
 
@@ -395,6 +409,7 @@ if got.Code != unknown.Code || got.Body.String() != unknown.Body.String() || !re
 ### Task 8: Документация и итоговая проверка
 
 **Files:**
+
 - Modify: `CHANGELOG.md`, `CHANGELOG.ru_RU.md` (`## [Unreleased]`)
 - Modify: `docs/content/docs/{en,ru}/config/subscription.mdx`, `docs/content/docs/{en,ru}/config/clients.mdx`
 
