@@ -31,11 +31,11 @@ type portalEnv struct {
 	clock  *testClock
 }
 
-// testClock moves the second step's time without waiting.
-type testClock struct{ shift time.Duration }
+// testClock stands in the middle of a TOTP step, so a slow test run never crosses into the next one.
+type testClock struct{ at time.Time }
 
-func (c *testClock) add(d time.Duration) { c.shift += d }
-func (c *testClock) now() time.Time      { return time.Now().Add(c.shift) }
+func (c *testClock) add(d time.Duration) { c.at = c.at.Add(d) }
+func (c *testClock) now() time.Time      { return c.at }
 
 func newPortalEnv(t *testing.T, enabled bool) portalEnv {
 	t.Helper()
@@ -53,7 +53,7 @@ func newPortalEnv(t *testing.T, enabled bool) portalEnv {
 	sub := NewSUBController(router.Group("/"), WithSUBJsonEnabled(true), WithSUBClashEnabled(true))
 	settings := &service.SettingService{}
 	svc := portal.New(settings)
-	mailer, clock := &fakeMailer{}, &testClock{}
+	mailer, clock := &fakeMailer{}, &testClock{at: time.Now().Truncate(30 * time.Second).Add(15 * time.Second)}
 	ctrl := NewPortalController(router.Group("/portal"), sub, svc, settings, mailer)
 	ctrl.factor.SetClock(clock.now)
 	return portalEnv{hiddenFixture: f, router: router, svc: svc, ctrl: ctrl, mailer: mailer, clock: clock}

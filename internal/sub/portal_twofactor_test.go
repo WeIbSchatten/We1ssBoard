@@ -109,7 +109,7 @@ func (e portalEnv) enableTOTP(t *testing.T) (string, []string) {
 		t.Fatal("the second factor is on before its first code")
 	}
 	// The previous step, so that the current one is still free for a login.
-	code := gotp.NewDefaultTOTP(setup.Secret).AtTime(time.Now().Add(-30 * time.Second))
+	code := gotp.NewDefaultTOTP(setup.Secret).AtTime(e.clock.now().Add(-30 * time.Second))
 	w = e.do(web.req("POST", "/portal/api/2fa/enable", map[string]string{"code": code}))
 	if w.Code != http.StatusOK {
 		t.Fatalf("enable = %d %s", w.Code, w.Body)
@@ -140,7 +140,7 @@ func TestPortal2FA_TOTPLoginForAppAndWeb(t *testing.T) {
 	e := newPortalEnv(t, true)
 	secret, _ := e.enableTOTP(t)
 	code := func(shift int) string {
-		return gotp.NewDefaultTOTP(secret).AtTime(time.Now().Add(time.Duration(shift) * 30 * time.Second))
+		return gotp.NewDefaultTOTP(secret).AtTime(e.clock.now().Add(time.Duration(shift) * 30 * time.Second))
 	}
 
 	app := e.hold(t, "app")
