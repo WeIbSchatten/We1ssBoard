@@ -1210,6 +1210,7 @@
         "sentToTelegram": "Juga dikirim ke klien lewat Telegram.",
         "saveFirst": "Simpan klien terlebih dahulu untuk mengelola akses portal.",
         "disabled": "Portal klien nonaktif. Aktifkan di pengaturan langganan.",
+        "directoryCleared": "Klien tidak lagi ditandai sebagai klien direktori",
         "revoked": "Akses portal dicabut",
         "clientNotFound": "Klien tidak ditemukan",
         "issueConfirm": "Terbitkan kata sandi sementara baru? Kata sandi saat ini berhenti berlaku dan semua perangkat dikeluarkan.",

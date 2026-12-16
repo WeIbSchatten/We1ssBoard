@@ -1210,6 +1210,7 @@
         "sentToTelegram": "Also sent to the client in Telegram.",
         "saveFirst": "Save the client first to manage portal access.",
         "disabled": "The client portal is off. Turn it on in Subscription settings.",
+        "directoryCleared": "The client is no longer marked as a directory client",
         "revoked": "Portal access revoked",
         "clientNotFound": "Client not found",
         "issueConfirm": "Issue a new temporary password? The current password stops working and every device is signed out.",

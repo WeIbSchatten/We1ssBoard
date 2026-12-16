@@ -31,6 +31,8 @@ type Access struct {
 	Status     AccessStatus
 	HiddenKeys int
 	Devices    int
+	Directory  bool
+	Restricted bool
 }
 
 func newTemporaryPassword() (string, error) {
@@ -92,7 +94,11 @@ func (s *Service) AccessOf(clientID int) (Access, error) {
 	if err := database.GetDB().First(&rec, clientID).Error; err != nil {
 		return Access{}, err
 	}
-	var access Access
+	restricted, err := s.Restricted(&rec)
+	if err != nil {
+		return Access{}, err
+	}
+	access := Access{Directory: rec.DirectoryManaged, Restricted: restricted}
 	switch {
 	case rec.PortalPasswordHash != "" && rec.PortalMustChange:
 		access.Status = AccessTemporary

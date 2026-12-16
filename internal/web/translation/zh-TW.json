@@ -1210,6 +1210,7 @@
         "sentToTelegram": "也已透過 Telegram 傳送給客戶。",
         "saveFirst": "請先儲存客戶，再管理入口存取。",
         "disabled": "客戶入口已關閉。請在訂閱設定中開啟。",
+        "directoryCleared": "已移除該客戶端的目錄標記",
         "revoked": "已撤銷入口存取",
         "clientNotFound": "找不到客戶",
         "issueConfirm": "要發放新的臨時密碼嗎？目前的密碼將失效，所有裝置都會登出。",

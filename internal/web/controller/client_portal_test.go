@@ -81,3 +81,33 @@ func TestClientPortalEndpoints(t *testing.T) {
 		}
 	}
 }
+
+func TestClientDirectoryClear(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "we1ssboard.db"))
+	db := database.GetDB()
+	if err := db.Create(&model.ClientRecord{Email: "alice", SubID: "s1", Enable: true, DirectoryManaged: true}).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"portalEnabled", "portalRestrictDirectory"} {
+		if err := db.Create(&model.Setting{Key: key, Value: "true"}).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	router := gin.New()
+	NewClientController(router.Group("/panel/api/clients"))
+	const accessPath = "/panel/api/clients/portal/alice"
+
+	if got := callPortal[entity.ClientPortalAccess](t, router, http.MethodGet, accessPath); !got.Obj.Directory || !got.Obj.Restricted {
+		t.Fatalf("access before = %+v, want a restricted directory client", got.Obj)
+	}
+	if got := callPortal[any](t, router, http.MethodPost, "/panel/api/clients/directoryClear/alice"); !got.Success {
+		t.Fatalf("clear failed: %+v", got)
+	}
+	if got := callPortal[entity.ClientPortalAccess](t, router, http.MethodGet, accessPath); got.Obj.Directory || got.Obj.Restricted {
+		t.Fatalf("access after = %+v, want an ordinary client", got.Obj)
+	}
+	if got := callPortal[any](t, router, http.MethodPost, "/panel/api/clients/directoryClear/ghost"); got.Success {
+		t.Fatal("clearing an unknown client succeeded")
+	}
+}

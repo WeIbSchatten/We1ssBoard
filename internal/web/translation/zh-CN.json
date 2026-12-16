@@ -1210,6 +1210,7 @@
         "sentToTelegram": "也已通过 Telegram 发送给客户。",
         "saveFirst": "请先保存客户，再管理门户访问。",
         "disabled": "客户门户已关闭。请在订阅设置中开启。",
+        "directoryCleared": "已移除该客户端的目录标记",
         "revoked": "已撤销门户访问",
         "clientNotFound": "未找到客户",
         "issueConfirm": "要发放新的临时密码吗？当前密码将失效，所有设备都会退出。",

@@ -1210,6 +1210,7 @@
         "sentToTelegram": "Também enviada ao cliente pelo Telegram.",
         "saveFirst": "Salve o cliente primeiro para gerenciar o acesso ao portal.",
         "disabled": "O portal do cliente está desativado. Ative-o nas configurações de assinatura.",
+        "directoryCleared": "O cliente não está mais marcado como cliente do diretório",
         "revoked": "Acesso ao portal revogado",
         "clientNotFound": "Cliente não encontrado",
         "issueConfirm": "Emitir uma nova senha temporária? A senha atual deixa de funcionar e todos os dispositivos são desconectados.",

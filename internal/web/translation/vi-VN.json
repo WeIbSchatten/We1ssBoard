@@ -1210,6 +1210,7 @@
         "sentToTelegram": "Cũng đã gửi cho khách hàng qua Telegram.",
         "saveFirst": "Hãy lưu khách hàng trước để quản lý quyền truy cập cổng.",
         "disabled": "Cổng khách hàng đang tắt. Hãy bật trong cài đặt đăng ký.",
+        "directoryCleared": "Máy khách không còn được đánh dấu là thuộc thư mục",
         "revoked": "Đã thu hồi quyền truy cập cổng",
         "clientNotFound": "Không tìm thấy khách hàng",
         "issueConfirm": "Cấp mật khẩu tạm thời mới? Mật khẩu hiện tại sẽ ngừng hoạt động và mọi thiết bị bị đăng xuất.",

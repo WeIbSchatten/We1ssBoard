@@ -6,6 +6,8 @@ type ClientPortalAccess struct {
 	HiddenKeys    int    `json:"hiddenKeys" example:"2"`
 	Devices       int    `json:"devices" example:"1"`
 	PortalEnabled bool   `json:"portalEnabled" example:"true"`
+	Directory     bool   `json:"directory" example:"true"`
+	Restricted    bool   `json:"restricted" example:"false"`
 	PortalURL     string `json:"portalUrl" example:"https://vpn.example.com:2096/portal"`
 }
 
