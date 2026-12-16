@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"sync"
@@ -442,5 +443,75 @@ func TestPortal2FA_MailedCodeTurnsItOff(t *testing.T) {
 	}
 	if w := e.do(web.req("POST", "/portal/api/2fa/disable", map[string]string{"code": e.mailer.last()})); w.Code != http.StatusNoContent {
 		t.Fatalf("disable with a mailed code = %d %s", w.Code, w.Body)
+	}
+}
+
+func TestPortal2FA_AuthenticatorShowsTheRealNames(t *testing.T) {
+	e := newPortalEnv(t, true)
+	db := database.GetDB()
+	db.Create(&model.Setting{Key: "subTitle", Value: "Мой VPN & Co"})
+	db.Model(e.client).Update("email", "иван петров")
+	w := e.do(portalReq{method: "POST", path: "/portal/api/login", body: map[string]string{"login": "иван петров", "password": portalPassword, "client": "app", "device": "d"}})
+	token := decode[heldLogin](t, w.Body.Bytes()).Token
+	w = e.do(portalReq{method: "POST", path: "/portal/api/2fa/setup", header: bearer(token), body: map[string]string{"method": "totp", "password": portalPassword}})
+	setup := decode[factorSetup](t, w.Body.Bytes())
+	uri, err := url.Parse(setup.OtpauthURL)
+	if err != nil {
+		t.Fatalf("%v: %s", err, w.Body)
+	}
+	if uri.Scheme != "otpauth" || uri.Host != "totp" || uri.Path != "/Мой VPN & Co:иван петров" {
+		t.Errorf("label = %q in %s", uri.Path, setup.OtpauthURL)
+	}
+	if q := uri.Query(); q.Get("issuer") != "Мой VPN & Co" || q.Get("secret") != setup.Secret || strings.Contains(uri.RawQuery, "+") {
+		t.Errorf("query = %q", uri.RawQuery)
+	}
+}
+
+func TestPortal2FA_RequestsAreBounded(t *testing.T) {
+	e := newPortalEnv(t, true)
+	status, body, _ := e.post("/login", map[string]string{"login": "a.smirnova", "password": portalPassword, "client": "web", "device": strings.Repeat("x", 1<<20)})
+	if status != http.StatusBadRequest {
+		t.Fatalf("a login of one megabyte = %d %.80s, want 400", status, body)
+	}
+}
+
+func TestPortal2FA_ClientHoldsFewLogins(t *testing.T) {
+	e := newPortalEnv(t, true)
+	_, recovery := e.enableTOTP(t)
+	first := e.hold(t, "app")
+	var last heldLogin
+	for range 20 {
+		e.clock.add(time.Second)
+		last = e.hold(t, "app")
+	}
+	if status, body := e.verify(first.Challenge, recovery[0]); status != http.StatusBadRequest || !strings.Contains(body, "login_expired") {
+		t.Fatalf("the oldest of 21 held logins = %d %s, want login_expired", status, body)
+	}
+	if status, body := e.verify(last.Challenge, recovery[0]); status != http.StatusOK {
+		t.Fatalf("the newest = %d %s", status, body)
+	}
+}
+
+func TestPortal2FA_PreparedSetupRunsOut(t *testing.T) {
+	for name, change := range map[string]func(e portalEnv){
+		"ten minutes":      func(e portalEnv) { e.clock.add(10 * time.Minute) },
+		"password changed": func(e portalEnv) { _, _ = e.svc.ChangePassword(e.client.Id, portalPassword, "another-pass") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := newPortalEnv(t, true)
+			web := e.loginWeb(t, portalPassword)
+			w := e.do(web.req("POST", "/portal/api/2fa/setup", map[string]string{"method": "totp", "password": portalPassword}))
+			secret := decode[factorSetup](t, w.Body.Bytes()).Secret
+			change(e)
+			rec := e.clientRow(t)
+			if rec.PortalSessionEpoch != 0 {
+				web = e.loginWeb(t, "another-pass")
+			}
+			code := gotp.NewDefaultTOTP(secret).AtTime(e.clock.now())
+			w = e.do(web.req("POST", "/portal/api/2fa/enable", map[string]string{"code": code}))
+			if w.Code != http.StatusBadRequest || errorCode(w) != "login_expired" {
+				t.Fatalf("enable = %d %s, want login_expired", w.Code, w.Body)
+			}
+		})
 	}
 }

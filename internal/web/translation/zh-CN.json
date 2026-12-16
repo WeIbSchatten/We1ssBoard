@@ -3472,9 +3472,10 @@
       "recoveryCode": "恢复码",
       "back": "返回",
       "wrongCode": "验证码错误",
-      "expired": "已超时，请重新输入密码。",
+      "expired": "本次登录已结束，请重新输入密码。",
       "emailUnavailable": "无法发送验证码。请使用恢复码或联系管理员。",
-      "mailFailed": "无法发送验证码。请稍后重试或联系管理员。"
+      "mailFailed": "无法发送验证码。请稍后重试或联系管理员。",
+      "useCode": "使用常规验证码"
     }
   }
 }

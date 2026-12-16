@@ -3472,9 +3472,10 @@
       "recoveryCode": "Kurtarma kodu",
       "back": "Geri",
       "wrongCode": "Yanlış kod",
-      "expired": "Çok fazla zaman geçti. Parolanızı yeniden girin.",
+      "expired": "Bu giriş denemesi sona erdi. Parolanızı yeniden girin.",
       "emailUnavailable": "Kod gönderilemedi. Bir kurtarma kodu kullanın veya yöneticinize başvurun.",
-      "mailFailed": "Kod gönderilemedi. Daha sonra yeniden deneyin veya yöneticinize başvurun."
+      "mailFailed": "Kod gönderilemedi. Daha sonra yeniden deneyin veya yöneticinize başvurun.",
+      "useCode": "Olağan kodu kullan"
     }
   }
 }

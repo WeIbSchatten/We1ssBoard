@@ -1,6 +1,8 @@
 package portal
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"regexp"
@@ -107,9 +109,14 @@ func TestRecoveryCodeWorksOnceAndOnlyForItsClient(t *testing.T) {
 	}
 	var stored []model.ClientPortalRecoveryCode
 	database.GetDB().Where("client_id = ?", rec.Id).Find(&stored)
+	want := map[string]bool{}
+	for _, code := range codes[2:] {
+		sum := sha256.Sum256([]byte(strings.ReplaceAll(code, "-", "")))
+		want[hex.EncodeToString(sum[:])] = true
+	}
 	for _, row := range stored {
-		if len(row.CodeHash) != 64 || strings.Contains(strings.Join(codes, ""), row.CodeHash) {
-			t.Fatalf("stored %q, want only a SHA-256", row.CodeHash)
+		if !want[row.CodeHash] {
+			t.Fatalf("stored %q, want the SHA-256 of an unused code", row.CodeHash)
 		}
 	}
 }
@@ -192,5 +199,52 @@ func TestSecretIsEncryptedAtRest(t *testing.T) {
 	other.Portal2faSecret = rec.Portal2faSecret
 	if ok, err := svc.useTOTP(&other, codeAt(now), now); ok || err == nil {
 		t.Fatalf("another client's secret: %v, %v; want an error", ok, err)
+	}
+}
+
+func testCodec(t *testing.T, active string) *nodetoken.Codec {
+	t.Helper()
+	codec, err := nodetoken.NewCodec(nodetoken.ModeRequired, &nodetoken.Keyring{
+		ActiveID: active, Keys: map[string][32]byte{"k1": {1, 2, 3}, "k2": {4, 5, 6}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return codec
+}
+
+func TestSecretsMoveToTheActiveKey(t *testing.T) {
+	initPortalDB(t)
+	t.Cleanup(func() { nodetoken.Init(nil) })
+	svc := New(&service.SettingService{})
+	plain := addClient(t, "a.smirnova", "").Id
+	enableTOTP(t, svc, plain)
+	nodetoken.Init(testCodec(t, "k1"))
+	old := addClient(t, "d.volkov", "").Id
+	enableTOTP(t, svc, old)
+
+	nodetoken.Init(testCodec(t, "k2"))
+	if changed, err := EncryptSecrets(); changed != 2 || err != nil {
+		t.Fatalf("EncryptSecrets = %d, %v; want 2 changed", changed, err)
+	}
+	now := time.Unix(1_800_000_015, 0)
+	for _, id := range []int{plain, old} {
+		rec := storedClient(t, id)
+		if !nodetoken.Active().EncryptedWithActive(rec.Portal2faSecret) {
+			t.Fatalf("client %d: %q is not under the active key", id, rec.Portal2faSecret)
+		}
+		if ok, err := svc.useTOTP(&rec, codeAt(now), now); !ok || err != nil {
+			t.Fatalf("client %d after the rotation: %v, %v", id, ok, err)
+		}
+	}
+	if changed, err := EncryptSecrets(); changed != 0 || err != nil {
+		t.Fatalf("second run = %d, %v; want nothing to do", changed, err)
+	}
+
+	// Encryption switched off later: an error to log, not a panic inside the TOTP library.
+	nodetoken.Init(nil)
+	rec := storedClient(t, old)
+	if ok, err := svc.useTOTP(&rec, codeAt(now), now); ok || err == nil {
+		t.Fatalf("an encrypted secret without a key: %v, %v; want an error", ok, err)
 	}
 }

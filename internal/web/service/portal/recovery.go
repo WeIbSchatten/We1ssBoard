@@ -2,6 +2,8 @@ package portal
 
 import (
 	"crypto/rand"
+	"errors"
+	"fmt"
 	"math/big"
 	"strconv"
 	"strings"
@@ -31,6 +33,13 @@ const (
 // secretAAD ties a stored TOTP secret to its client: a row copied to another client does not decrypt.
 func secretAAD(clientID int) []byte {
 	return []byte("clients/portal_2fa_secret/" + strconv.Itoa(clientID))
+}
+
+func decryptSecret(rec *model.ClientRecord) (string, error) {
+	if nodetoken.IsEncrypted(rec.Portal2faSecret) && !nodetoken.Enabled() {
+		return "", errors.New("the TOTP secret is encrypted but NODE_TOKEN_ENCRYPTION is off")
+	}
+	return nodetoken.DecryptBound(secretAAD(rec.Id), rec.Portal2faSecret)
 }
 
 // saveTwoFactor turns a confirmed second factor on and returns its recovery codes, shown only once.
@@ -72,7 +81,7 @@ func updateTwoFactor(tx *gorm.DB, clientID int, method, secret string, lastStep 
 
 // useTOTP accepts a code of the client's authenticator app once.
 func (s *Service) useTOTP(rec *model.ClientRecord, code string, now time.Time) (bool, error) {
-	secret, err := nodetoken.DecryptBound(secretAAD(rec.Id), rec.Portal2faSecret)
+	secret, err := decryptSecret(rec)
 	if err != nil || secret == "" {
 		return false, err
 	}
@@ -144,4 +153,36 @@ func randomText(alphabet string, length int) (string, error) {
 		out[i] = alphabet[n.Int64()]
 	}
 	return string(out), nil
+}
+
+// EncryptSecrets stores every TOTP secret under the active key and returns how many it changed.
+func EncryptSecrets() (int, error) {
+	codec, db := nodetoken.Active(), database.GetDB()
+	var rows []model.ClientRecord
+	if err := db.Select("id", "portal_2fa_secret").Where("portal_2fa_secret <> ''").Order("id").Find(&rows).Error; err != nil {
+		return 0, err
+	}
+	changed := 0
+	for i := range rows {
+		id, old := rows[i].Id, rows[i].Portal2faSecret
+		if codec.EncryptedWithActive(old) {
+			continue
+		}
+		secret, err := decryptSecret(&rows[i])
+		if err != nil {
+			return changed, fmt.Errorf("client %d: %w", id, err)
+		}
+		stored, err := codec.EncryptBound(secretAAD(id), secret)
+		if err != nil {
+			return changed, fmt.Errorf("client %d: %w", id, err)
+		}
+		// Only over the value just read: the client may be changing its second factor right now.
+		res := db.Model(&model.ClientRecord{}).Where("id = ? AND portal_2fa_secret = ?", id, old).
+			UpdateColumn("portal_2fa_secret", stored)
+		if res.Error != nil {
+			return changed, res.Error
+		}
+		changed += int(res.RowsAffected)
+	}
+	return changed, nil
 }

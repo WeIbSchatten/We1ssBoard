@@ -3472,9 +3472,10 @@
       "recoveryCode": "Código de recuperación",
       "back": "Atrás",
       "wrongCode": "Código incorrecto",
-      "expired": "Ha pasado demasiado tiempo. Vuelva a introducir su contraseña.",
+      "expired": "Este intento de acceso ha terminado. Vuelva a introducir su contraseña.",
       "emailUnavailable": "No se pudo enviar el código. Use un código de recuperación o consulte a su administrador.",
-      "mailFailed": "No se pudo enviar el código. Inténtelo más tarde o consulte a su administrador."
+      "mailFailed": "No se pudo enviar el código. Inténtelo más tarde o consulte a su administrador.",
+      "useCode": "Usar el código habitual"
     }
   }
 }

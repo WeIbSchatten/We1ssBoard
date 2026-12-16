@@ -119,6 +119,31 @@ describe('PortalPage', () => {
   });
 });
 
+describe('PortalPage with fresh recovery codes', () => {
+  it('keeps them on screen when reloading the profile fails', async () => {
+    vi.spyOn(portalApi, 'me')
+      .mockResolvedValueOnce(PROFILE)
+      .mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.spyOn(portalApi, 'setupFactor').mockResolvedValue({
+      secret: 'JBSWY3DP',
+      otpauthUrl: 'otpauth://totp/x',
+      emailHint: '',
+    });
+    vi.spyOn(portalApi, 'enableFactor').mockResolvedValue(['aaaa-bbbb-cccc']);
+    renderWithProviders(<PortalPage />);
+    fireEvent.click(await screen.findByRole('tab', { name: /Security/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Authenticator app' }));
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret-pass' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.change(await screen.findByLabelText('Code'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
+    await screen.findByText('aaaa-bbbb-cccc');
+    await waitFor(() => expect(portalApi.me).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByText('aaaa-bbbb-cccc')).toBeTruthy();
+  });
+});
+
 describe('PortalPage document', () => {
   it('names the browser tab and marks the language of the chosen locale', async () => {
     vi.spyOn(portalApi, 'me').mockRejectedValue(unauthorized());

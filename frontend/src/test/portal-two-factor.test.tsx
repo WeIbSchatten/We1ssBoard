@@ -99,6 +99,9 @@ describe('the second step of a login', () => {
     });
     const onLoggedIn = await login();
     expect(screen.getByText(/The code could not be sent/)).toBeTruthy();
+    click('Use the usual code');
+    expect(screen.getByRole('button', { name: /Send again/ })).toBeTruthy();
+    click('Use a recovery code');
     fill('Recovery code', CODES[0]);
     click('Sign in');
     await waitFor(() => expect(onLoggedIn).toHaveBeenCalled());
@@ -115,7 +118,7 @@ describe('the second step of a login', () => {
     fill('Recovery code', CODES[0]);
     click('Sign in');
     expect(
-      await screen.findByText('Too much time has passed. Enter your password again.'),
+      await screen.findByText('This sign-in has ended. Enter your password again.'),
     ).toBeTruthy();
     expect((screen.getByLabelText('Login') as HTMLInputElement).value).toBe('a.smirnova');
     expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('');
@@ -198,7 +201,28 @@ describe('PortalTwoFactor', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('lets a disabled client turn it off but not on', () => {
+  it('shows the real state when another tab already turned it on', async () => {
+    serve({
+      '/2fa/setup': [[200, { secret: 'JBSWY3DP', otpauthUrl: 'otpauth://totp/x' }]],
+      '/2fa/enable': [[409, { error: 'two_factor_on' }]],
+    });
+    const { onChanged } = renderFactor({});
+    click('Authenticator app');
+    fill('Password', 'secret-pass');
+    click('Continue');
+    fireEvent.change(await screen.findByLabelText('Code'), { target: { value: '123456' } });
+    click('Turn on');
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(screen.queryByLabelText('Code')).toBeNull();
+  });
+
+  it('lets a disabled client turn it off', () => {
+    renderFactor({ method: 'totp' }, true);
+    const off = screen.getByRole('button', { name: 'Turn off' }) as HTMLButtonElement;
+    expect(off.disabled).toBe(false);
+  });
+
+  it('does not let a disabled client turn it on', () => {
     renderFactor({}, true);
     const on = screen.getByRole('button', { name: 'Authenticator app' }) as HTMLButtonElement;
     expect(on.disabled).toBe(true);

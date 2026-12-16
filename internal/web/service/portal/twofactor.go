@@ -8,13 +8,13 @@ import (
 	"errors"
 	"html"
 	"net/mail"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
 
-	"github.com/xlzd/gotp"
 	"gorm.io/gorm"
 
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database"
@@ -30,6 +30,8 @@ const (
 	pendingLifetime   = 10 * time.Minute
 	maxTriesPerLogin  = 5
 	maxPendingLogins  = 10000
+	maxPerClient      = 20
+	maxLangLength     = 64
 	codeFailures      = 10
 	codeFailureWindow = 15 * time.Minute
 	mailPause         = time.Minute
@@ -150,6 +152,7 @@ func (t *TwoFactor) byDirectory(method Method) (bool, error) {
 
 // Begin holds a login whose password was right. With ErrMail the challenge still takes a recovery code.
 func (t *TwoFactor) Begin(rec *model.ClientRecord, login Login) (Pending, error) {
+	login.Lang = login.Lang[:min(len(login.Lang), maxLangLength)]
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
 		return Pending{}, err
@@ -157,10 +160,21 @@ func (t *TwoFactor) Begin(rec *model.ClientRecord, login Login) (Pending, error)
 	pending := Pending{Challenge: base64.RawURLEncoding.EncodeToString(raw), Method: rec.Portal2faMethod}
 	now := t.now()
 	t.mu.Lock()
+	own, oldest := 0, ""
 	for key, p := range t.logins {
 		if !now.Before(p.until) || len(t.logins) >= maxPendingLogins {
 			delete(t.logins, key)
+			continue
 		}
+		if p.clientID == rec.Id {
+			own++
+			if oldest == "" || p.until.Before(t.logins[oldest].until) {
+				oldest = key
+			}
+		}
+	}
+	if own >= maxPerClient {
+		delete(t.logins, oldest)
 	}
 	t.logins[crypto.HashTokenSHA256(pending.Challenge)] = &pendingLogin{
 		clientID: rec.Id, epoch: rec.PortalSessionEpoch, created: rec.CreatedAt, login: login, until: now.Add(pendingLifetime),
@@ -305,7 +319,7 @@ func (t *TwoFactor) StartSetup(rec *model.ClientRecord, password, method, lang s
 		if issuer == "" {
 			issuer = "We1ssBoard"
 		}
-		setup = Setup{Secret: pending.secret, OtpauthURL: gotp.NewDefaultTOTP(pending.secret).ProvisioningUri(rec.Email, issuer)}
+		setup = Setup{Secret: pending.secret, OtpauthURL: otpauthURL(issuer, rec.Email, pending.secret)}
 	case TwoFactorEmail:
 		if err := t.mail(rec, lang); err != nil {
 			return Setup{}, err
@@ -318,6 +332,13 @@ func (t *TwoFactor) StartSetup(rec *model.ClientRecord, password, method, lang s
 	defer t.mu.Unlock()
 	t.setups[rec.Id] = pending
 	return setup, nil
+}
+
+// otpauthURL is what an authenticator app scans. Spaces must be %20: apps show a plus sign as it is.
+func otpauthURL(issuer, account, secret string) string {
+	issuer = strings.ReplaceAll(issuer, ":", " ")
+	query := "secret=" + secret + "&issuer=" + strings.ReplaceAll(url.QueryEscape(issuer), "+", "%20")
+	return (&url.URL{Scheme: "otpauth", Host: "totp", Path: "/" + issuer + ":" + account, RawQuery: query}).String()
 }
 
 // Enable turns the prepared second factor on and returns the recovery codes, shown only now.

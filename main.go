@@ -27,6 +27,7 @@ import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/global"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/panel"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/portal"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/tgbot"
 
 	"github.com/joho/godotenv"
@@ -362,6 +363,12 @@ func encryptNodeTokens() {
 		os.Exit(1)
 	}
 	fmt.Printf("node-token migration complete: %d re-encrypted, %d already current/skipped\n", changed, skipped)
+	secrets, err := portal.EncryptSecrets()
+	if err != nil {
+		fmt.Println("client TOTP secret migration failed:", err)
+		os.Exit(1)
+	}
+	fmt.Printf("client TOTP secrets: %d re-encrypted\n", secrets)
 }
 
 // updateSetting updates various panel settings including port, credentials, base path, listen IP, and two-factor authentication.

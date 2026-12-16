@@ -97,6 +97,13 @@ func (s *ClientService) ApplyInboundClientDelta(tx *gorm.DB, inboundId int, chan
 	return s.syncInboundClients(tx, inboundId, changed, detachEmails, false)
 }
 
+// portalOwnedColumns are written by the client portal and the directory sync. A client sync must not
+// save them back from its own, possibly older, copy of the row.
+var portalOwnedColumns = []string{
+	"portal_password_hash", "portal_must_change", "portal_session_epoch", "directory_managed", "directory_email",
+	"portal_2fa_method", "portal_2fa_secret", "portal_2fa_last_step",
+}
+
 func (s *ClientService) syncInboundClients(tx *gorm.DB, inboundId int, clients []model.Client, detachEmails []string, prune bool) error {
 	if err := validateClientsRenewal(clients); err != nil {
 		return err
@@ -188,7 +195,7 @@ func (s *ClientService) syncInboundClients(tx *gorm.DB, inboundId int, clients [
 		if *row == before {
 			continue
 		}
-		if err := tx.Save(row).Error; err != nil {
+		if err := tx.Omit(portalOwnedColumns...).Save(row).Error; err != nil {
 			return err
 		}
 		if err := tx.Model(&model.ClientRecord{}).

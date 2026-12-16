@@ -21,6 +21,7 @@ import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/util/loginlimit"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/clientip"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/middleware"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/portal"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/session"
@@ -39,6 +40,9 @@ const (
 )
 
 // PortalController serves the client portal API on the subscription server.
+// maxPortalBody leaves room for the longest list of hidden keys.
+const maxPortalBody = 256 << 10
+
 type PortalController struct {
 	sub      *SUBController
 	svc      *portal.Service
@@ -81,7 +85,7 @@ func NewPortalController(g *gin.RouterGroup, sub *SUBController, svc *portal.Ser
 	g.GET("", a.page)
 	g.GET("/", a.page)
 
-	api := g.Group("/api")
+	api := g.Group("/api", middleware.MaxBodyBytes(maxPortalBody))
 	api.POST("/login", a.login)
 	api.POST("/login/verify", a.verifyLogin)
 	api.POST("/login/resend", a.resendLoginCode)
@@ -142,7 +146,10 @@ func (a *PortalController) login(c *gin.Context) {
 		portalError(c, http.StatusUnauthorized, "invalid_credentials")
 		return
 	}
-	login := portal.Login{App: req.Client == "app", Device: strings.TrimSpace(req.Device), Lang: c.GetHeader("Accept-Language")}
+	login := portal.Login{App: req.Client == "app", Lang: c.GetHeader("Accept-Language")}
+	if login.App {
+		login.Device = strings.TrimSpace(req.Device)
+	}
 	if login.App && rec.PortalMustChange {
 		a.limiter.RegisterSuccess(ip, req.Login)
 		portalError(c, http.StatusForbidden, "must_change_password")

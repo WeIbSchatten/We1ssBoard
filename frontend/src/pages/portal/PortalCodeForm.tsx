@@ -113,16 +113,16 @@ export default function PortalCodeForm({
             {wait > 0 ? `${sendText} (${wait})` : sendText}
           </Button>
         )}
-        {recovery && !byRecovery && (
+        {recovery && (
           <Button
             type="link"
             onClick={() => {
-              setByRecovery(true);
+              setByRecovery(!byRecovery);
               setCode('');
               setError('');
             }}
           >
-            {t('portal.twoFactor.useRecovery')}
+            {t(byRecovery ? 'portal.twoFactor.useCode' : 'portal.twoFactor.useRecovery')}
           </Button>
         )}
         <Button type="link" onClick={onCancel}>

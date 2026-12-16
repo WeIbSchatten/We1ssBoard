@@ -3472,9 +3472,10 @@
       "recoveryCode": "Mã khôi phục",
       "back": "Quay lại",
       "wrongCode": "Mã không đúng",
-      "expired": "Đã quá thời gian. Hãy nhập lại mật khẩu.",
+      "expired": "Lần đăng nhập này đã kết thúc. Hãy nhập lại mật khẩu.",
       "emailUnavailable": "Không gửi được mã. Hãy dùng mã khôi phục hoặc liên hệ quản trị viên.",
-      "mailFailed": "Không gửi được mã. Hãy thử lại sau hoặc liên hệ quản trị viên."
+      "mailFailed": "Không gửi được mã. Hãy thử lại sau hoặc liên hệ quản trị viên.",
+      "useCode": "Dùng mã thông thường"
     }
   }
 }

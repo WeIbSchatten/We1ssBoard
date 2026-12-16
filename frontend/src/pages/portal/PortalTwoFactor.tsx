@@ -117,7 +117,14 @@ export default function PortalTwoFactor({ status, readOnly, onChanged, onUnautho
       onUnauthorized();
       return true;
     }
-    if (step.name === 'confirm' && err instanceof PortalApiError && err.code === 'login_expired') {
+    const code = err instanceof PortalApiError ? err.code : '';
+    // Another tab, or an answer that got lost, has already done it.
+    if (code === 'two_factor_on' || code === 'two_factor_off') {
+      idle();
+      void onChanged();
+      return true;
+    }
+    if (step.name === 'confirm' && code === 'login_expired') {
       setStep({ name: 'password', method: step.method, error: portalErrorText(t, err) });
       return true;
     }
