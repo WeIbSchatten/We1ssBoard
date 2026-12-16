@@ -24,6 +24,7 @@ const PROFILE: PortalProfile = {
   subUrl: 'https://vpn.example.com/sub/s1',
   mustChange: false,
   ldap: false,
+  restricted: false,
   lastOnline: 0,
   keys: [
     { inboundId: 1, hostId: 0, remark: 'VLESS REALITY', protocol: 'vless', hidden: false },
@@ -54,6 +55,26 @@ function openTab(name: RegExp) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('PortalProfileView', () => {
+  it('points a restricted directory client to We1ssConnect instead of its keys', () => {
+    render({ restricted: true, subUrl: '', keys: [], ldap: true });
+    expect(screen.queryByRole('tab', { name: /My keys/ })).toBeNull();
+    expect(screen.queryByRole('tab', { name: /Subscription/ })).toBeNull();
+    expect(screen.getByText(window.location.origin)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Download We1ssConnect/ }).getAttribute('href')).toBe(
+      'https://github.com/WeIbSchatten/We1ssConnect/releases/latest',
+    );
+    openTab(/Devices/);
+    expect(screen.getByText('Pixel 8')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Security/ })).toBeTruthy();
+  });
+
+  it('keeps the link and keys of an ordinary client', () => {
+    render();
+    expect(screen.getByRole('tab', { name: /Subscription/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /My keys/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Download We1ssConnect/ })).toBeNull();
+  });
+
   it('shows when the client was last online instead of a dash', () => {
     render({ lastOnline: Date.UTC(2026, 10, 1, 9, 30) });
     const tile = screen.getByText('Last Online').parentElement;

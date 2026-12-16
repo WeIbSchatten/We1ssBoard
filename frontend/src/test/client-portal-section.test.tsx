@@ -16,6 +16,8 @@ function mockHttp(
       hiddenKeys: 2,
       devices: 1,
       portalEnabled: true,
+      directory: false,
+      restricted: false,
       portalUrl: 'https://vpn.example.com/portal',
       ...access,
     }),
@@ -64,6 +66,27 @@ describe('ClientPortalSection', () => {
         'Client portal: https://vpn.example.com/portal\nLogin: alice\nTemporary password: k7QmN2pXa9Rz',
       ),
     );
+  });
+
+  it('explains a restricted directory client and clears the mark after confirmation', async () => {
+    const { post } = mockHttp({ directory: true, restricted: true });
+    renderWithProviders(<ClientPortalSection email="alice" />);
+    expect(await screen.findByText('From the directory')).toBeTruthy();
+    expect(screen.getByText(/subscription link does not work/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the mark' }));
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
+    await waitFor(() =>
+      expect(post.mock.calls[0]?.[0]).toBe('/panel/api/clients/directoryClear/alice'),
+    );
+  });
+
+  it('shows no directory mark for an ordinary client', async () => {
+    mockHttp({});
+    renderWithProviders(<ClientPortalSection email="alice" />);
+    await screen.findByText('Own password');
+    expect(screen.queryByText('From the directory')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove the mark' })).toBeNull();
   });
 
   it('asks to save a new client first', () => {

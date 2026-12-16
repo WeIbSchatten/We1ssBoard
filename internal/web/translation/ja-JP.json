@@ -1211,6 +1211,10 @@
         "saveFirst": "ポータルのアクセスを管理するには、先にクライアントを保存してください。",
         "disabled": "クライアントポータルはオフです。サブスクリプション設定でオンにしてください。",
         "directoryCleared": "クライアントのディレクトリ指定を解除しました",
+        "directory": "ディレクトリ由来",
+        "directoryRestricted": "このクライアントのサブスクリプションリンクは使えません。接続は We1ssConnect のみです。",
+        "directoryClear": "指定を解除",
+        "directoryClearConfirm": "ログイン名が LDAP に残っている場合、次の同期で再び指定されます。解除しますか？",
         "revoked": "ポータルへのアクセスを取り消しました",
         "clientNotFound": "クライアントが見つかりません",
         "issueConfirm": "新しい仮パスワードを発行しますか？現在のパスワードは使えなくなり、すべてのデバイスがサインアウトされます。",
@@ -1612,6 +1616,7 @@
         "baseDn": "Base DN",
         "userFilter": "ユーザーフィルター",
         "userAttr": "ユーザー属性 (username/email)",
+        "mailAttr": "メール属性",
         "vlessField": "VLESS flag 属性",
         "flagField": "汎用 flag 属性 (任意)",
         "flagFieldDesc": "設定すると VLESS flag を上書きします — 例: shadowInactive。",
@@ -2094,6 +2099,8 @@
       "exactActiveConnection": "正確なアクティブ接続",
       "exactActiveConnectionDesc": "Xray のアクセスログを有効のままにし、「クライアント」ページで各クライアントが使っているインバウンドを正確に表示します。Xray はすべての接続を訪問先アドレスを含めて記録します。ログはパネルのログフォルダーに置かれ、64 MB で切り詰められ、毎日消去されます。変更すると Xray が再起動します。",
       "portalEnabled": "クライアントポータル",
+      "portalRestrictDirectory": "ディレクトリのクライアントは We1ssConnect からのみ接続",
+      "portalRestrictDirectoryDesc": "LDAP のクライアントにはサブスクリプションリンク、QR コード、キー一覧が表示されません。Hiddify、Incy、OpenWrt、旧版の We1ssConnect ではサブスクリプションを取得できなくなります。他のクライアントには影響しません。",
       "portalEnabledDesc": "クライアントはサブスクリプションサーバーでパスワードまたは LDAP でログインし、使わないキーを非表示にし、We1ssConnect にサインインできます。オフにすると全員がログアウトします。",
       "publicSite": "Public site"
     },
@@ -3417,6 +3424,12 @@
       "title": "セキュリティ",
       "ldap": "パスワードは社内ディレクトリで管理されています。"
     },
-    "csrf": "ページが古くなっていたため更新しました。もう一度お試しください。"
+    "csrf": "ページが古くなっていたため更新しました。もう一度お試しください。",
+    "connect": {
+      "title": "We1ssConnect で接続",
+      "hint": "アプリをインストールし、業務用のログイン名とパスワードでサインインしてください。サーバーはアプリが自動で選びます。",
+      "server": "サーバーアドレス",
+      "download": "We1ssConnect をダウンロード"
+    }
   }
 }

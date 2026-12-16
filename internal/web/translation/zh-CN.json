@@ -1211,6 +1211,10 @@
         "saveFirst": "请先保存客户，再管理门户访问。",
         "disabled": "客户门户已关闭。请在订阅设置中开启。",
         "directoryCleared": "已移除该客户端的目录标记",
+        "directory": "来自目录",
+        "directoryRestricted": "该客户端的订阅链接不可用：只能通过 We1ssConnect 连接。",
+        "directoryClear": "移除标记",
+        "directoryClearConfirm": "如果该登录名仍在 LDAP 中，下次同步会重新标记。要移除标记吗？",
         "revoked": "已撤销门户访问",
         "clientNotFound": "未找到客户",
         "issueConfirm": "要发放新的临时密码吗？当前密码将失效，所有设备都会退出。",
@@ -1612,6 +1616,7 @@
         "baseDn": "Base DN",
         "userFilter": "用户筛选",
         "userAttr": "用户属性 (username/email)",
+        "mailAttr": "邮箱属性",
         "vlessField": "VLESS flag 属性",
         "flagField": "通用 flag 属性 (可选)",
         "flagFieldDesc": "如设置,将覆盖 VLESS flag — 如 shadowInactive。",
@@ -2094,6 +2099,8 @@
       "exactActiveConnection": "精确的当前连接",
       "exactActiveConnectionDesc": "保持 Xray 访问日志开启，使“客户端”页面准确显示每个客户端使用的入站。Xray 会把每个连接写入日志，包括访问的地址。日志保存在面板日志目录中，超过 64 MB 时截断，并每天清空。更改此项会重启 Xray。",
       "portalEnabled": "客户门户",
+      "portalRestrictDirectory": "目录客户端只能通过 We1ssConnect 连接",
+      "portalRestrictDirectoryDesc": "来自 LDAP 的客户端看不到订阅链接、二维码和密钥列表。Hiddify、Incy、OpenWrt 和旧版 We1ssConnect 将无法获取其订阅。其他客户端不受影响。",
       "portalEnabledDesc": "客户可在订阅服务器上用密码或 LDAP 登录，隐藏不用的密钥，并登录 We1ssConnect。关闭后所有会话都会退出。",
       "publicSite": "Public site"
     },
@@ -3417,6 +3424,12 @@
       "title": "安全",
       "ldap": "您的密码由公司目录管理。"
     },
-    "csrf": "页面已过期并已刷新。请重试。"
+    "csrf": "页面已过期并已刷新。请重试。",
+    "connect": {
+      "title": "通过 We1ssConnect 连接",
+      "hint": "安装应用并使用工作账号和密码登录。应用会自动选择服务器。",
+      "server": "服务器地址",
+      "download": "下载 We1ssConnect"
+    }
   }
 }

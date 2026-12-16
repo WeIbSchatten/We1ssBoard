@@ -1211,6 +1211,10 @@
         "saveFirst": "Hãy lưu khách hàng trước để quản lý quyền truy cập cổng.",
         "disabled": "Cổng khách hàng đang tắt. Hãy bật trong cài đặt đăng ký.",
         "directoryCleared": "Máy khách không còn được đánh dấu là thuộc thư mục",
+        "directory": "Từ thư mục",
+        "directoryRestricted": "Liên kết đăng ký của máy khách này không hoạt động: họ chỉ kết nối qua We1ssConnect.",
+        "directoryClear": "Bỏ đánh dấu",
+        "directoryClearConfirm": "Nếu tên đăng nhập vẫn còn trong LDAP, lần đồng bộ sau sẽ đánh dấu lại. Bỏ đánh dấu?",
         "revoked": "Đã thu hồi quyền truy cập cổng",
         "clientNotFound": "Không tìm thấy khách hàng",
         "issueConfirm": "Cấp mật khẩu tạm thời mới? Mật khẩu hiện tại sẽ ngừng hoạt động và mọi thiết bị bị đăng xuất.",
@@ -1612,6 +1616,7 @@
         "baseDn": "Base DN",
         "userFilter": "Bộ lọc user",
         "userAttr": "Thuộc tính user (username/email)",
+        "mailAttr": "Thuộc tính email",
         "vlessField": "Thuộc tính flag VLESS",
         "flagField": "Thuộc tính flag chung (tùy chọn)",
         "flagFieldDesc": "Nếu đặt, sẽ ghi đè VLESS flag — ví dụ shadowInactive.",
@@ -2094,6 +2099,8 @@
       "exactActiveConnection": "Kết nối đang hoạt động chính xác",
       "exactActiveConnectionDesc": "Giữ nhật ký truy cập của Xray luôn bật để trang Khách hàng hiển thị chính xác inbound mà mỗi khách hàng đang dùng. Xray ghi mọi kết nối vào đó, kể cả địa chỉ được truy cập. Nhật ký nằm trong thư mục log của bảng điều khiển, bị cắt ở 64 MB và xóa mỗi ngày. Thay đổi mục này sẽ khởi động lại Xray.",
       "portalEnabled": "Cổng khách hàng",
+      "portalRestrictDirectory": "Máy khách thuộc thư mục chỉ kết nối qua We1ssConnect",
+      "portalRestrictDirectoryDesc": "Máy khách từ LDAP không thấy liên kết đăng ký, mã QR và danh sách khóa. Hiddify, Incy, OpenWrt và các phiên bản We1ssConnect cũ sẽ không nhận được gói đăng ký của họ. Các máy khách khác không bị ảnh hưởng.",
       "portalEnabledDesc": "Khách hàng đăng nhập trên máy chủ đăng ký bằng mật khẩu hoặc LDAP, ẩn các khóa không dùng và đăng nhập vào We1ssConnect. Tắt sẽ đăng xuất mọi người.",
       "publicSite": "Public site"
     },
@@ -3417,6 +3424,12 @@
       "title": "Bảo mật",
       "ldap": "Mật khẩu của bạn do thư mục công ty quản lý."
     },
-    "csrf": "Trang đã cũ và vừa được làm mới. Hãy thử lại."
+    "csrf": "Trang đã cũ và vừa được làm mới. Hãy thử lại.",
+    "connect": {
+      "title": "Kết nối bằng We1ssConnect",
+      "hint": "Cài ứng dụng và đăng nhập bằng tên đăng nhập và mật khẩu công việc. Ứng dụng tự chọn máy chủ.",
+      "server": "Địa chỉ máy chủ",
+      "download": "Tải We1ssConnect"
+    }
   }
 }

@@ -1211,6 +1211,10 @@
         "saveFirst": "Portal erişimini yönetmek için önce müşteriyi kaydedin.",
         "disabled": "Müşteri portalı kapalı. Abonelik ayarlarından açın.",
         "directoryCleared": "İstemci artık dizin istemcisi olarak işaretli değil",
+        "directory": "Dizinden",
+        "directoryRestricted": "Bu istemcinin abonelik bağlantısı çalışmaz: yalnızca We1ssConnect ile bağlanır.",
+        "directoryClear": "İşareti kaldır",
+        "directoryClearConfirm": "Kullanıcı adı hâlâ LDAP'ta ise sonraki eşitleme istemciyi yeniden işaretler. İşaret kaldırılsın mı?",
         "revoked": "Portal erişimi iptal edildi",
         "clientNotFound": "Müşteri bulunamadı",
         "issueConfirm": "Yeni bir geçici parola verilsin mi? Mevcut parola çalışmaz hale gelir ve tüm cihazların oturumu kapanır.",
@@ -1612,6 +1616,7 @@
         "baseDn": "Temel DN",
         "userFilter": "Kullanıcı filtresi",
         "userAttr": "Kullanıcı özniteliği (username/email)",
+        "mailAttr": "E-posta özniteliği",
         "vlessField": "VLESS flag özniteliği",
         "flagField": "Genel flag özniteliği (opsiyonel)",
         "flagFieldDesc": "Ayarlanırsa VLESS flag'ini geçersiz kılar — örn. shadowInactive.",
@@ -2094,6 +2099,8 @@
       "exactActiveConnection": "Kesin etkin bağlantı",
       "exactActiveConnectionDesc": "İstemciler sayfasının her istemcinin hangi gelen bağlantıyı kullandığını kesin göstermesi için Xray erişim günlüğünü açık tutar. Xray her bağlantıyı, ziyaret edilen adres dahil oraya yazar. Günlük panelin günlük klasöründe tutulur, 64 MB'ta kesilir ve günlük temizlenir. Değiştirmek Xray'i yeniden başlatır.",
       "portalEnabled": "Müşteri portalı",
+      "portalRestrictDirectory": "Dizin istemcileri yalnızca We1ssConnect ile bağlanır",
+      "portalRestrictDirectoryDesc": "LDAP istemcileri abonelik bağlantısını, QR kodlarını ve anahtar listesini görmez. Hiddify, Incy, OpenWrt ve eski We1ssConnect sürümleri aboneliklerini alamaz. Diğer istemciler etkilenmez.",
       "portalEnabledDesc": "Müşteriler abonelik sunucusunda parola veya LDAP ile giriş yapar, kullanmadıkları anahtarları gizler ve We1ssConnect'e giriş yapar. Kapatmak herkesin oturumunu kapatır.",
       "publicSite": "Public site"
     },
@@ -3417,6 +3424,12 @@
       "title": "Güvenlik",
       "ldap": "Parolanız şirket dizini tarafından yönetiliyor."
     },
-    "csrf": "Sayfa güncel değildi ve yenilendi. Tekrar deneyin."
+    "csrf": "Sayfa güncel değildi ve yenilendi. Tekrar deneyin.",
+    "connect": {
+      "title": "We1ssConnect ile bağlanın",
+      "hint": "Uygulamayı yükleyin ve iş kullanıcı adınız ile parolanızla oturum açın. Sunucuyu uygulama seçer.",
+      "server": "Sunucu adresi",
+      "download": "We1ssConnect'i indir"
+    }
   }
 }

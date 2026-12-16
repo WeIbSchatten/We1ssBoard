@@ -69,7 +69,23 @@ export default function SubscriptionGeneralTab({
               >
                 <Switch
                   checked={allSetting.portalEnabled}
-                  onChange={(v) => updateSetting({ portalEnabled: v })}
+                  onChange={(v) =>
+                    updateSetting({
+                      portalEnabled: v,
+                      ...(!v && { portalRestrictDirectory: false }),
+                    })
+                  }
+                />
+              </SettingListItem>
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.portalRestrictDirectory')}
+                description={t('pages.settings.portalRestrictDirectoryDesc')}
+              >
+                <Switch
+                  checked={allSetting.portalRestrictDirectory}
+                  disabled={!allSetting.portalEnabled}
+                  onChange={(v) => updateSetting({ portalRestrictDirectory: v })}
                 />
               </SettingListItem>
               <SettingListItem
