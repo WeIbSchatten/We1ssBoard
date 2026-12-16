@@ -158,6 +158,7 @@ export const AllSettingSchema = z
     ldapUserFilter: z.string().optional(),
     ldapUserAttr: z.string().optional(),
     ldapMailAttr: z.string().optional(),
+    ldapHandlesMfa: z.boolean().optional(),
     ldapVlessField: z.string().optional(),
     ldapSyncCron: z.string().optional(),
     ldapFlagField: z.string().optional(),

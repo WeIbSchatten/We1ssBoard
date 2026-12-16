@@ -586,6 +586,16 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
                   onChange={(e) => updateSetting({ ldapMailAttr: e.target.value })}
                 />
               </SettingListItem>
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.ldap.handlesMfa')}
+                description={t('pages.settings.ldap.handlesMfaDesc')}
+              >
+                <Switch
+                  checked={allSetting.ldapHandlesMfa}
+                  onChange={(v) => updateSetting({ ldapHandlesMfa: v })}
+                />
+              </SettingListItem>
               <SettingListItem paddings="small" title={t('pages.settings.ldap.vlessField')}>
                 <Input
                   value={allSetting.ldapVlessField}

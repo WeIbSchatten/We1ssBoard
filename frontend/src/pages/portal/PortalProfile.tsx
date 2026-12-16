@@ -17,6 +17,7 @@ import { daysUntil, resolveSubStatus } from '@/pages/sub/subPageModel';
 import type { PortalProfile } from '@/schemas/portal';
 import PortalChangePassword from './PortalChangePassword';
 import PortalConnectApp from './PortalConnectApp';
+import PortalTwoFactor from './PortalTwoFactor';
 import { portalApi } from './portalApi';
 import { isUnauthorized, portalErrorText } from './portalErrors';
 
@@ -246,15 +247,25 @@ export default function PortalProfileView({ profile, onChanged, onUnauthorized }
             key: 'security',
             icon: <LockOutlined />,
             label: t('portal.security.title'),
-            children: profile.ldap ? (
-              <Alert
-                type="info"
-                showIcon
-                title={t('portal.security.ldap')}
-                className="portal-section"
-              />
-            ) : (
-              <PortalChangePassword onDone={onChanged} onUnauthorized={onUnauthorized} />
+            children: (
+              <>
+                {profile.ldap ? (
+                  <Alert
+                    type="info"
+                    showIcon
+                    title={t('portal.security.ldap')}
+                    className="portal-section"
+                  />
+                ) : (
+                  <PortalChangePassword onDone={onChanged} onUnauthorized={onUnauthorized} />
+                )}
+                <PortalTwoFactor
+                  status={profile.twoFactor}
+                  readOnly={readOnly}
+                  onChanged={onChanged}
+                  onUnauthorized={onUnauthorized}
+                />
+              </>
             ),
           },
         ]}

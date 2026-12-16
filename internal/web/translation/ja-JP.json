@@ -1224,7 +1224,15 @@
         "passwordLabel": "パスワード",
         "copyForClient": "クライアント用にコピー",
         "credentials": "クライアントポータル: {url}\nログイン名: {login}\n仮パスワード: {password}",
-        "twoFactorResetDone": "2 段階認証をリセットしました"
+        "twoFactorResetDone": "2 段階認証をリセットしました",
+        "twoFactor": "2 段階認証",
+        "twoFactorMethod": {
+          "none": "オフ",
+          "totp": "認証アプリ",
+          "email": "メールのコード"
+        },
+        "twoFactorReset": "2 段階認証をリセット",
+        "twoFactorResetConfirm": "クライアントが再びオンにするまで、パスワードだけでサインインできます。リセットしますか？"
       }
     },
     "groups": {
@@ -1634,7 +1642,9 @@
         "autoDelete": "クライアントを自動削除",
         "defaultTotalGb": "デフォルト合計 (GB)",
         "defaultExpiryDays": "デフォルト有効期限 (日)",
-        "defaultIpLimit": "デフォルト IP 制限"
+        "defaultIpLimit": "デフォルト IP 制限",
+        "handlesMfa": "2 段階認証はディレクトリが行う",
+        "handlesMfaDesc": "ディレクトリのパスワードでサインインするとき、ポータルはコードを求めません。LDAP 自体が 2 段階目を確認する場合のみオンにしてください。"
       },
       "subFormats": {
         "finalMask": "Final Mask",
@@ -3434,7 +3444,36 @@
     },
     "twoFactor": {
       "mailSubject": "サインインコード",
-      "mailText": "このコードをクライアントポータルまたは We1ssConnect に入力してください。有効期限は {{ .Minutes }} 分です。心当たりがない場合はパスワードを変更してください。"
+      "mailText": "このコードをクライアントポータルまたは We1ssConnect に入力してください。有効期限は {{ .Minutes }} 分です。心当たりがない場合はパスワードを変更してください。",
+      "title": "2 段階認証",
+      "hint": "パスワードの入力後、ポータルと We1ssConnect でコードの入力も必要になります。",
+      "off": "オフ",
+      "totp": "認証アプリ",
+      "email": "{email} にコードを送信",
+      "byDirectory": "2 段階目の認証は会社のディレクトリが行います。",
+      "passwordPrompt": "続けるにはパスワードを入力してください。",
+      "next": "続ける",
+      "scan": "認証アプリで QR コードを読み取るかキーを手入力し、表示されたコードを入力してください。",
+      "key": "キー",
+      "mailed": "{email} にコードを送信しました。",
+      "code": "コード",
+      "turnOn": "オンにする",
+      "turnOff": "オフにする",
+      "recoveryTitle": "リカバリーコード",
+      "recoveryHint": "通常のコードを受け取れないとき、各コードを 1 回だけ使えます。今すぐ保存してください。再表示されません。",
+      "saved": "保存しました",
+      "recoveryLeft": "残りのリカバリーコード: {count}",
+      "newRecovery": "新しいリカバリーコード",
+      "sendCode": "コードを送信",
+      "resend": "再送信",
+      "stepTitle": "本人確認",
+      "stepTotp": "認証アプリのコードを入力してください。",
+      "useRecovery": "リカバリーコードを使う",
+      "recoveryCode": "リカバリーコード",
+      "back": "戻る",
+      "wrongCode": "コードが正しくありません",
+      "expired": "時間切れです。もう一度パスワードを入力してください。",
+      "emailUnavailable": "コードを送信できませんでした。リカバリーコードを使うか、管理者に連絡してください。"
     }
   }
 }

@@ -1224,7 +1224,15 @@
         "passwordLabel": "Kata sandi",
         "copyForClient": "Salin untuk klien",
         "credentials": "Portal klien: {url}\nLogin: {login}\nKata sandi sementara: {password}",
-        "twoFactorResetDone": "Faktor kedua telah diatur ulang"
+        "twoFactorResetDone": "Faktor kedua telah diatur ulang",
+        "twoFactor": "Faktor kedua",
+        "twoFactorMethod": {
+          "none": "Nonaktif",
+          "totp": "Aplikasi autentikator",
+          "email": "Kode lewat email"
+        },
+        "twoFactorReset": "Atur ulang faktor kedua",
+        "twoFactorResetConfirm": "Kata sandi saja akan cukup sampai klien mengaktifkannya lagi. Atur ulang?"
       }
     },
     "groups": {
@@ -1634,7 +1642,9 @@
         "autoDelete": "Hapus klien otomatis",
         "defaultTotalGb": "Total default (GB)",
         "defaultExpiryDays": "Kedaluwarsa default (hari)",
-        "defaultIpLimit": "Batas IP default"
+        "defaultIpLimit": "Batas IP default",
+        "handlesMfa": "Direktori menyediakan faktor kedua",
+        "handlesMfaDesc": "Portal tidak meminta kode saat klien masuk dengan kata sandi direktori. Aktifkan hanya jika LDAP sendiri memeriksa faktor kedua."
       },
       "subFormats": {
         "finalMask": "Final Mask",
@@ -3434,7 +3444,36 @@
     },
     "twoFactor": {
       "mailSubject": "Kode masuk Anda",
-      "mailText": "Masukkan kode ini di portal klien atau di We1ssConnect. Kode berlaku selama {{ .Minutes }} menit. Jika Anda tidak memintanya, ganti kata sandi Anda."
+      "mailText": "Masukkan kode ini di portal klien atau di We1ssConnect. Kode berlaku selama {{ .Minutes }} menit. Jika Anda tidak memintanya, ganti kata sandi Anda.",
+      "title": "Autentikasi dua faktor",
+      "hint": "Setelah kata sandi, portal dan We1ssConnect juga meminta kode.",
+      "off": "Nonaktif",
+      "totp": "Aplikasi autentikator",
+      "email": "Kode ke {email}",
+      "byDirectory": "Direktori perusahaan Anda menyediakan faktor kedua.",
+      "passwordPrompt": "Masukkan kata sandi Anda untuk melanjutkan.",
+      "next": "Lanjutkan",
+      "scan": "Pindai kode QR dengan aplikasi autentikator atau masukkan kuncinya secara manual, lalu ketik kode yang ditampilkan.",
+      "key": "Kunci",
+      "mailed": "Kami mengirim kode ke {email}.",
+      "code": "Kode",
+      "turnOn": "Aktifkan",
+      "turnOff": "Nonaktifkan",
+      "recoveryTitle": "Kode pemulihan",
+      "recoveryHint": "Setiap kode menggantikan kode biasa satu kali jika Anda tidak bisa mendapatkannya. Simpan sekarang: kode tidak akan ditampilkan lagi.",
+      "saved": "Sudah saya simpan",
+      "recoveryLeft": "Sisa kode pemulihan: {count}",
+      "newRecovery": "Kode pemulihan baru",
+      "sendCode": "Kirim kode",
+      "resend": "Kirim lagi",
+      "stepTitle": "Konfirmasi bahwa ini Anda",
+      "stepTotp": "Masukkan kode dari aplikasi autentikator Anda.",
+      "useRecovery": "Gunakan kode pemulihan",
+      "recoveryCode": "Kode pemulihan",
+      "back": "Kembali",
+      "wrongCode": "Kode salah",
+      "expired": "Waktu sudah habis. Masukkan kata sandi Anda lagi.",
+      "emailUnavailable": "Kode tidak dapat dikirim. Gunakan kode pemulihan atau hubungi administrator Anda."
     }
   }
 }

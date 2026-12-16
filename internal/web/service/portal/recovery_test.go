@@ -11,6 +11,7 @@ import (
 	"github.com/xlzd/gotp"
 	"gorm.io/gorm"
 
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/crypto/nodetoken"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service"
@@ -163,5 +164,32 @@ func TestTwoFactorNeverLeavesInTheClientJSON(t *testing.T) {
 	}
 	if strings.Contains(string(raw), testSecret) || strings.Contains(strings.ToLower(string(raw)), "2fa") {
 		t.Fatalf("client JSON shows the second factor: %s", raw)
+	}
+}
+
+func TestSecretIsEncryptedAtRest(t *testing.T) {
+	initPortalDB(t)
+	codec, err := nodetoken.NewCodec(nodetoken.ModeRequired, &nodetoken.Keyring{ActiveID: "k1", Keys: map[string][32]byte{"k1": {1, 2, 3}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodetoken.Init(codec)
+	t.Cleanup(func() { nodetoken.Init(nil) })
+	svc := New(&service.SettingService{})
+	id := addClient(t, "a.smirnova", "").Id
+	enableTOTP(t, svc, id)
+	rec := storedClient(t, id)
+	if !nodetoken.IsEncrypted(rec.Portal2faSecret) || strings.Contains(rec.Portal2faSecret, testSecret) {
+		t.Fatalf("stored secret = %q, want ciphertext", rec.Portal2faSecret)
+	}
+	now := time.Unix(1_800_000_015, 0)
+	if ok, err := svc.useTOTP(&rec, codeAt(now), now); !ok || err != nil {
+		t.Fatalf("a code against the encrypted secret: %v, %v", ok, err)
+	}
+	// A secret copied into another client's row must not work there.
+	other := storedClient(t, addClient(t, "d.volkov", "").Id)
+	other.Portal2faSecret = rec.Portal2faSecret
+	if ok, err := svc.useTOTP(&other, codeAt(now), now); ok || err == nil {
+		t.Fatalf("another client's secret: %v, %v; want an error", ok, err)
 	}
 }

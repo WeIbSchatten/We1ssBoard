@@ -1224,7 +1224,15 @@
         "passwordLabel": "Password",
         "copyForClient": "Copy for the client",
         "credentials": "Client portal: {url}\nLogin: {login}\nTemporary password: {password}",
-        "twoFactorResetDone": "The second factor was reset"
+        "twoFactorResetDone": "The second factor was reset",
+        "twoFactor": "Second factor",
+        "twoFactorMethod": {
+          "none": "Off",
+          "totp": "Authenticator app",
+          "email": "Code by email"
+        },
+        "twoFactorReset": "Reset the second factor",
+        "twoFactorResetConfirm": "The password alone will be enough until the client turns it on again. Reset?"
       }
     },
     "groups": {
@@ -1986,7 +1994,9 @@
         "autoDelete": "Auto delete clients",
         "defaultTotalGb": "Default total (GB)",
         "defaultExpiryDays": "Default expiry (days)",
-        "defaultIpLimit": "Default IP limit"
+        "defaultIpLimit": "Default IP limit",
+        "handlesMfa": "The directory provides the second factor",
+        "handlesMfaDesc": "The portal does not ask for a code when a client signs in with the directory password. Turn it on only if LDAP itself checks a second factor."
       },
       "subFormats": {
         "finalMask": "Final Mask",
@@ -3434,7 +3444,36 @@
     },
     "twoFactor": {
       "mailSubject": "Your sign-in code",
-      "mailText": "Enter this code in the client portal or in We1ssConnect. It works for {{ .Minutes }} minutes. If you did not ask for it, change your password."
+      "mailText": "Enter this code in the client portal or in We1ssConnect. It works for {{ .Minutes }} minutes. If you did not ask for it, change your password.",
+      "title": "Two-factor authentication",
+      "hint": "After the password, the portal and We1ssConnect also ask for a code.",
+      "off": "Off",
+      "totp": "Authenticator app",
+      "email": "Code to {email}",
+      "byDirectory": "Your company directory provides the second factor.",
+      "passwordPrompt": "Enter your password to go on.",
+      "next": "Continue",
+      "scan": "Scan the QR code with an authenticator app or enter the key by hand, then type the code it shows.",
+      "key": "Key",
+      "mailed": "We sent a code to {email}.",
+      "code": "Code",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "recoveryTitle": "Recovery codes",
+      "recoveryHint": "Each code signs you in once when you cannot get the usual one. Save them now: they are not shown again.",
+      "saved": "I saved them",
+      "recoveryLeft": "Recovery codes left: {count}",
+      "newRecovery": "New recovery codes",
+      "sendCode": "Send a code",
+      "resend": "Send again",
+      "stepTitle": "Confirm it is you",
+      "stepTotp": "Enter the code from your authenticator app.",
+      "useRecovery": "Use a recovery code",
+      "recoveryCode": "Recovery code",
+      "back": "Back",
+      "wrongCode": "Wrong code",
+      "expired": "Too much time has passed. Enter your password again.",
+      "emailUnavailable": "The code could not be sent. Use a recovery code or ask your administrator."
     }
   }
 }

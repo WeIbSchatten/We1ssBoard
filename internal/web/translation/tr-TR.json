@@ -1224,7 +1224,15 @@
         "passwordLabel": "Parola",
         "copyForClient": "Müşteri için kopyala",
         "credentials": "Müşteri portalı: {url}\nKullanıcı adı: {login}\nGeçici parola: {password}",
-        "twoFactorResetDone": "İkinci adım sıfırlandı"
+        "twoFactorResetDone": "İkinci adım sıfırlandı",
+        "twoFactor": "İkinci adım",
+        "twoFactorMethod": {
+          "none": "Kapalı",
+          "totp": "Kimlik doğrulama uygulaması",
+          "email": "E-posta ile kod"
+        },
+        "twoFactorReset": "İkinci adımı sıfırla",
+        "twoFactorResetConfirm": "Müşteri yeniden açana kadar yalnızca parola yeterli olacak. Sıfırlansın mı?"
       }
     },
     "groups": {
@@ -1634,7 +1642,9 @@
         "autoDelete": "Kullanıcıları otomatik sil",
         "defaultTotalGb": "Varsayılan toplam (GB)",
         "defaultExpiryDays": "Varsayılan son kullanma (gün)",
-        "defaultIpLimit": "Varsayılan IP limiti"
+        "defaultIpLimit": "Varsayılan IP limiti",
+        "handlesMfa": "İkinci adımı dizin sağlar",
+        "handlesMfaDesc": "İstemci dizin parolasıyla oturum açtığında portal kod istemez. Yalnızca LDAP ikinci adımı kendisi denetliyorsa açın."
       },
       "subFormats": {
         "finalMask": "Son Maske",
@@ -3434,7 +3444,36 @@
     },
     "twoFactor": {
       "mailSubject": "Giriş kodunuz",
-      "mailText": "Bu kodu müşteri portalına veya We1ssConnect'e girin. {{ .Minutes }} dakika geçerlidir. Siz istemediyseniz parolanızı değiştirin."
+      "mailText": "Bu kodu müşteri portalına veya We1ssConnect'e girin. {{ .Minutes }} dakika geçerlidir. Siz istemediyseniz parolanızı değiştirin.",
+      "title": "İki adımlı doğrulama",
+      "hint": "Paroladan sonra portal ve We1ssConnect ayrıca bir kod ister.",
+      "off": "Kapalı",
+      "totp": "Kimlik doğrulama uygulaması",
+      "email": "{email} adresine kod",
+      "byDirectory": "İkinci adımı şirket dizininiz sağlar.",
+      "passwordPrompt": "Devam etmek için parolanızı girin.",
+      "next": "Devam et",
+      "scan": "QR kodunu bir kimlik doğrulama uygulamasıyla tarayın veya anahtarı elle girin, ardından gösterdiği kodu yazın.",
+      "key": "Anahtar",
+      "mailed": "{email} adresine bir kod gönderdik.",
+      "code": "Kod",
+      "turnOn": "Aç",
+      "turnOff": "Kapat",
+      "recoveryTitle": "Kurtarma kodları",
+      "recoveryHint": "Her kod, olağan kodu alamadığınızda bir kez kullanılır. Şimdi kaydedin: bir daha gösterilmez.",
+      "saved": "Kaydettim",
+      "recoveryLeft": "Kalan kurtarma kodu: {count}",
+      "newRecovery": "Yeni kurtarma kodları",
+      "sendCode": "Kod gönder",
+      "resend": "Yeniden gönder",
+      "stepTitle": "Siz olduğunuzu doğrulayın",
+      "stepTotp": "Kimlik doğrulama uygulamanızdaki kodu girin.",
+      "useRecovery": "Kurtarma kodu kullan",
+      "recoveryCode": "Kurtarma kodu",
+      "back": "Geri",
+      "wrongCode": "Yanlış kod",
+      "expired": "Çok fazla zaman geçti. Parolanızı yeniden girin.",
+      "emailUnavailable": "Kod gönderilemedi. Bir kurtarma kodu kullanın veya yöneticinize başvurun."
     }
   }
 }

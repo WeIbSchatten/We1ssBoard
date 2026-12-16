@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/xlzd/gotp"
+	"gorm.io/gorm"
 
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/database/model"
@@ -374,7 +375,12 @@ func (t *TwoFactor) NewRecoveryCodes(rec *model.ClientRecord, code string) ([]st
 	if err := t.confirm(rec, code); err != nil {
 		return nil, err
 	}
-	return replaceRecoveryCodes(database.GetDB(), rec.Id)
+	var codes []string
+	err := database.GetDB().Transaction(func(tx *gorm.DB) (err error) {
+		codes, err = replaceRecoveryCodes(tx, rec.Id)
+		return err
+	})
+	return codes, err
 }
 
 // MailCode sends a code for Disable and NewRecoveryCodes.

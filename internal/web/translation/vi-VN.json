@@ -1224,7 +1224,15 @@
         "passwordLabel": "Mật khẩu",
         "copyForClient": "Sao chép cho khách hàng",
         "credentials": "Cổng khách hàng: {url}\nTên đăng nhập: {login}\nMật khẩu tạm thời: {password}",
-        "twoFactorResetDone": "Đã đặt lại yếu tố thứ hai"
+        "twoFactorResetDone": "Đã đặt lại yếu tố thứ hai",
+        "twoFactor": "Yếu tố thứ hai",
+        "twoFactorMethod": {
+          "none": "Đang tắt",
+          "totp": "Ứng dụng xác thực",
+          "email": "Mã qua email"
+        },
+        "twoFactorReset": "Đặt lại yếu tố thứ hai",
+        "twoFactorResetConfirm": "Chỉ cần mật khẩu cho đến khi khách hàng bật lại. Đặt lại?"
       }
     },
     "groups": {
@@ -1634,7 +1642,9 @@
         "autoDelete": "Tự động xóa client",
         "defaultTotalGb": "Tổng mặc định (GB)",
         "defaultExpiryDays": "Hết hạn mặc định (ngày)",
-        "defaultIpLimit": "Giới hạn IP mặc định"
+        "defaultIpLimit": "Giới hạn IP mặc định",
+        "handlesMfa": "Thư mục cung cấp yếu tố thứ hai",
+        "handlesMfaDesc": "Cổng không yêu cầu mã khi khách hàng đăng nhập bằng mật khẩu thư mục. Chỉ bật nếu chính LDAP kiểm tra yếu tố thứ hai."
       },
       "subFormats": {
         "finalMask": "Final Mask",
@@ -3434,7 +3444,36 @@
     },
     "twoFactor": {
       "mailSubject": "Mã đăng nhập của bạn",
-      "mailText": "Nhập mã này trong cổng khách hàng hoặc trong We1ssConnect. Mã có hiệu lực trong {{ .Minutes }} phút. Nếu bạn không yêu cầu, hãy đổi mật khẩu."
+      "mailText": "Nhập mã này trong cổng khách hàng hoặc trong We1ssConnect. Mã có hiệu lực trong {{ .Minutes }} phút. Nếu bạn không yêu cầu, hãy đổi mật khẩu.",
+      "title": "Xác thực hai yếu tố",
+      "hint": "Sau mật khẩu, cổng khách hàng và We1ssConnect sẽ yêu cầu thêm một mã.",
+      "off": "Đang tắt",
+      "totp": "Ứng dụng xác thực",
+      "email": "Mã gửi tới {email}",
+      "byDirectory": "Thư mục công ty của bạn cung cấp yếu tố thứ hai.",
+      "passwordPrompt": "Nhập mật khẩu để tiếp tục.",
+      "next": "Tiếp tục",
+      "scan": "Quét mã QR bằng ứng dụng xác thực hoặc nhập khóa thủ công, rồi nhập mã hiển thị.",
+      "key": "Khóa",
+      "mailed": "Chúng tôi đã gửi mã tới {email}.",
+      "code": "Mã",
+      "turnOn": "Bật",
+      "turnOff": "Tắt",
+      "recoveryTitle": "Mã khôi phục",
+      "recoveryHint": "Mỗi mã thay thế mã thường dùng một lần khi bạn không nhận được mã đó. Hãy lưu ngay: các mã sẽ không hiển thị lại.",
+      "saved": "Tôi đã lưu",
+      "recoveryLeft": "Số mã khôi phục còn lại: {count}",
+      "newRecovery": "Mã khôi phục mới",
+      "sendCode": "Gửi mã",
+      "resend": "Gửi lại",
+      "stepTitle": "Xác nhận đó là bạn",
+      "stepTotp": "Nhập mã từ ứng dụng xác thực của bạn.",
+      "useRecovery": "Dùng mã khôi phục",
+      "recoveryCode": "Mã khôi phục",
+      "back": "Quay lại",
+      "wrongCode": "Mã không đúng",
+      "expired": "Đã quá thời gian. Hãy nhập lại mật khẩu.",
+      "emailUnavailable": "Không gửi được mã. Hãy dùng mã khôi phục hoặc liên hệ quản trị viên."
     }
   }
 }

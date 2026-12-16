@@ -20,6 +20,13 @@ export const PROFILE: PortalProfile = {
   ldap: false,
   restricted: false,
   lastOnline: 0,
+  twoFactor: {
+    method: '',
+    available: ['totp'],
+    byDirectory: false,
+    emailHint: '',
+    recoveryLeft: 0,
+  },
   keys: [
     { inboundId: 1, hostId: 0, remark: 'VLESS REALITY', protocol: 'vless', hidden: false },
     { inboundId: 2, hostId: 0, remark: 'Trojan', protocol: 'trojan', hidden: false },
@@ -66,7 +73,7 @@ describe('PortalPage', () => {
       .mockRejectedValueOnce(unauthorized())
       .mockRejectedValueOnce(new PortalApiError('must_change_password', 403))
       .mockResolvedValue(PROFILE);
-    vi.spyOn(portalApi, 'login').mockResolvedValue({ mustChange: true });
+    vi.spyOn(portalApi, 'login').mockResolvedValue({});
     const change = vi.spyOn(portalApi, 'changePassword').mockResolvedValue();
     renderWithProviders(<PortalPage />);
 

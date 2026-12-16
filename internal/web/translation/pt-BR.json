@@ -1224,7 +1224,15 @@
         "passwordLabel": "Senha",
         "copyForClient": "Copiar para o cliente",
         "credentials": "Portal do cliente: {url}\nLogin: {login}\nSenha temporária: {password}",
-        "twoFactorResetDone": "Segundo fator redefinido"
+        "twoFactorResetDone": "Segundo fator redefinido",
+        "twoFactor": "Segundo fator",
+        "twoFactorMethod": {
+          "none": "Desativado",
+          "totp": "Aplicativo autenticador",
+          "email": "Código por e-mail"
+        },
+        "twoFactorReset": "Redefinir o segundo fator",
+        "twoFactorResetConfirm": "Só a senha bastará até o cliente ativá-lo de novo. Redefinir?"
       }
     },
     "groups": {
@@ -1634,7 +1642,9 @@
         "autoDelete": "Excluir clientes automaticamente",
         "defaultTotalGb": "Total padrão (GB)",
         "defaultExpiryDays": "Expiração padrão (dias)",
-        "defaultIpLimit": "Limite de IP padrão"
+        "defaultIpLimit": "Limite de IP padrão",
+        "handlesMfa": "O diretório cuida do segundo fator",
+        "handlesMfaDesc": "O portal não pede um código quando o cliente entra com a senha do diretório. Ative somente se o próprio LDAP verificar um segundo fator."
       },
       "subFormats": {
         "finalMask": "Final Mask",
@@ -3434,7 +3444,36 @@
     },
     "twoFactor": {
       "mailSubject": "Seu código de acesso",
-      "mailText": "Digite este código no portal do cliente ou no We1ssConnect. Ele vale por {{ .Minutes }} minutos. Se você não o solicitou, altere sua senha."
+      "mailText": "Digite este código no portal do cliente ou no We1ssConnect. Ele vale por {{ .Minutes }} minutos. Se você não o solicitou, altere sua senha.",
+      "title": "Verificação em duas etapas",
+      "hint": "Depois da senha, o portal e o We1ssConnect também pedem um código.",
+      "off": "Desativada",
+      "totp": "Aplicativo autenticador",
+      "email": "Código para {email}",
+      "byDirectory": "O diretório da sua empresa cuida do segundo fator.",
+      "passwordPrompt": "Digite sua senha para continuar.",
+      "next": "Continuar",
+      "scan": "Leia o código QR com um aplicativo autenticador ou digite a chave manualmente e informe o código exibido.",
+      "key": "Chave",
+      "mailed": "Enviamos um código para {email}.",
+      "code": "Código",
+      "turnOn": "Ativar",
+      "turnOff": "Desativar",
+      "recoveryTitle": "Códigos de recuperação",
+      "recoveryHint": "Cada código substitui uma vez o código normal quando ele não estiver disponível. Salve-os agora: eles não serão exibidos novamente.",
+      "saved": "Já salvei",
+      "recoveryLeft": "Códigos de recuperação restantes: {count}",
+      "newRecovery": "Novos códigos de recuperação",
+      "sendCode": "Enviar um código",
+      "resend": "Enviar novamente",
+      "stepTitle": "Confirme que é você",
+      "stepTotp": "Digite o código do seu aplicativo autenticador.",
+      "useRecovery": "Usar um código de recuperação",
+      "recoveryCode": "Código de recuperação",
+      "back": "Voltar",
+      "wrongCode": "Código incorreto",
+      "expired": "Passou tempo demais. Digite sua senha novamente.",
+      "emailUnavailable": "Não foi possível enviar o código. Use um código de recuperação ou fale com o administrador."
     }
   }
 }
