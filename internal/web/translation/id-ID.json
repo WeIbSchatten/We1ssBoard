@@ -3135,6 +3135,7 @@
       "portalResetConfirm": "Atur ulang kata sandi portal untuk {{ .Email }}? Anda menerima kata sandi sementara, dan semua perangkat yang masuk dengan kata sandi lama akan keluar.",
       "portalDisabled": "Portal klien nonaktif. Minta admin untuk mengaktifkannya.",
       "portalLdapManaged": "Kata sandi portal Anda dikelola oleh direktori perusahaan. Ubah di sana atau hubungi admin.",
+      "directoryNoLinks": "Akun perusahaan Anda terhubung melalui aplikasi We1ssConnect. Masuk di sana dengan login dan kata sandi kerja Anda. Server: {{ .Url }}",
       "portalNoAccess": "Anda tidak punya akses portal. Minta admin untuk menerbitkan kata sandi."
     },
     "buttons": {

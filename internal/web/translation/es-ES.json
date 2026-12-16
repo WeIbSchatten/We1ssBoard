@@ -3135,6 +3135,7 @@
       "portalResetConfirm": "¿Restablecer la contraseña del portal de {{ .Email }}? Recibirás una contraseña temporal y se cerrará la sesión en todos los dispositivos que usaban la anterior.",
       "portalDisabled": "El portal de clientes está desactivado. Pide a tu administrador que lo active.",
       "portalLdapManaged": "Tu contraseña del portal la gestiona el directorio de la empresa. Cámbiala allí o pregunta a tu administrador.",
+      "directoryNoLinks": "Su cuenta corporativa se conecta mediante la aplicación We1ssConnect. Inicie sesión en ella con su usuario y contraseña del trabajo. Servidor: {{ .Url }}",
       "portalNoAccess": "No tienes acceso al portal. Pide a tu administrador que emita una contraseña."
     },
     "buttons": {

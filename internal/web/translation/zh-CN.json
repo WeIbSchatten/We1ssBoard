@@ -3135,6 +3135,7 @@
       "portalResetConfirm": "要重置 {{ .Email }} 的客户门户密码吗？您将收到一个临时密码，所有使用旧密码登录的设备都会退出。",
       "portalDisabled": "客户门户已关闭。请联系管理员开启。",
       "portalLdapManaged": "您的门户密码由公司目录管理。请在目录中修改或联系管理员。",
+      "directoryNoLinks": "您的公司账户通过 We1ssConnect 应用连接。请使用工作账号和密码登录。服务器：{{ .Url }}",
       "portalNoAccess": "您没有门户访问权限。请联系管理员发放密码。"
     },
     "buttons": {

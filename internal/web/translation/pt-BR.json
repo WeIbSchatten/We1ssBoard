@@ -3135,6 +3135,7 @@
       "portalResetConfirm": "Redefinir a senha do portal de {{ .Email }}? Você recebe uma senha temporária, e todos os dispositivos conectados com a antiga são desconectados.",
       "portalDisabled": "O portal do cliente está desativado. Peça ao administrador para ativá-lo.",
       "portalLdapManaged": "Sua senha do portal é gerenciada pelo diretório da empresa. Troque-a lá ou fale com o administrador.",
+      "directoryNoLinks": "Sua conta corporativa se conecta pelo aplicativo We1ssConnect. Entre nele com seu login e senha do trabalho. Servidor: {{ .Url }}",
       "portalNoAccess": "Você não tem acesso ao portal. Peça ao administrador para emitir uma senha."
     },
     "buttons": {

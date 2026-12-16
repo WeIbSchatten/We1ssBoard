@@ -1,11 +1,14 @@
 package tgbot
 
 import (
+	"errors"
 	"html"
+	"net/url"
 	"strconv"
 
 	"github.com/mymmrac/telego"
 	tu "github.com/mymmrac/telego/telegoutil"
+	"gorm.io/gorm"
 
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/portal"
 )
@@ -75,4 +78,35 @@ func (t *Tgbot) resetPortalPassword(chatID int64, email string) {
 	}
 	t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.messages.portalTempPassword",
 		"Email=="+html.EscapeString(email), "Password=="+html.EscapeString(password)))
+}
+
+// refuseDirectoryLinks sends a restricted client to We1ssConnect instead of its links;
+// true means the request is answered. A failed check refuses too, so it cannot leak a link.
+func (t *Tgbot) refuseDirectoryLinks(chatID int64, email string) bool {
+	svc := portal.New(&t.settingService)
+	rec, err := svc.ClientByEmail(email)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return false
+	}
+	restricted := false
+	if err == nil {
+		restricted, err = svc.Restricted(rec)
+	}
+	if err == nil && !restricted {
+		return false
+	}
+	var subURL string
+	if err == nil {
+		subURL, _, err = t.buildSubscriptionURLs(email)
+	}
+	var u *url.URL
+	if err == nil {
+		u, err = url.Parse(subURL)
+	}
+	if err != nil {
+		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.answers.errorOperation"))
+		return true
+	}
+	t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.messages.directoryNoLinks", "Url=="+html.EscapeString(svc.PageURL(u.Hostname()))))
+	return true
 }

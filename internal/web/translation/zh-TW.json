@@ -3135,6 +3135,7 @@
       "portalResetConfirm": "要重設 {{ .Email }} 的客戶入口密碼嗎？您會收到臨時密碼，所有以舊密碼登入的裝置都會登出。",
       "portalDisabled": "客戶入口已關閉。請聯絡管理員開啟。",
       "portalLdapManaged": "您的入口密碼由公司目錄管理。請在目錄中變更或聯絡管理員。",
+      "directoryNoLinks": "您的公司帳戶透過 We1ssConnect 應用程式連線。請使用工作帳號和密碼登入。伺服器：{{ .Url }}",
       "portalNoAccess": "您沒有入口存取權限。請聯絡管理員發放密碼。"
     },
     "buttons": {

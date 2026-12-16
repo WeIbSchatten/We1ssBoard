@@ -3135,6 +3135,7 @@
       "portalResetConfirm": "Reset the client portal password for {{ .Email }}? You get a temporary password, and every device signed in with the old one is logged out.",
       "portalDisabled": "The client portal is off. Ask your admin to turn it on.",
       "portalLdapManaged": "Your portal password is managed by the company directory. Change it there or ask your admin.",
+      "directoryNoLinks": "Your company account connects through the We1ssConnect app. Sign in there with your work login and password. Server: {{ .Url }}",
       "portalNoAccess": "You have no portal access. Ask your admin to issue a password."
     },
     "buttons": {

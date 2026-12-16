@@ -3135,6 +3135,7 @@
       "portalResetConfirm": "{{ .Email }} için müşteri portalı parolası sıfırlansın mı? Geçici bir parola alırsınız ve eski parolayla oturum açmış tüm cihazların oturumu kapanır.",
       "portalDisabled": "Müşteri portalı kapalı. Yöneticinizden açmasını isteyin.",
       "portalLdapManaged": "Portal parolanız şirket dizini tarafından yönetiliyor. Orada değiştirin veya yöneticinize başvurun.",
+      "directoryNoLinks": "Kurumsal hesabınız We1ssConnect uygulamasıyla bağlanır. İş kullanıcı adınız ve parolanızla oturum açın. Sunucu: {{ .Url }}",
       "portalNoAccess": "Portal erişiminiz yok. Yöneticinizden parola vermesini isteyin."
     },
     "buttons": {
