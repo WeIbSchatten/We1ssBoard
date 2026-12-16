@@ -9,6 +9,15 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
+## [Unreleased]
+
+### Added
+- Two-factor authentication in the client portal. A client turns it on under **Security**: a code from an authenticator app, or a code by email for clients from the directory when SMTP is set up. The portal also gives 10 recovery codes, and the client card can reset the second factor.
+- **LDAP settings → The directory provides the second factor**: the portal asks for no code after a directory password if LDAP itself checks one.
+
+### Known issues
+- We1ssConnect versions without the second step cannot sign in to an account with two-factor authentication. Devices that are already signed in keep working.
+
 ## [1.13.0] - 2026-12-16
 
 ### Added

@@ -171,3 +171,23 @@ templated — see [Share links → remark variables](/docs/config/share-links#re
   [reverse proxy](/docs/operations/reverse-proxy)) so subscription contents
   aren't exposed in transit.
 </Callout>
+
+## Second factor in the client portal
+
+A client turns it on in the portal under **Security**, with its password:
+
+- **Authenticator app**: a QR code for any TOTP app.
+- **Code by email**: only for clients from the directory whose address the LDAP sync stored, and only
+  when SMTP is set up in the panel. Nothing is mailed to the administrators' list.
+
+The portal then shows 10 recovery codes once. Each of them replaces the usual code one time. After
+ten wrong codes within 15 minutes the client waits 15 minutes, whatever address the attempts come
+from. If a client lost both the device and the recovery codes, press **Reset the second factor** on
+the **Client portal** tab of the client card.
+
+If your LDAP server itself checks a second factor, turn on **The directory provides the second
+factor** in the LDAP settings: the portal then asks for no code after a directory password. A password
+issued in the panel still needs it.
+
+We1ssConnect asks for the code too, starting with the version that supports it. Older versions cannot
+sign in to an account with a second factor; devices that are already signed in keep working.
