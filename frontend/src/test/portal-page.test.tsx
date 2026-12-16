@@ -18,6 +18,7 @@ export const PROFILE: PortalProfile = {
   subUrl: 'https://vpn.example.com/sub/s1',
   mustChange: false,
   ldap: false,
+  restricted: false,
   lastOnline: 0,
   keys: [
     { inboundId: 1, hostId: 0, remark: 'VLESS REALITY', protocol: 'vless', hidden: false },

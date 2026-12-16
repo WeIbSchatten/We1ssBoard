@@ -62,6 +62,7 @@ export const AllSettingSchema = z.object({
   ldapInboundTags: z.string(),
   ldapInsecureSkipVerify: z.boolean(),
   ldapInvertFlag: z.boolean(),
+  ldapMailAttr: z.string(),
   ldapPassword: z.string(),
   ldapPort: z.number().int().min(0).max(65535),
   ldapSyncCron: z.string(),
@@ -75,6 +76,7 @@ export const AllSettingSchema = z.object({
   pageSize: z.number().int().min(0).max(1000),
   panelOutbound: z.string(),
   portalEnabled: z.boolean(),
+  portalRestrictDirectory: z.boolean(),
   realityScanCandidates: z.string(),
   remarkTemplate: z.string(),
   restartXrayOnClientDisable: z.boolean(),
@@ -257,6 +259,7 @@ export const AllSettingViewSchema = z.object({
   ldapInboundTags: z.string(),
   ldapInsecureSkipVerify: z.boolean(),
   ldapInvertFlag: z.boolean(),
+  ldapMailAttr: z.string(),
   ldapPassword: z.string(),
   ldapPort: z.number().int().min(0).max(65535),
   ldapSyncCron: z.string(),
@@ -270,6 +273,7 @@ export const AllSettingViewSchema = z.object({
   pageSize: z.number().int().min(0).max(1000),
   panelOutbound: z.string(),
   portalEnabled: z.boolean(),
+  portalRestrictDirectory: z.boolean(),
   realityScanCandidates: z.string(),
   remarkTemplate: z.string(),
   restartXrayOnClientDisable: z.boolean(),
@@ -536,9 +540,11 @@ export type ClientPageResponse = z.infer<typeof ClientPageResponseSchema>;
 
 export const ClientPortalAccessSchema = z.object({
   devices: z.number().int(),
+  directory: z.boolean(),
   hiddenKeys: z.number().int(),
   portalEnabled: z.boolean(),
   portalUrl: z.string(),
+  restricted: z.boolean(),
   status: z.string(),
 });
 export type ClientPortalAccess = z.infer<typeof ClientPortalAccessSchema>;
@@ -555,6 +561,7 @@ export const ClientRecordSchema = z.object({
   auth: z.string(),
   comment: z.string(),
   createdAt: z.number().int(),
+  directoryManaged: z.boolean(),
   email: z.string(),
   enable: z.boolean(),
   expiryTime: z.number().int(),

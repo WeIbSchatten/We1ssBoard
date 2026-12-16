@@ -1210,6 +1210,11 @@
         "sentToTelegram": "Also sent to the client in Telegram.",
         "saveFirst": "Save the client first to manage portal access.",
         "disabled": "The client portal is off. Turn it on in Subscription settings.",
+        "directoryCleared": "The client is no longer marked as a directory client",
+        "directory": "From the directory",
+        "directoryRestricted": "This client's subscription link does not work: they connect only through We1ssConnect.",
+        "directoryClear": "Remove the mark",
+        "directoryClearConfirm": "If the login is still in LDAP, the next sync marks the client again. Remove the mark?",
         "revoked": "Portal access revoked",
         "clientNotFound": "Client not found",
         "issueConfirm": "Issue a new temporary password? The current password stops working and every device is signed out.",
@@ -1963,6 +1968,7 @@
         "baseDn": "Base DN",
         "userFilter": "User filter",
         "userAttr": "User attribute (username/email)",
+        "mailAttr": "Email attribute",
         "vlessField": "VLESS flag attribute",
         "flagField": "Generic flag attribute (optional)",
         "flagFieldDesc": "If set, overrides VLESS flag — e.g. shadowInactive.",
@@ -2441,6 +2447,8 @@
       "exactActiveConnection": "Exact active connection",
       "exactActiveConnectionDesc": "Keeps Xray's access log on so the Clients page shows exactly which inbound each client uses. Xray writes every connection there, including the address visited. The log stays in the panel's log folder, is cut at 64 MB and cleared daily. Changing this restarts Xray.",
       "portalEnabled": "Client portal",
+      "portalRestrictDirectory": "Directory clients connect only through We1ssConnect",
+      "portalRestrictDirectoryDesc": "Clients from LDAP lose the subscription link, QR codes and the key list. Hiddify, Incy, OpenWrt and older We1ssConnect versions stop getting their subscription. Other clients are not affected.",
       "portalEnabledDesc": "Clients log in on the subscription server with a password or LDAP, hide keys they do not use and sign in to We1ssConnect. Turning it off logs everyone out.",
       "publicSite": "Public site"
     },
@@ -3135,6 +3143,7 @@
       "portalResetConfirm": "Reset the client portal password for {{ .Email }}? You get a temporary password, and every device signed in with the old one is logged out.",
       "portalDisabled": "The client portal is off. Ask your admin to turn it on.",
       "portalLdapManaged": "Your portal password is managed by the company directory. Change it there or ask your admin.",
+      "directoryNoLinks": "Your company account connects through the We1ssConnect app. Sign in there with your work login and password. Server: {{ .Url }}",
       "portalNoAccess": "You have no portal access. Ask your admin to issue a password."
     },
     "buttons": {
@@ -3415,6 +3424,12 @@
       "title": "Security",
       "ldap": "Your password is managed by the company directory."
     },
-    "csrf": "The page was out of date and has been refreshed. Try again."
+    "csrf": "The page was out of date and has been refreshed. Try again.",
+    "connect": {
+      "title": "Connect with We1ssConnect",
+      "hint": "Install the app and sign in with your work login and password. The app picks the server itself.",
+      "server": "Server address",
+      "download": "Download We1ssConnect"
+    }
   }
 }

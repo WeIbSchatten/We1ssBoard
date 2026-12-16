@@ -32,7 +32,7 @@ func (a *ClientController) portalAccess(c *gin.Context) {
 	}
 	jsonObj(c, entity.ClientPortalAccess{
 		Status: string(access.Status), HiddenKeys: access.HiddenKeys, Devices: access.Devices, PortalEnabled: enabled,
-		PortalURL: svc.PageURL(c.Request.Host),
+		Directory: access.Directory, Restricted: access.Restricted, PortalURL: svc.PageURL(c.Request.Host),
 	}, nil)
 }
 
@@ -64,4 +64,18 @@ func (a *ClientController) portalRevoke(c *gin.Context) {
 		return
 	}
 	jsonMsg(c, I18nWeb(c, "pages.clients.portal.revoked"), nil)
+}
+
+func (a *ClientController) directoryClear(c *gin.Context) {
+	svc := a.portalService()
+	rec, err := svc.ClientByEmail(c.Param("email"))
+	if err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.clients.portal.clientNotFound"), err)
+		return
+	}
+	if err := svc.ClearDirectory(rec.Id); err != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
+		return
+	}
+	jsonMsg(c, I18nWeb(c, "pages.clients.portal.directoryCleared"), nil)
 }

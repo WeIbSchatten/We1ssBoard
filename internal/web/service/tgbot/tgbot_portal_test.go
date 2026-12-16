@@ -108,6 +108,7 @@ func portalLocalizer(t *testing.T) {
 	_ = bundle.AddMessages(language.MustParse("en-US"),
 		&i18n.Message{ID: "tgbot.messages.portalDisabled", Other: "The client portal is off. Ask your admin to turn it on."},
 		&i18n.Message{ID: "tgbot.messages.portalLdapManaged", Other: "Your portal password is managed by the company directory."},
+		&i18n.Message{ID: "tgbot.messages.directoryNoLinks", Other: "Use We1ssConnect. Server: {{ .Url }}"},
 		&i18n.Message{ID: "tgbot.messages.portalNoAccess", Other: "You have no portal access. Ask your admin to issue a password."},
 		&i18n.Message{ID: "tgbot.messages.portalTempPassword", Other: "Password for {{ .Email }}: <code>{{ .Password }}</code>"},
 	)

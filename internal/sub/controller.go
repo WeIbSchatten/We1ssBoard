@@ -330,18 +330,18 @@ func NewSUBController(g *gin.RouterGroup, options ...SUBControllerOption) *SUBCo
 // initRouter registers HTTP routes for subscription links and JSON endpoints
 // on the provided router group.
 func (a *SUBController) initRouter(g *gin.RouterGroup) {
-	gLink := g.Group(a.subPath)
+	gLink := g.Group(a.subPath, a.denyRestricted)
 	gLink.GET(":subid", a.subs)
 	gLink.HEAD(":subid", a.subs)
 	gLink.GET(":subid/hwid-status", a.hwidStatus)
 	gLink.HEAD(":subid/hwid-status", a.hwidStatus)
 	if a.jsonEnabled {
-		gJson := g.Group(a.subJsonPath)
+		gJson := g.Group(a.subJsonPath, a.denyRestricted)
 		gJson.GET(":subid", a.subJsons)
 		gJson.HEAD(":subid", a.subJsons)
 	}
 	if a.clashEnabled {
-		gClash := g.Group(a.subClashPath)
+		gClash := g.Group(a.subClashPath, a.denyRestricted)
 		gClash.GET(":subid", a.subClashs)
 		gClash.HEAD(":subid", a.subClashs)
 		if sameSubscriptionPath(a.subClashPath, subMihomoPath) {
@@ -349,14 +349,14 @@ func (a *SUBController) initRouter(g *gin.RouterGroup) {
 		} else if owner := a.configuredSubscriptionPathOwner(subMihomoPath); owner != "" {
 			logger.Warningf("Mihomo subscription alias %q is unavailable because it conflicts with the configured %s path", subMihomoPath, owner)
 		} else {
-			gMihomo := g.Group(subMihomoPath)
+			gMihomo := g.Group(subMihomoPath, a.denyRestricted)
 			gMihomo.GET(":subid", a.subClashs)
 			gMihomo.HEAD(":subid", a.subClashs)
 		}
 		if owner := a.configuredSubscriptionPathOwner(subClashLegacyPath); owner != "" {
 			logger.Warningf("Legacy Clash subscription alias %q is unavailable because it conflicts with the configured %s path", subClashLegacyPath, owner)
 		} else {
-			gLegacy := g.Group(subClashLegacyPath)
+			gLegacy := g.Group(subClashLegacyPath, a.denyRestricted)
 			gLegacy.GET(":subid", a.subClashLegacy)
 			gLegacy.HEAD(":subid", a.subClashLegacy)
 		}
@@ -485,11 +485,12 @@ func (a *SUBController) subs(c *gin.Context) {
 		return
 	}
 	logSubscriptionRoute(userAgent, "raw")
-	a.serveRawBody(c)
+	a.serveRawBody(c, false)
 }
 
 // serveRawBody writes the raw subscription for the request's :subid and records the fetch.
-func (a *SUBController) serveRawBody(c *gin.Context) {
+// autoOnly leaves out what a directory client must not see: Telegram proxies and the profile link.
+func (a *SUBController) serveRawBody(c *gin.Context, autoOnly bool) {
 	userAgent := c.GetHeader("User-Agent")
 	subId := c.Param("subid")
 	scheme, host, hostWithPort, _ := a.subService.ResolveRequest(c)
@@ -501,6 +502,11 @@ func (a *SUBController) serveRawBody(c *gin.Context) {
 	} else {
 		var result strings.Builder
 		for _, sub := range subs {
+			if autoOnly {
+				if sub = dropTelegramLinks(sub); sub == "" {
+					continue
+				}
+			}
 			result.WriteString(sub)
 			result.WriteString("\n")
 		}
@@ -508,6 +514,10 @@ func (a *SUBController) serveRawBody(c *gin.Context) {
 		// Add headers
 		header := subReq.subscriptionUserinfo(traffic)
 		metadata := a.metadataForSubRequest(func() *SubService { return subReq }, subId, builtinProfileURL(c, scheme, hostWithPort))
+		if autoOnly {
+			metadata.ProfileURL = ""
+			c.Header(policyHeader, policyAutoOnly)
+		}
 		a.ApplyCommonHeaders(c, header, a.updateInterval, metadata.Title, metadata.SupportURL, metadata.ProfileURL, metadata.Announce, a.subEnableRouting, a.subRoutingRules, a.subHideSettings)
 
 		// Incy's profile rides the raw body; other clients must not see that line (#6062).

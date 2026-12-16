@@ -1210,6 +1210,11 @@
         "sentToTelegram": "Também enviada ao cliente pelo Telegram.",
         "saveFirst": "Salve o cliente primeiro para gerenciar o acesso ao portal.",
         "disabled": "O portal do cliente está desativado. Ative-o nas configurações de assinatura.",
+        "directoryCleared": "O cliente não está mais marcado como cliente do diretório",
+        "directory": "Do diretório",
+        "directoryRestricted": "O link de assinatura deste cliente não funciona: ele se conecta apenas pelo We1ssConnect.",
+        "directoryClear": "Remover a marca",
+        "directoryClearConfirm": "Se o login ainda estiver no LDAP, a próxima sincronização marcará o cliente novamente. Remover a marca?",
         "revoked": "Acesso ao portal revogado",
         "clientNotFound": "Cliente não encontrado",
         "issueConfirm": "Emitir uma nova senha temporária? A senha atual deixa de funcionar e todos os dispositivos são desconectados.",
@@ -1611,6 +1616,7 @@
         "baseDn": "Base DN",
         "userFilter": "Filtro de usuário",
         "userAttr": "Atributo de usuário (username/email)",
+        "mailAttr": "Atributo de e-mail",
         "vlessField": "Atributo flag VLESS",
         "flagField": "Atributo flag genérico (opcional)",
         "flagFieldDesc": "Se definido, sobrescreve o flag VLESS — ex. shadowInactive.",
@@ -2093,6 +2099,8 @@
       "exactActiveConnection": "Conexão ativa exata",
       "exactActiveConnectionDesc": "Mantém o log de acesso do Xray ligado para que a página Clientes mostre exatamente qual inbound cada cliente usa. O Xray registra ali cada conexão, incluindo o endereço visitado. O log fica na pasta de logs do painel, é cortado em 64 MB e limpo diariamente. Alterar isto reinicia o Xray.",
       "portalEnabled": "Portal do cliente",
+      "portalRestrictDirectory": "Clientes do diretório se conectam apenas pelo We1ssConnect",
+      "portalRestrictDirectoryDesc": "Clientes do LDAP deixam de ver o link de assinatura, os códigos QR e a lista de chaves. Hiddify, Incy, OpenWrt e versões antigas do We1ssConnect deixam de receber a assinatura deles. Os demais clientes não são afetados.",
       "portalEnabledDesc": "Os clientes entram no servidor de assinatura com senha ou LDAP, ocultam as chaves que não usam e entram no We1ssConnect. Desativar encerra todas as sessões.",
       "publicSite": "Public site"
     },
@@ -3135,6 +3143,7 @@
       "portalResetConfirm": "Redefinir a senha do portal de {{ .Email }}? Você recebe uma senha temporária, e todos os dispositivos conectados com a antiga são desconectados.",
       "portalDisabled": "O portal do cliente está desativado. Peça ao administrador para ativá-lo.",
       "portalLdapManaged": "Sua senha do portal é gerenciada pelo diretório da empresa. Troque-a lá ou fale com o administrador.",
+      "directoryNoLinks": "Sua conta corporativa se conecta pelo aplicativo We1ssConnect. Entre nele com seu login e senha do trabalho. Servidor: {{ .Url }}",
       "portalNoAccess": "Você não tem acesso ao portal. Peça ao administrador para emitir uma senha."
     },
     "buttons": {
@@ -3415,6 +3424,12 @@
       "title": "Segurança",
       "ldap": "Sua senha é gerenciada pelo diretório da empresa."
     },
-    "csrf": "A página estava desatualizada e foi atualizada. Tente novamente."
+    "csrf": "A página estava desatualizada e foi atualizada. Tente novamente.",
+    "connect": {
+      "title": "Conecte-se com o We1ssConnect",
+      "hint": "Instale o aplicativo e entre com seu login e senha do trabalho. O aplicativo escolhe o servidor sozinho.",
+      "server": "Endereço do servidor",
+      "download": "Baixar o We1ssConnect"
+    }
   }
 }

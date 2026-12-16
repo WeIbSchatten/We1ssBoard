@@ -9,6 +9,7 @@ import (
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/logger"
 	ldaputil "github.com/WeIbSchatten/We1ssBoard/v3/internal/util/ldap"
 	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service"
+	"github.com/WeIbSchatten/We1ssBoard/v3/internal/web/service/portal"
 )
 
 var DefaultTruthyValues = []string{"true", "1", "yes", "on"}
@@ -23,6 +24,7 @@ type LdapSyncJob struct {
 	clientService  service.ClientService
 	xrayService    service.XrayService
 	lastFlagCount  atomic.Int64
+	FetchUsers     func(ldaputil.Config) (map[string]ldaputil.User, error)
 }
 
 // --- Helper functions for mustGet ---
@@ -59,7 +61,7 @@ func mustGetStringOr(fn func() (string, error), fallback string) string {
 }
 
 func NewLdapSyncJob() *LdapSyncJob {
-	return new(LdapSyncJob)
+	return &LdapSyncJob{FetchUsers: ldaputil.FetchUsers}
 }
 
 func (j *LdapSyncJob) Run() {
@@ -82,17 +84,18 @@ func (j *LdapSyncJob) Run() {
 		BaseDN:             mustGetString(j.settingService.GetLdapBaseDN),
 		UserFilter:         mustGetString(j.settingService.GetLdapUserFilter),
 		UserAttr:           mustGetString(j.settingService.GetLdapUserAttr),
+		MailAttr:           mustGetString(j.settingService.GetLdapMailAttr),
 		FlagField:          mustGetStringOr(j.settingService.GetLdapFlagField, mustGetString(j.settingService.GetLdapVlessField)),
 		TruthyVals:         truthyValuesOrDefault(mustGetString(j.settingService.GetLdapTruthyValues)),
 		Invert:             mustGetBool(j.settingService.GetLdapInvertFlag),
 	}
 
-	flags, err := ldaputil.FetchVlessFlags(cfg)
+	users, err := j.FetchUsers(cfg)
 	if err != nil {
 		logger.Warning("LDAP fetch failed:", err)
 		return
 	}
-	logger.Infof("Fetched %d LDAP flags", len(flags))
+	logger.Infof("Fetched %d LDAP users", len(users))
 
 	// --- Load all inbounds and all clients once ---
 	inboundTags := splitCsv(mustGetString(j.settingService.GetLdapInboundTags))
@@ -133,7 +136,8 @@ func (j *LdapSyncJob) Run() {
 	clientsToCreate := []model.Client{}
 	var clientsToEnable, clientsToDisable []string
 
-	for email, allowed := range flags {
+	for email, user := range users {
+		allowed := user.Enabled
 		existing := allClients[email]
 		if existing == nil {
 			if allowed && autoCreate {
@@ -152,6 +156,7 @@ func (j *LdapSyncJob) Run() {
 	}
 
 	j.createClients(clientsToCreate, resolvedInboundIds, resolvedTags)
+	j.markDirectoryClients(users)
 
 	// --- Execute enable/disable batch ---
 	j.batchSetEnable(clientsToEnable, true)
@@ -159,19 +164,19 @@ func (j *LdapSyncJob) Run() {
 
 	// --- Auto delete clients not in LDAP ---
 	autoDelete := mustGetBool(j.settingService.GetLdapAutoDelete)
-	if autoDelete && j.autoDeleteSafeForFetch(len(flags)) {
+	if autoDelete && j.autoDeleteSafeForFetch(len(users)) {
 		ldapEmailSet := map[string]struct{}{}
-		for e := range flags {
+		for e := range users {
 			ldapEmailSet[e] = struct{}{}
 		}
 		for _, tag := range inboundTags {
 			j.deleteClientsNotInLDAP(tag, ldapEmailSet)
 		}
 	}
-	j.lastFlagCount.Store(int64(len(flags)))
+	j.lastFlagCount.Store(int64(len(users)))
 }
 
-// FetchVlessFlags returns (empty, nil) when the bind succeeds but the search
+// ldaputil.FetchUsers returns (empty, nil) when the bind succeeds but the search
 // yields nothing — a renamed OU, a lost read grant — which is not "all gone".
 func (j *LdapSyncJob) autoDeleteSafeForFetch(fetched int) bool {
 	if fetched == 0 {
@@ -185,6 +190,16 @@ func (j *LdapSyncJob) autoDeleteSafeForFetch(fetched int) bool {
 		return false
 	}
 	return true
+}
+
+func (j *LdapSyncJob) markDirectoryClients(users map[string]ldaputil.User) {
+	mailByLogin := make(map[string]string, len(users))
+	for login, user := range users {
+		mailByLogin[login] = user.Mail
+	}
+	if err := portal.New(&j.settingService).MarkDirectory(mailByLogin); err != nil {
+		logger.Warning("LDAP: marking directory clients failed:", err)
+	}
 }
 
 func truthyValuesOrDefault(s string) []string {

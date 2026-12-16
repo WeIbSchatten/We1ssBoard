@@ -1210,6 +1210,11 @@
         "sentToTelegram": "Juga dikirim ke klien lewat Telegram.",
         "saveFirst": "Simpan klien terlebih dahulu untuk mengelola akses portal.",
         "disabled": "Portal klien nonaktif. Aktifkan di pengaturan langganan.",
+        "directoryCleared": "Klien tidak lagi ditandai sebagai klien direktori",
+        "directory": "Dari direktori",
+        "directoryRestricted": "Tautan langganan klien ini tidak berfungsi: klien hanya terhubung melalui We1ssConnect.",
+        "directoryClear": "Hapus tanda",
+        "directoryClearConfirm": "Jika login masih ada di LDAP, sinkronisasi berikutnya akan menandai klien lagi. Hapus tanda?",
         "revoked": "Akses portal dicabut",
         "clientNotFound": "Klien tidak ditemukan",
         "issueConfirm": "Terbitkan kata sandi sementara baru? Kata sandi saat ini berhenti berlaku dan semua perangkat dikeluarkan.",
@@ -1611,6 +1616,7 @@
         "baseDn": "Base DN",
         "userFilter": "Filter pengguna",
         "userAttr": "Atribut pengguna (username/email)",
+        "mailAttr": "Atribut email",
         "vlessField": "Atribut flag VLESS",
         "flagField": "Atribut flag umum (opsional)",
         "flagFieldDesc": "Jika diatur, menimpa flag VLESS — mis. shadowInactive.",
@@ -2093,6 +2099,8 @@
       "exactActiveConnection": "Koneksi aktif yang tepat",
       "exactActiveConnectionDesc": "Menjaga log akses Xray tetap aktif agar halaman Klien menunjukkan dengan tepat inbound yang dipakai tiap klien. Xray mencatat setiap koneksi di sana, termasuk alamat yang dikunjungi. Log disimpan di folder log panel, dipotong pada 64 MB dan dibersihkan setiap hari. Mengubahnya akan memulai ulang Xray.",
       "portalEnabled": "Portal klien",
+      "portalRestrictDirectory": "Klien direktori hanya terhubung melalui We1ssConnect",
+      "portalRestrictDirectoryDesc": "Klien dari LDAP tidak melihat tautan langganan, kode QR, dan daftar kunci. Hiddify, Incy, OpenWrt, dan We1ssConnect versi lama berhenti menerima langganan mereka. Klien lain tidak terpengaruh.",
       "portalEnabledDesc": "Klien masuk di server langganan dengan kata sandi atau LDAP, menyembunyikan kunci yang tidak dipakai, dan masuk ke We1ssConnect. Mematikannya mengeluarkan semua sesi.",
       "publicSite": "Public site"
     },
@@ -3135,6 +3143,7 @@
       "portalResetConfirm": "Atur ulang kata sandi portal untuk {{ .Email }}? Anda menerima kata sandi sementara, dan semua perangkat yang masuk dengan kata sandi lama akan keluar.",
       "portalDisabled": "Portal klien nonaktif. Minta admin untuk mengaktifkannya.",
       "portalLdapManaged": "Kata sandi portal Anda dikelola oleh direktori perusahaan. Ubah di sana atau hubungi admin.",
+      "directoryNoLinks": "Akun perusahaan Anda terhubung melalui aplikasi We1ssConnect. Masuk di sana dengan login dan kata sandi kerja Anda. Server: {{ .Url }}",
       "portalNoAccess": "Anda tidak punya akses portal. Minta admin untuk menerbitkan kata sandi."
     },
     "buttons": {
@@ -3415,6 +3424,12 @@
       "title": "Keamanan",
       "ldap": "Kata sandi Anda dikelola oleh direktori perusahaan."
     },
-    "csrf": "Halaman sudah usang dan telah dimuat ulang. Coba lagi."
+    "csrf": "Halaman sudah usang dan telah dimuat ulang. Coba lagi.",
+    "connect": {
+      "title": "Terhubung dengan We1ssConnect",
+      "hint": "Pasang aplikasi dan masuk dengan login dan kata sandi kerja Anda. Aplikasi memilih server sendiri.",
+      "server": "Alamat server",
+      "download": "Unduh We1ssConnect"
+    }
   }
 }

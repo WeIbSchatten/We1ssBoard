@@ -41,9 +41,14 @@ export function useClientPortalMutations(email: string) {
     mutationFn: () => HttpUtil.post(`${BASE}/portalRevoke/${encodeURIComponent(email)}`),
     onSuccess: invalidate,
   });
+  const clearDirectory = useMutation({
+    mutationFn: () => HttpUtil.post(`${BASE}/directoryClear/${encodeURIComponent(email)}`),
+    onSuccess: invalidate,
+  });
   return {
     issuePassword: issue.mutateAsync,
     revokeAccess: revoke.mutateAsync,
-    pending: issue.isPending || revoke.isPending,
+    clearDirectory: clearDirectory.mutateAsync,
+    pending: issue.isPending || revoke.isPending || clearDirectory.isPending,
   };
 }

@@ -9,6 +9,12 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
+## [1.13.0] - 2026-12-16
+
+### Added
+- Clients from the company directory are marked as such: the LDAP sync and a directory login set the mark, the client card shows it on the **Client portal** tab and can remove it. The sync also stores the client's address from the new **Email attribute** setting.
+- **Subscription settings → Directory clients connect only through We1ssConnect**: clients from LDAP no longer see their subscription link, QR codes and keys, neither in the portal nor in the Telegram bot, and the link itself answers as if it did not exist. Other clients are not affected. The setting is off by default. Turn it on only once these clients have a We1ssConnect version that supports it; none has been released yet, and older versions, Hiddify, Incy and OpenWrt stop getting their subscription.
+
 ## [1.12.1] - 2026-12-11
 
 ### Fixed

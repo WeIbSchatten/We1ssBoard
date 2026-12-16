@@ -95,6 +95,7 @@ type AllSetting struct {
 	HappLinkEnable              bool   `json:"happLinkEnable" form:"happLinkEnable"`
 	SubEnable                   bool   `json:"subEnable" form:"subEnable"`
 	PortalEnabled               bool   `json:"portalEnabled" form:"portalEnabled"`
+	PortalRestrictDirectory     bool   `json:"portalRestrictDirectory" form:"portalRestrictDirectory"`
 	SubJsonEnable               bool   `json:"subJsonEnable" form:"subJsonEnable"`
 	SubJsonAutoDetect           bool   `json:"subJsonAutoDetect" form:"subJsonAutoDetect"`
 	SubJsonAlwaysArray          bool   `json:"subJsonAlwaysArray" form:"subJsonAlwaysArray"`
@@ -206,6 +207,7 @@ type AllSetting struct {
 	LdapBaseDN             string `json:"ldapBaseDN" form:"ldapBaseDN"`
 	LdapUserFilter         string `json:"ldapUserFilter" form:"ldapUserFilter"`
 	LdapUserAttr           string `json:"ldapUserAttr" form:"ldapUserAttr"`
+	LdapMailAttr           string `json:"ldapMailAttr" form:"ldapMailAttr"`
 	LdapVlessField         string `json:"ldapVlessField" form:"ldapVlessField"`
 	LdapSyncCron           string `json:"ldapSyncCron" form:"ldapSyncCron"`
 	LdapFlagField          string `json:"ldapFlagField" form:"ldapFlagField"`
@@ -292,6 +294,10 @@ func (s *AllSetting) CheckValid() error {
 		if ip == nil {
 			return common.NewError("Sub listen is not valid ip:", s.SubListen)
 		}
+	}
+
+	if s.PortalRestrictDirectory && !s.PortalEnabled {
+		return common.NewError("directory clients can only be restricted while the client portal is on")
 	}
 
 	if s.WebPort <= 0 || s.WebPort > math.MaxUint16 {

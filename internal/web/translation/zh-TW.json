@@ -1210,6 +1210,11 @@
         "sentToTelegram": "也已透過 Telegram 傳送給客戶。",
         "saveFirst": "請先儲存客戶，再管理入口存取。",
         "disabled": "客戶入口已關閉。請在訂閱設定中開啟。",
+        "directoryCleared": "已移除該客戶端的目錄標記",
+        "directory": "來自目錄",
+        "directoryRestricted": "該客戶端的訂閱連結無法使用：只能透過 We1ssConnect 連線。",
+        "directoryClear": "移除標記",
+        "directoryClearConfirm": "如果該登入名稱仍在 LDAP 中，下次同步會重新標記。要移除標記嗎？",
         "revoked": "已撤銷入口存取",
         "clientNotFound": "找不到客戶",
         "issueConfirm": "要發放新的臨時密碼嗎？目前的密碼將失效，所有裝置都會登出。",
@@ -1611,6 +1616,7 @@
         "baseDn": "Base DN",
         "userFilter": "使用者篩選",
         "userAttr": "使用者屬性 (username/email)",
+        "mailAttr": "電子郵件屬性",
         "vlessField": "VLESS flag 屬性",
         "flagField": "通用 flag 屬性 (選用)",
         "flagFieldDesc": "若設定,將覆寫 VLESS flag — 如 shadowInactive。",
@@ -2093,6 +2099,8 @@
       "exactActiveConnection": "精確的目前連線",
       "exactActiveConnectionDesc": "保持 Xray 存取日誌開啟，讓「用戶端」頁面準確顯示每個用戶端使用的入站。Xray 會把每個連線寫入日誌，包括造訪的位址。日誌保存在面板日誌目錄中，超過 64 MB 時截斷，並每天清除。變更此項會重新啟動 Xray。",
       "portalEnabled": "客戶入口",
+      "portalRestrictDirectory": "目錄客戶端只能透過 We1ssConnect 連線",
+      "portalRestrictDirectoryDesc": "來自 LDAP 的客戶端看不到訂閱連結、QR 碼和金鑰清單。Hiddify、Incy、OpenWrt 和舊版 We1ssConnect 將無法取得其訂閱。其他客戶端不受影響。",
       "portalEnabledDesc": "客戶可在訂閱伺服器上以密碼或 LDAP 登入、隱藏不用的金鑰，並登入 We1ssConnect。關閉後所有工作階段都會登出。",
       "publicSite": "Public site"
     },
@@ -3135,6 +3143,7 @@
       "portalResetConfirm": "要重設 {{ .Email }} 的客戶入口密碼嗎？您會收到臨時密碼，所有以舊密碼登入的裝置都會登出。",
       "portalDisabled": "客戶入口已關閉。請聯絡管理員開啟。",
       "portalLdapManaged": "您的入口密碼由公司目錄管理。請在目錄中變更或聯絡管理員。",
+      "directoryNoLinks": "您的公司帳戶透過 We1ssConnect 應用程式連線。請使用工作帳號和密碼登入。伺服器：{{ .Url }}",
       "portalNoAccess": "您沒有入口存取權限。請聯絡管理員發放密碼。"
     },
     "buttons": {
@@ -3415,6 +3424,12 @@
       "title": "安全性",
       "ldap": "您的密碼由公司目錄管理。"
     },
-    "csrf": "頁面已過期並已重新整理。請再試一次。"
+    "csrf": "頁面已過期並已重新整理。請再試一次。",
+    "connect": {
+      "title": "透過 We1ssConnect 連線",
+      "hint": "安裝應用程式並使用工作帳號和密碼登入。應用程式會自動選擇伺服器。",
+      "server": "伺服器位址",
+      "download": "下載 We1ssConnect"
+    }
   }
 }

@@ -113,6 +113,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapInvertFlag": {
         "type": "boolean"
       },
+      "ldapMailAttr": {
+        "type": "string"
+      },
       "ldapPassword": {
         "type": "string"
       },
@@ -156,6 +159,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "string"
       },
       "portalEnabled": {
+        "type": "boolean"
+      },
+      "portalRestrictDirectory": {
         "type": "boolean"
       },
       "realityScanCandidates": {
@@ -625,6 +631,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapInboundTags",
       "ldapInsecureSkipVerify",
       "ldapInvertFlag",
+      "ldapMailAttr",
       "ldapPassword",
       "ldapPort",
       "ldapSyncCron",
@@ -638,6 +645,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "pageSize",
       "panelOutbound",
       "portalEnabled",
+      "portalRestrictDirectory",
       "realityScanCandidates",
       "remarkTemplate",
       "restartXrayOnClientDisable",
@@ -914,6 +922,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapInvertFlag": {
         "type": "boolean"
       },
+      "ldapMailAttr": {
+        "type": "string"
+      },
       "ldapPassword": {
         "type": "string"
       },
@@ -957,6 +968,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "string"
       },
       "portalEnabled": {
+        "type": "boolean"
+      },
+      "portalRestrictDirectory": {
         "type": "boolean"
       },
       "realityScanCandidates": {
@@ -1434,6 +1448,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapInboundTags",
       "ldapInsecureSkipVerify",
       "ldapInvertFlag",
+      "ldapMailAttr",
       "ldapPassword",
       "ldapPort",
       "ldapSyncCron",
@@ -1447,6 +1462,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "pageSize",
       "panelOutbound",
       "portalEnabled",
+      "portalRestrictDirectory",
       "realityScanCandidates",
       "remarkTemplate",
       "restartXrayOnClientDisable",
@@ -2089,6 +2105,10 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": 1,
         "type": "integer"
       },
+      "directory": {
+        "example": true,
+        "type": "boolean"
+      },
       "hiddenKeys": {
         "example": 2,
         "type": "integer"
@@ -2101,6 +2121,10 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": "https://vpn.example.com:2096/portal",
         "type": "string"
       },
+      "restricted": {
+        "example": false,
+        "type": "boolean"
+      },
       "status": {
         "example": "temporary",
         "type": "string"
@@ -2108,9 +2132,11 @@ export const SCHEMAS: Record<string, unknown> = {
     },
     "required": [
       "devices",
+      "directory",
       "hiddenKeys",
       "portalEnabled",
       "portalUrl",
+      "restricted",
       "status"
     ],
     "type": "object"
@@ -2150,6 +2176,10 @@ export const SCHEMAS: Record<string, unknown> = {
       "createdAt": {
         "format": "int64",
         "type": "integer"
+      },
+      "directoryManaged": {
+        "description": "Set by the LDAP sync or a directory login; leaving the directory does not clear it.",
+        "type": "boolean"
       },
       "email": {
         "type": "string"
@@ -2251,6 +2281,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "auth",
       "comment",
       "createdAt",
+      "directoryManaged",
       "email",
       "enable",
       "expiryTime",

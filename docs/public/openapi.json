@@ -139,6 +139,9 @@
           "ldapInvertFlag": {
             "type": "boolean"
           },
+          "ldapMailAttr": {
+            "type": "string"
+          },
           "ldapPassword": {
             "type": "string"
           },
@@ -182,6 +185,9 @@
             "type": "string"
           },
           "portalEnabled": {
+            "type": "boolean"
+          },
+          "portalRestrictDirectory": {
             "type": "boolean"
           },
           "realityScanCandidates": {
@@ -651,6 +657,7 @@
           "ldapInboundTags",
           "ldapInsecureSkipVerify",
           "ldapInvertFlag",
+          "ldapMailAttr",
           "ldapPassword",
           "ldapPort",
           "ldapSyncCron",
@@ -664,6 +671,7 @@
           "pageSize",
           "panelOutbound",
           "portalEnabled",
+          "portalRestrictDirectory",
           "realityScanCandidates",
           "remarkTemplate",
           "restartXrayOnClientDisable",
@@ -940,6 +948,9 @@
           "ldapInvertFlag": {
             "type": "boolean"
           },
+          "ldapMailAttr": {
+            "type": "string"
+          },
           "ldapPassword": {
             "type": "string"
           },
@@ -983,6 +994,9 @@
             "type": "string"
           },
           "portalEnabled": {
+            "type": "boolean"
+          },
+          "portalRestrictDirectory": {
             "type": "boolean"
           },
           "realityScanCandidates": {
@@ -1460,6 +1474,7 @@
           "ldapInboundTags",
           "ldapInsecureSkipVerify",
           "ldapInvertFlag",
+          "ldapMailAttr",
           "ldapPassword",
           "ldapPort",
           "ldapSyncCron",
@@ -1473,6 +1488,7 @@
           "pageSize",
           "panelOutbound",
           "portalEnabled",
+          "portalRestrictDirectory",
           "realityScanCandidates",
           "remarkTemplate",
           "restartXrayOnClientDisable",
@@ -2115,6 +2131,10 @@
             "example": 1,
             "type": "integer"
           },
+          "directory": {
+            "example": true,
+            "type": "boolean"
+          },
           "hiddenKeys": {
             "example": 2,
             "type": "integer"
@@ -2127,6 +2147,10 @@
             "example": "https://vpn.example.com:2096/portal",
             "type": "string"
           },
+          "restricted": {
+            "example": false,
+            "type": "boolean"
+          },
           "status": {
             "example": "temporary",
             "type": "string"
@@ -2134,9 +2158,11 @@
         },
         "required": [
           "devices",
+          "directory",
           "hiddenKeys",
           "portalEnabled",
           "portalUrl",
+          "restricted",
           "status"
         ],
         "type": "object"
@@ -2176,6 +2202,10 @@
           "createdAt": {
             "format": "int64",
             "type": "integer"
+          },
+          "directoryManaged": {
+            "description": "Set by the LDAP sync or a directory login; leaving the directory does not clear it.",
+            "type": "boolean"
           },
           "email": {
             "type": "string"
@@ -2277,6 +2307,7 @@
           "auth",
           "comment",
           "createdAt",
+          "directoryManaged",
           "email",
           "enable",
           "expiryTime",
@@ -12627,7 +12658,7 @@
         "tags": [
           "Clients"
         ],
-        "summary": "Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices and whether the portal is on.",
+        "summary": "Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices, whether the portal is on, and whether the client comes from the directory and is restricted to We1ssConnect.",
         "operationId": "get_panel_api_clients_portal_email",
         "parameters": [
           {
@@ -12663,9 +12694,11 @@
                   "success": true,
                   "obj": {
                     "devices": 1,
+                    "directory": true,
                     "hiddenKeys": 2,
                     "portalEnabled": true,
                     "portalUrl": "https://vpn.example.com:2096/portal",
+                    "restricted": false,
                     "status": "temporary"
                   }
                 }
@@ -12732,6 +12765,47 @@
         ],
         "summary": "Remove the client's own portal password and log out every device and session. An LDAP client can still log in with the directory password.",
         "operationId": "post_panel_api_clients_portalRevoke_email",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "description": "Client email.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/clients/directoryClear/{email}": {
+      "post": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Stop treating a client as a directory (LDAP) client. The next LDAP sync marks it again while its login is still in the directory.",
+        "operationId": "post_panel_api_clients_directoryClear_email",
         "parameters": [
           {
             "name": "email",

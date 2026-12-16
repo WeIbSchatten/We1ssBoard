@@ -44,6 +44,7 @@ export interface AllSetting {
   ldapInboundTags: string;
   ldapInsecureSkipVerify: boolean;
   ldapInvertFlag: boolean;
+  ldapMailAttr: string;
   ldapPassword: string;
   ldapPort: number;
   ldapSyncCron: string;
@@ -57,6 +58,7 @@ export interface AllSetting {
   pageSize: number;
   panelOutbound: string;
   portalEnabled: boolean;
+  portalRestrictDirectory: boolean;
   realityScanCandidates: string;
   remarkTemplate: string;
   restartXrayOnClientDisable: boolean;
@@ -238,6 +240,7 @@ export interface AllSettingView {
   ldapInboundTags: string;
   ldapInsecureSkipVerify: boolean;
   ldapInvertFlag: boolean;
+  ldapMailAttr: string;
   ldapPassword: string;
   ldapPort: number;
   ldapSyncCron: string;
@@ -251,6 +254,7 @@ export interface AllSettingView {
   pageSize: number;
   panelOutbound: string;
   portalEnabled: boolean;
+  portalRestrictDirectory: boolean;
   realityScanCandidates: string;
   remarkTemplate: string;
   restartXrayOnClientDisable: boolean;
@@ -504,9 +508,11 @@ export interface ClientPageResponse {
 
 export interface ClientPortalAccess {
   devices: number;
+  directory: boolean;
   hiddenKeys: number;
   portalEnabled: boolean;
   portalUrl: string;
+  restricted: boolean;
   status: string;
 }
 
@@ -521,6 +527,7 @@ export interface ClientRecord {
   auth: string;
   comment: string;
   createdAt: number;
+  directoryManaged: boolean;
   email: string;
   enable: boolean;
   expiryTime: number;

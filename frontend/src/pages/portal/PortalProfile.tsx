@@ -1,7 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Empty, List, Popconfirm, Switch, Tabs, Tag, Typography } from 'antd';
-import { KeyOutlined, LaptopOutlined, LinkOutlined, LockOutlined } from '@ant-design/icons';
+import {
+  KeyOutlined,
+  LaptopOutlined,
+  LinkOutlined,
+  LockOutlined,
+  MobileOutlined,
+} from '@ant-design/icons';
 
 import { ClipboardManager, IntlUtil, LanguageManager, SizeFormatter } from '@/utils';
 import { getMessage } from '@/utils/messageBus';
@@ -10,6 +16,7 @@ import SubLinksTab from '@/pages/sub/SubLinksTab';
 import { daysUntil, resolveSubStatus } from '@/pages/sub/subPageModel';
 import type { PortalProfile } from '@/schemas/portal';
 import PortalChangePassword from './PortalChangePassword';
+import PortalConnectApp from './PortalConnectApp';
 import { portalApi } from './portalApi';
 import { isUnauthorized, portalErrorText } from './portalErrors';
 
@@ -199,20 +206,36 @@ export default function PortalProfileView({ profile, onChanged, onUnauthorized }
         className="sub-tabs"
         tabBarGutter={24}
         items={[
-          {
-            key: 'subscription',
-            icon: <LinkOutlined />,
-            label: t('subscription.tabLinks'),
-            children: (
-              <SubLinksTab subUrl={profile.subUrl} subJsonUrl="" subClashUrl="" onCopy={copy} />
-            ),
-          },
-          {
-            key: 'keys',
-            icon: <KeyOutlined />,
-            label: t('portal.keys.title'),
-            children: <PortalKeys {...props} />,
-          },
+          ...(profile.restricted
+            ? [
+                {
+                  key: 'connect',
+                  icon: <MobileOutlined />,
+                  label: t('portal.connect.title'),
+                  children: <PortalConnectApp server={window.location.origin} />,
+                },
+              ]
+            : [
+                {
+                  key: 'subscription',
+                  icon: <LinkOutlined />,
+                  label: t('subscription.tabLinks'),
+                  children: (
+                    <SubLinksTab
+                      subUrl={profile.subUrl}
+                      subJsonUrl=""
+                      subClashUrl=""
+                      onCopy={copy}
+                    />
+                  ),
+                },
+                {
+                  key: 'keys',
+                  icon: <KeyOutlined />,
+                  label: t('portal.keys.title'),
+                  children: <PortalKeys {...props} />,
+                },
+              ]),
           {
             key: 'devices',
             icon: <LaptopOutlined />,

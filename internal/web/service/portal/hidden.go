@@ -118,7 +118,7 @@ func (s *Service) ReplaceHidden(clientID int, keys []Key) error {
 }
 
 // HiddenBySubID loads the live hidden keys of every client sharing the subscription.
-// A client whose every remaining key is hidden (an admin removed the rest) gets none.
+// A client whose every remaining key is hidden gets none; nor does a restricted subscription.
 func (s *Service) HiddenBySubID(subID string) (HiddenSet, error) {
 	rows, err := s.liveHidden(database.GetDB().Where("c.sub_id = ?", subID))
 	if err != nil {
@@ -129,6 +129,12 @@ func (s *Service) HiddenBySubID(subID string) (HiddenSet, error) {
 		byClient[r.ClientId] = append(byClient[r.ClientId], r)
 	}
 	set := HiddenSet{}
+	if len(byClient) == 0 {
+		return set, nil
+	}
+	if restricted, err := s.RestrictedSubID(subID); err != nil || restricted {
+		return set, err
+	}
 	for clientID, own := range byClient {
 		keys, err := s.ClientKeys(clientID)
 		if err != nil {

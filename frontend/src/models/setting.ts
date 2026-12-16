@@ -45,6 +45,7 @@ export class AllSetting {
   happLinkEnable = false;
   subEnable = true;
   portalEnabled = false;
+  portalRestrictDirectory = false;
   subJsonEnable = false;
   subJsonAutoDetect = false;
   subJsonAlwaysArray = false;
@@ -154,6 +155,7 @@ export class AllSetting {
   ldapBaseDN = '';
   ldapUserFilter = '(objectClass=person)';
   ldapUserAttr = 'mail';
+  ldapMailAttr = 'mail';
   ldapVlessField = 'vless_enabled';
   ldapSyncCron = '@every 1m';
   ldapFlagField = '';

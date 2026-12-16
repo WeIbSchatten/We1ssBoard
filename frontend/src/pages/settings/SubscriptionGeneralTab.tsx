@@ -68,8 +68,21 @@ export default function SubscriptionGeneralTab({
                 description={t('pages.settings.portalEnabledDesc')}
               >
                 <Switch
+                  aria-label={t('pages.settings.portalEnabled')}
                   checked={allSetting.portalEnabled}
                   onChange={(v) => updateSetting({ portalEnabled: v })}
+                />
+              </SettingListItem>
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.portalRestrictDirectory')}
+                description={t('pages.settings.portalRestrictDirectoryDesc')}
+              >
+                <Switch
+                  aria-label={t('pages.settings.portalRestrictDirectory')}
+                  checked={allSetting.portalRestrictDirectory}
+                  disabled={!allSetting.portalEnabled && !allSetting.portalRestrictDirectory}
+                  onChange={(v) => updateSetting({ portalRestrictDirectory: v })}
                 />
               </SettingListItem>
               <SettingListItem

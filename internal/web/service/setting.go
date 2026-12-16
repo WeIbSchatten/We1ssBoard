@@ -65,6 +65,7 @@ var defaultValueMap = map[string]string{
 	"secret":                    random.Seq(32),
 	"portalSecret":              random.Seq(32),
 	"portalEnabled":             "false",
+	"portalRestrictDirectory":   "false",
 	"panelGuid":                 uuid.NewString(),
 	"apiToken":                  "",
 	// Node mTLS material (opt-in). All default empty: the CA + master client
@@ -227,6 +228,7 @@ var defaultValueMap = map[string]string{
 	"ldapBaseDN":             "",
 	"ldapUserFilter":         "(objectClass=person)",
 	"ldapUserAttr":           "mail",
+	"ldapMailAttr":           "mail",
 	"ldapVlessField":         "vless_enabled",
 	"ldapSyncCron":           "@every 1m",
 	"ldapFlagField":          "",
@@ -1408,6 +1410,11 @@ func (s *SettingService) GetLdapUserAttr() (string, error) {
 	return s.getString("ldapUserAttr")
 }
 
+// GetLdapMailAttr names the attribute holding the address portal codes are sent to.
+func (s *SettingService) GetLdapMailAttr() (string, error) {
+	return s.getString("ldapMailAttr")
+}
+
 func (s *SettingService) GetLdapVlessField() (string, error) {
 	return s.getString("ldapVlessField")
 }
@@ -1469,6 +1476,7 @@ func (s *SettingService) GetLdapConfig() (ldaputil.Config, bool, error) {
 		func() (e error) { cfg.BaseDN, e = s.GetLdapBaseDN(); return },
 		func() (e error) { cfg.UserFilter, e = s.GetLdapUserFilter(); return },
 		func() (e error) { cfg.UserAttr, e = s.GetLdapUserAttr(); return },
+		func() (e error) { cfg.MailAttr, e = s.GetLdapMailAttr(); return },
 	}
 	for _, read := range readers {
 		if err := read(); err != nil {
@@ -1481,6 +1489,11 @@ func (s *SettingService) GetLdapConfig() (ldaputil.Config, bool, error) {
 // GetPortalEnabled reports whether the client portal is served on the subscription server.
 func (s *SettingService) GetPortalEnabled() (bool, error) {
 	return s.getBool("portalEnabled")
+}
+
+// GetPortalRestrictDirectory reports whether directory clients get their subscription only in We1ssConnect.
+func (s *SettingService) GetPortalRestrictDirectory() (bool, error) {
+	return s.getBool("portalRestrictDirectory")
 }
 
 // GetPortalSecret signs portal web sessions; it is separate from the panel's session secret.

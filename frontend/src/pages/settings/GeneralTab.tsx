@@ -580,6 +580,12 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
                   onChange={(e) => updateSetting({ ldapUserAttr: e.target.value })}
                 />
               </SettingListItem>
+              <SettingListItem paddings="small" title={t('pages.settings.ldap.mailAttr')}>
+                <Input
+                  value={allSetting.ldapMailAttr}
+                  onChange={(e) => updateSetting({ ldapMailAttr: e.target.value })}
+                />
+              </SettingListItem>
               <SettingListItem paddings="small" title={t('pages.settings.ldap.vlessField')}>
                 <Input
                   value={allSetting.ldapVlessField}

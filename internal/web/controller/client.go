@@ -87,6 +87,7 @@ func (a *ClientController) initRouter(g *gin.RouterGroup) {
 	g.GET("/portal/:email", a.portalAccess)
 	g.POST("/portalPassword/:email", a.portalPassword)
 	g.POST("/portalRevoke/:email", a.portalRevoke)
+	g.POST("/directoryClear/:email", a.directoryClear)
 	g.POST("/hwids/:email", a.getHwids)
 	g.DELETE("/hwids/:email", a.clearHwids)
 	g.DELETE("/hwids/:email/:id", a.deleteHwid)

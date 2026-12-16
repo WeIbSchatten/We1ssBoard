@@ -39,6 +39,27 @@ URLs and preview both bodies here:
 
 <SubscriptionBuilder />
 
+## Directory (LDAP) clients
+
+**Directory clients connect only through We1ssConnect** closes the subscription of clients
+that come from LDAP. It is off by default and needs the client portal to be on.
+
+With the setting on, such a client:
+
+- gets no subscription link, QR code or key list in the portal and the Telegram bot;
+- finds its old link answering like an unknown one in every format;
+- receives the subscription only in a signed-in We1ssConnect that supports this mode, without
+  Telegram proxy links.
+
+Hiddify, Incy, OpenWrt and older We1ssConnect versions stop getting the subscription of these
+clients. Other clients are not affected.
+
+Two things the setting cannot do:
+
+- Keys a client saved earlier keep working until you change that client's credentials.
+- A node does not know which clients come from the directory. Turn the subscription server off on
+  nodes that serve them.
+
 ## Output formats
 
 The **format is chosen by path**, each with its own enable toggle:

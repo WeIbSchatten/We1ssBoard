@@ -1395,6 +1395,12 @@ func (t *Tgbot) answerCallback(callbackQuery *telego.CallbackQuery, isAdmin bool
 			return
 		}
 		switch action {
+		case "client_sub_links", "client_individual_links", "client_qr_links":
+			if !isAdmin && t.refuseDirectoryLinks(chatId, email) {
+				return
+			}
+		}
+		switch action {
 		case "client_sub_links":
 			t.sendClientSubLinks(chatId, email)
 		case "client_individual_links":

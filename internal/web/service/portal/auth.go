@@ -74,5 +74,8 @@ func (s *Service) Authenticate(login, password string) (*model.ClientRecord, Met
 	if !ok {
 		return nil, 0, ErrInvalidCredentials
 	}
+	if err := markDirectoryLogin(rec); err != nil {
+		return nil, 0, err
+	}
 	return rec, MethodLDAP, nil
 }

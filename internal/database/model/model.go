@@ -1014,6 +1014,9 @@ type ClientRecord struct {
 	PortalMustChange   bool   `json:"portalMustChange" gorm:"column:portal_must_change;default:false"`
 	// Bumped on every password change so older portal web sessions stop validating.
 	PortalSessionEpoch int64 `json:"-" gorm:"column:portal_session_epoch;default:0"`
+	// Set by the LDAP sync or a directory login; leaving the directory does not clear it.
+	DirectoryManaged bool   `json:"directoryManaged" gorm:"column:directory_managed;default:false"`
+	DirectoryEmail   string `json:"-" gorm:"column:directory_email;default:''"`
 }
 
 func (ClientRecord) TableName() string { return "clients" }

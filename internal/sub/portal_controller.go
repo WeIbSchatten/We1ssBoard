@@ -60,6 +60,7 @@ type PortalProfile struct {
 	MustChange bool             `json:"mustChange"`
 	LastOnline int64            `json:"lastOnline"`
 	LDAP       bool             `json:"ldap"`
+	Restricted bool             `json:"restricted"`
 	Keys       []portal.KeyInfo `json:"keys"`
 	Devices    []portal.Device  `json:"devices"`
 	CSRFToken  string           `json:"csrfToken,omitempty"`
@@ -87,7 +88,7 @@ func NewPortalController(g *gin.RouterGroup, sub *SUBController, svc *portal.Ser
 	gated.GET("/me", a.me)
 	gated.GET("/sub", a.subscription)
 	writable := gated.Group("", a.requireCSRF, a.requireActiveClient)
-	writable.PUT("/hidden", a.replaceHidden)
+	writable.PUT("/hidden", a.requireUnrestricted, a.replaceHidden)
 	writable.DELETE("/devices/:id", a.revokeDevice)
 	return a
 }
@@ -297,10 +298,17 @@ func (a *PortalController) changePassword(c *gin.Context) {
 
 func (a *PortalController) me(c *gin.Context) {
 	rec := portalClient(c)
-	keys, err := a.svc.ClientKeys(rec.Id)
+	restricted, err := a.svc.Restricted(rec)
 	if err != nil {
 		portalError(c, http.StatusInternalServerError, "internal")
 		return
+	}
+	var keys []portal.KeyInfo
+	if !restricted {
+		if keys, err = a.svc.ClientKeys(rec.Id); err != nil {
+			portalError(c, http.StatusInternalServerError, "internal")
+			return
+		}
 	}
 	devices, err := a.svc.ListDevices(rec.Id)
 	if err != nil {
@@ -309,12 +317,15 @@ func (a *PortalController) me(c *gin.Context) {
 	}
 	var traffic xray.ClientTraffic
 	database.GetDB().Where("email = ?", rec.Email).Limit(1).Find(&traffic)
-	_, host, _, _ := a.sub.subService.ResolveRequest(c)
-	subURL, _, _ := a.sub.subService.ForRequest(host).BuildURLs(a.sub.subPath, a.sub.subJsonPath, a.sub.subClashPath, rec.SubID)
+	subURL := ""
+	if !restricted {
+		_, host, _, _ := a.sub.subService.ResolveRequest(c)
+		subURL, _, _ = a.sub.subService.ForRequest(host).BuildURLs(a.sub.subPath, a.sub.subJsonPath, a.sub.subClashPath, rec.SubID)
+	}
 	profile := PortalProfile{
 		Email: rec.Email, Enable: rec.Enable, ExpiryTime: rec.ExpiryTime, TotalGB: rec.TotalGB,
 		Up: traffic.Up, Down: traffic.Down, LastOnline: traffic.LastOnline, Group: rec.Group, SubURL: subURL,
-		MustChange: rec.PortalMustChange, LDAP: rec.PortalPasswordHash == "", Keys: keys, Devices: devices,
+		MustChange: rec.PortalMustChange, LDAP: rec.PortalPasswordHash == "", Restricted: restricted, Keys: keys, Devices: devices,
 	}
 	if !isBearer(c) {
 		profile.CSRFToken, _ = session.EnsureCSRFToken(c)
@@ -370,7 +381,20 @@ func (a *PortalController) subscription(c *gin.Context) {
 		portalError(c, http.StatusNotFound, "no_subscription")
 		return
 	}
+	restricted, err := a.svc.Restricted(rec)
+	if err != nil {
+		portalError(c, http.StatusInternalServerError, "internal")
+		return
+	}
 	format := c.DefaultQuery("format", "raw")
+	if restricted && !appHidesServers(c) {
+		portalError(c, http.StatusForbidden, "app_update_required")
+		return
+	}
+	if restricted && format != "raw" {
+		portalError(c, http.StatusForbidden, "directory_restricted")
+		return
+	}
 	if (format == "json" && !a.sub.jsonEnabled) || (format == "clash" && !a.sub.clashEnabled) {
 		portalError(c, http.StatusNotFound, "format_disabled")
 		return
@@ -385,7 +409,7 @@ func (a *PortalController) subscription(c *gin.Context) {
 	}
 	switch format {
 	case "raw":
-		a.sub.serveRawBody(c)
+		a.sub.serveRawBody(c, restricted)
 	case "json":
 		a.sub.serveJson(c, a.sub.jsonAlwaysArray, "text/plain; charset=utf-8")
 	case "clash":

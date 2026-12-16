@@ -1665,7 +1665,7 @@ export const sections: readonly Section[] = [
         method: 'GET',
         path: '/panel/api/clients/portal/:email',
         summary:
-          'Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices and whether the portal is on.',
+          'Client portal access of a client: none, temporary, own or ldap, plus hidden keys, signed-in devices, whether the portal is on, and whether the client comes from the directory and is restricted to We1ssConnect.',
         params: [{ name: 'email', in: 'path', type: 'string', desc: 'Client email.' }],
         responseSchema: 'ClientPortalAccess',
       },
@@ -1682,6 +1682,13 @@ export const sections: readonly Section[] = [
         path: '/panel/api/clients/portalRevoke/:email',
         summary:
           "Remove the client's own portal password and log out every device and session. An LDAP client can still log in with the directory password.",
+        params: [{ name: 'email', in: 'path', type: 'string', desc: 'Client email.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/clients/directoryClear/:email',
+        summary:
+          'Stop treating a client as a directory (LDAP) client. The next LDAP sync marks it again while its login is still in the directory.',
         params: [{ name: 'email', in: 'path', type: 'string', desc: 'Client email.' }],
       },
       {
