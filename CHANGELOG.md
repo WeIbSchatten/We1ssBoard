@@ -9,7 +9,7 @@ differently now), **Fixed** (bugs), **Removed**, **Breaking** (needs action from
 you or breaks an old setup), **Known issues** (problems found after the release
 and the version that fixes them).
 
-## [Unreleased]
+## [1.13.0] - 2026-12-16
 
 ### Added
 - Clients from the company directory are marked as such: the LDAP sync and a directory login set the mark, the client card shows it on the **Client portal** tab and can remove it. The sync also stores the client's address from the new **Email attribute** setting.
