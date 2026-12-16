@@ -3473,7 +3473,8 @@
       "back": "返回",
       "wrongCode": "验证码错误",
       "expired": "已超时，请重新输入密码。",
-      "emailUnavailable": "无法发送验证码。请使用恢复码或联系管理员。"
+      "emailUnavailable": "无法发送验证码。请使用恢复码或联系管理员。",
+      "mailFailed": "无法发送验证码。请稍后重试或联系管理员。"
     }
   }
 }

@@ -260,7 +260,7 @@ var defaultValueMap = map[string]string{
 	"smtpFrom":           "",
 	"smtpFromName":       "",
 	"smtpTo":             "",
-	"smtpEncryptionType": "starttls", // no, starttls, tls
+	"smtpEncryptionType": "starttls", // none, starttls, tls
 
 	// Discord bot notifications
 	"discordBotEnable":     "false",

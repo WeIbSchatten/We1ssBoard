@@ -2,6 +2,7 @@ package portal
 
 import (
 	"encoding/json"
+	"errors"
 	"regexp"
 	"strings"
 	"sync"
@@ -147,7 +148,7 @@ func TestResetTwoFactorLeavesNothingBehind(t *testing.T) {
 	if ok, _ := svc.useRecoveryCode(&before, codes[0]); ok {
 		t.Fatal("a recovery code survived the reset")
 	}
-	if err := svc.ResetTwoFactor(9999); err != gorm.ErrRecordNotFound {
+	if err := svc.ResetTwoFactor(9999); !errors.Is(err, gorm.ErrRecordNotFound) {
 		t.Fatalf("resetting an unknown client: %v, want ErrRecordNotFound", err)
 	}
 }

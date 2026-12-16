@@ -31,7 +31,7 @@ export function portalErrorText(t: TFunction, err: unknown): string {
     case 'login_expired':
       return t('portal.twoFactor.expired');
     case 'email_unavailable':
-      return t('portal.twoFactor.emailUnavailable');
+      return t('portal.twoFactor.mailFailed');
     case 'two_factor_by_directory':
       return t('portal.twoFactor.byDirectory');
     case 'csrf':

@@ -217,7 +217,9 @@ export default function PortalTwoFactor({ status, readOnly, onChanged, onUnautho
     body = (
       <>
         <Typography.Paragraph>
-          <Tag color="green">{methodName(status.method)}</Tag>
+          <Tag color="green" className="portal-2fa-tag">
+            {methodName(status.method)}
+          </Tag>
           {t('portal.twoFactor.recoveryLeft', { count: status.recoveryLeft })}
         </Typography.Paragraph>
         <Space wrap>
@@ -236,7 +238,7 @@ export default function PortalTwoFactor({ status, readOnly, onChanged, onUnautho
     body = (
       <>
         <Typography.Paragraph type="secondary">
-          <Tag>{t('portal.twoFactor.off')}</Tag>
+          <Tag className="portal-2fa-tag">{t('portal.twoFactor.off')}</Tag>
           {t('portal.twoFactor.hint')}
         </Typography.Paragraph>
         <Space wrap>
@@ -255,7 +257,7 @@ export default function PortalTwoFactor({ status, readOnly, onChanged, onUnautho
   }
 
   return (
-    <div className="portal-section portal-form-inline">
+    <div className="portal-section portal-form-inline portal-2fa">
       <Typography.Title level={5}>{t('portal.twoFactor.title')}</Typography.Title>
       {body}
     </div>

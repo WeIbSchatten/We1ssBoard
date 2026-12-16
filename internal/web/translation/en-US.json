@@ -3473,7 +3473,8 @@
       "back": "Back",
       "wrongCode": "Wrong code",
       "expired": "Too much time has passed. Enter your password again.",
-      "emailUnavailable": "The code could not be sent. Use a recovery code or ask your administrator."
+      "emailUnavailable": "The code could not be sent. Use a recovery code or ask your administrator.",
+      "mailFailed": "The code could not be sent. Try again later or ask your administrator."
     }
   }
 }

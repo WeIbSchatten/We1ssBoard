@@ -3473,7 +3473,8 @@
       "back": "Kembali",
       "wrongCode": "Kode salah",
       "expired": "Waktu sudah habis. Masukkan kata sandi Anda lagi.",
-      "emailUnavailable": "Kode tidak dapat dikirim. Gunakan kode pemulihan atau hubungi administrator Anda."
+      "emailUnavailable": "Kode tidak dapat dikirim. Gunakan kode pemulihan atau hubungi administrator Anda.",
+      "mailFailed": "Kode tidak dapat dikirim. Coba lagi nanti atau hubungi administrator Anda."
     }
   }
 }

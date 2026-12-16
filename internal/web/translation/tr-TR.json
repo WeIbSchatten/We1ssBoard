@@ -3473,7 +3473,8 @@
       "back": "Geri",
       "wrongCode": "Yanlış kod",
       "expired": "Çok fazla zaman geçti. Parolanızı yeniden girin.",
-      "emailUnavailable": "Kod gönderilemedi. Bir kurtarma kodu kullanın veya yöneticinize başvurun."
+      "emailUnavailable": "Kod gönderilemedi. Bir kurtarma kodu kullanın veya yöneticinize başvurun.",
+      "mailFailed": "Kod gönderilemedi. Daha sonra yeniden deneyin veya yöneticinize başvurun."
     }
   }
 }

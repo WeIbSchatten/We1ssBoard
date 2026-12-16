@@ -24,6 +24,14 @@
   margin-top: 28px;
 }
 
+.portal-2fa {
+  margin-top: 40px;
+}
+
+.portal-2fa-tag {
+  margin-inline-end: 8px;
+}
+
 .portal-code-input {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.15em;
