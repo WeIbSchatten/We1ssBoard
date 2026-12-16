@@ -66,6 +66,7 @@ func migrationModels() []any {
 		&model.InboundTrafficTotal{},
 		&model.ClientTrafficTotal{},
 		&model.ClientPortalToken{},
+		&model.ClientPortalRecoveryCode{},
 		&model.ClientSubHidden{},
 	}
 }

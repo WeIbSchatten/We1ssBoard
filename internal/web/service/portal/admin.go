@@ -1,8 +1,6 @@
 package portal
 
 import (
-	"crypto/rand"
-	"math/big"
 	"net/url"
 
 	"gorm.io/gorm"
@@ -36,16 +34,7 @@ type Access struct {
 }
 
 func newTemporaryPassword() (string, error) {
-	out := make([]byte, temporaryPasswordLength)
-	limit := big.NewInt(int64(len(temporaryPasswordAlphabet)))
-	for i := range out {
-		n, err := rand.Int(rand.Reader, limit)
-		if err != nil {
-			return "", err
-		}
-		out[i] = temporaryPasswordAlphabet[n.Int64()]
-	}
-	return string(out), nil
+	return randomText(temporaryPasswordAlphabet, temporaryPasswordLength)
 }
 
 // IssueTemporaryPassword replaces the client's portal password with a one-time one the
